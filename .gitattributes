@@ -1,0 +1,2 @@
+# Preserve the exact upstream bytes for Subresource Integrity.
+vendor/*.js binary linguist-vendored=true
