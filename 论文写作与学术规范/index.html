@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>期末自测 · 论文写作与学术规范</title>
+<style>
+:root{
+  --paper:#faf9f5;--panel:#fffefa;--ink:#292721;--muted:#706d63;--dim:#625f56;
+  --line:#e3dfd5;--soft:#f3f1ea;--clay:#b65030;--tint:#f8e9df;--focus:#b75737;
+  --red:#ae3c31;--rose:#fcf0ed;--green:#376c50;--mint:#eaf3e9;
+  --serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun","PMingLiU",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif
+}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 var(--sans);overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3,.brand,.num{font-family:var(--serif)}
+h1{font-size:clamp(30px,3.15vw,41px);letter-spacing:-.03em;line-height:1.35}
+h2{font-size:21px;line-height:1.5}
+h3{font-size:17px}
+button,summary,label{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{font:inherit;font-weight:500;color:inherit;border:none;border-radius:10px;background:none;display:inline-flex;gap:8px;align-items:center;justify-content:center;line-height:1.45;padding:10px 15px;min-height:42px;transition:background .14s,color .14s,border-color .14s}
+button:disabled{opacity:.43;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+.btn{background:var(--panel);border:1px solid #d8d3c8;box-shadow:0 1px 2px #342b1c06}
+.btn:hover:not(:disabled),.quiet:hover:not(:disabled){background:var(--soft)}
+.fill{background:var(--ink);color:var(--panel)}
+.fill:hover:not(:disabled){background:#474239}
+.primary{background:var(--clay);color:white}
+.primary:hover:not(:disabled){background:#9c4227}
+.quiet{color:var(--dim);padding:7px 10px;min-height:36px;font-size:14px}
+.active,.accent{color:var(--clay)}
+.small{font-size:13px}
+.muted,small{color:var(--muted)}
+.icon{width:18px;height:18px;flex:none;vertical-align:middle}
+:focus-visible, label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
+main:focus,.feedback:focus{outline:none}
+.wrap{width:min(1120px,91%);margin-inline:auto}
+.row,.bar,.between,.tools,.brand,nav,.kicker,.heading,.meta,.info,.legend,.lead{display:flex;align-items:center;gap:10px}
+.between,.bar,.heading,.kicker{justify-content:space-between}
+.tools,.info,.row,.meta{flex-wrap:wrap}
+header{border-bottom:1px solid var(--line)}
+.bar{min-height:76px;display:grid;grid-template-columns:1fr auto 1fr}
+.brand{font-size:23px;letter-spacing:-.04em;font-weight:700;white-space:nowrap}
+nav{gap:16px;height:100%}
+nav button{color:var(--muted);position:relative;height:100%;border-radius:0;padding-inline:14px}
+nav button:hover,nav button[aria-current]{color:var(--ink)}
+nav button[aria-current]{font-weight:650}
+nav button[aria-current]::after{content:"";position:absolute;bottom:-1px;background:var(--clay);height:3px;left:10px;right:10px;border-radius:4px}
+.count{display:inline-grid;place-items:center;background:var(--tint);color:var(--clay);border-radius:7px;padding:2px 6px;font:600 12px/1.3 var(--sans)}
+.save{justify-self:end;padding-right:2px}
+#status:not(:empty),.caution{background:var(--tint);color:#8a3d21;border-radius:8px;padding:10px 14px;margin-top:18px;font-size:14px}
+.heading{margin:36px 0 26px;gap:18px;flex-wrap:wrap}
+.lead{gap:22px}
+.lead .art{flex:none;width:103px;height:76px;transform:rotate(-4deg)}
+.eyebrow{font-size:14px;color:var(--muted);letter-spacing:.035em;margin:0 0 5px}
+.heading .tools{align-self:flex-end;margin-bottom:3px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 313px;gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;box-shadow:0 2px 5px #4b3e2205,0 6px 20px #4b3e2203;min-width:0}
+.paper{padding:25px 33px 27px}
+.kicker{font-size:14px;color:var(--muted);margin-bottom:19px}
+.pill{background:var(--tint);color:#a54b2d;font-weight:600;font-size:13px;line-height:1.6;padding:3px 10px;border-radius:7px;display:inline-block}
+.meta{gap:12px}
+.meta .rule{width:1px;height:13px;background:var(--line)}
+.flagged{color:var(--clay);background:#fbefe3}
+.flagged svg{fill:#fae2cd}
+.stem{display:flex;align-items:baseline;gap:11px;font-weight:600;font-size:clamp(18px,1.6vw,21px);line-height:1.7;white-space:pre-line}
+.stem .num{font-size:1.16em;line-height:1.4;color:var(--clay);font-weight:500}
+.stem .long{font-size:.88em;font-weight:550}
+.options{display:grid;gap:11px;margin:23px 0 15px}
+.option{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 17px;background:#fffefa;position:relative;color:#37352f;font-size:16px;line-height:1.75}
+.option input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.option .key{display:inline-grid;place-items:center;border:1px solid #d9d6cc;font:500 14px/1 var(--sans);width:27px;height:27px;flex:none;border-radius:50%;background:var(--panel);color:#625d53;margin-top:1px}
+.option.multi .key{border-radius:7px}
+.option:has(:checked){border-color:#d08160;background:#fcf3eb}
+.option:has(:checked) .key{color:white;background:var(--clay);border-color:var(--clay)}
+.option:has(:disabled){cursor:default}
+.option.good{border-color:#96b89e;background:var(--mint)}
+.option.bad{border-color:#dfa596;background:var(--rose)}
+.option.good .key{background:var(--green);border-color:var(--green);color:white}
+.option.bad .key{background:var(--red);border-color:var(--red);color:white}
+.good,.option.good,.win{color:var(--green)}
+.bad,.option.bad,.loss{color:var(--red)}
+.option .icon{margin:5px 0 0 auto}
+@media(hover:hover){.option:has(:enabled):hover{border-color:#cd967b;background:#faf5ee}}
+.source{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;flex-wrap:wrap;margin-top:16px}
+.source summary{list-style:none}
+.source summary::-webkit-details-marker{display:none}
+.source summary:hover{text-decoration:underline}
+.source details[open]{width:100%}
+.source p{margin-top:7px}
+.actions{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);margin-top:22px;padding-top:22px}
+.actions>div{display:flex;gap:7px}
+.actions button{white-space:nowrap}
+.actions .primary,.actions .fill{min-width:130px}
+.feedback{padding:17px 20px;border-radius:12px;background:var(--soft);margin-top:20px}
+.feedback.good{background:var(--mint)}
+.feedback.bad{background:var(--rose)}
+.feedback .info{gap:8px 18px;font-weight:500}
+.feedback p,.explain{color:#4c473f;font-size:15px;line-height:1.8;margin-top:8px}
+.feedback b{font-weight:650}
+.feedback summary{margin-top:7px;font-size:14px}
+.feedback .trouble{display:flex;align-items:center;gap:7px;font-size:14px;margin-top:7px}
+#sheet{padding:23px 24px;position:sticky;top:14px}
+.sheetTitle{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.sheetTitle .num{font-size:18px}
+.meter{height:5px;border-radius:4px;background:#ebe8df;overflow:hidden;margin:14px 0 17px}
+.meter span{background:#ce7151;height:100%;display:block;border-radius:4px}
+.group{margin:0 0 15px}
+.group .between{margin:0 0 8px;font-size:14px;font-weight:550}
+.group .muted{font-size:12px;font-weight:400}
+.numbers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.cell{position:relative;font:500 14px var(--sans);height:33px;min-height:0;padding:0;border-radius:7px;letter-spacing:.02em;color:#575449;background:var(--soft);border:1.5px solid transparent;font-variant-numeric:tabular-nums}
+.cell:hover{border-color:#baa08f}
+.cell.hit{color:var(--green);background:#e4efe5}
+.cell.miss{color:var(--red);background:#fae4df}
+.cell.draft{color:#805423;background:#f6ebd1}
+.cell[aria-current]{background:var(--tint);border-color:#c66643;color:#a34c2f;font-weight:650}
+.cell[aria-current]:is(.miss,.hit,.draft){outline:2px solid var(--ink);outline-offset:1px;border-color:transparent}
+.cell.miss[aria-current]{background:#fae4df;color:var(--red)}
+.cell.hit[aria-current]{background:#e4efe5;color:var(--green)}
+.cell.marked::after{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;background:#bb6b29;border-radius:50%}
+.legend{justify-content:space-between;font-size:12px;color:var(--dim);margin:16px 0 19px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;display:inline-block;border-radius:2px;background:var(--line)}
+.legend .hit{background:#6b997a}.legend .miss{background:#c76651}.legend .draft{background:#d7b363}.legend .marked{background:#bb6b29;border-radius:50%;width:6px;height:6px}
+.wide{width:100%}
+.mobile{display:none}
+footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:45px;padding:15px 0 26px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+footer button.quiet{font-size:13px;padding:0}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.course{padding:25px 27px 10px}
+.course .between{margin-bottom:19px}
+.chapter{width:100%;justify-content:flex-start;text-align:left;gap:13px;padding:18px 0;border-top:1px solid var(--line);border-radius:0}
+.chapter:hover{color:var(--clay)}
+.chapter small{margin-left:auto;white-space:nowrap}
+.course .num{font-size:19px;color:var(--clay)}
+.note{color:var(--muted);font-size:14px;line-height:1.9;margin:18px 0}
+.note button{color:var(--clay);font-size:14px;min-height:32px;padding:5px 8px}
+.panel.empty{text-align:center;padding:62px 22px}
+.empty .art{width:125px;height:94px;margin-bottom:14px}
+.empty p{margin:10px 0 24px;color:var(--dim)}
+.booktabs{border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:12px;display:flex;gap:7px;flex-wrap:wrap}
+.booktabs button{min-height:38px;padding:7px 13px;font-size:14px}
+.booktabs [aria-pressed=true]{background:#ebe8df;color:var(--ink)}
+.booktabs .backup{margin-left:auto}
+.entry{padding:18px 24px;margin-bottom:12px}
+.entry .meta{font-size:13px;color:var(--muted)}
+.entry .question{font-size:16px;font-weight:550;margin:12px 0;white-space:pre-line}
+.entry .bottom{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.entry summary{color:var(--clay);font-size:14px;display:inline-block}
+.entry summary:hover{text-decoration:underline}
+.entry details[open] summary{margin-bottom:10px}
+.entry ul{list-style:none;margin:0;padding:0}
+.entry li{margin:5px 0}
+.entry .quiet{font-size:13px;white-space:nowrap}
+.entry .meta .quiet{margin-left:auto}
+.result{padding:35px 40px}
+.grade{font:normal 60px/1.35 var(--serif);color:var(--clay)}
+.grade span{font-size:24px;color:var(--dim)}
+table{border-collapse:collapse;width:100%;margin:25px 0}
+td,th{text-align:right;padding:13px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:14px;color:var(--dim);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+dialog{border:1px solid var(--line);color:var(--ink);background:var(--panel);border-radius:18px;width:min(92vw,472px);padding:25px 27px;box-shadow:0 18px 65px #211b1420;max-height:90dvh}
+dialog::backdrop{background:rgba(36,31,25,.35)}
+dialog .between{margin-bottom:15px}
+dialog p{margin:10px 0;color:var(--dim)}
+dialog .tools{margin-top:22px;justify-content:flex-end}
+dialog .quiet{padding:5px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;color:#fff;background:#352f28;box-shadow:0 3px 15px #352f2815;border-radius:9px;pointer-events:none;width:max-content;max-width:90vw;z-index:10;font-size:14px}
+#toast:empty{display:none}
+@media(max-width:1000px){
+  .wrap{width:94%}.grid{grid-template-columns:minmax(0,1fr) 270px;gap:16px}
+  .paper{padding:21px 22px}#sheet{padding:18px}
+  .bar{min-height:67px}.brand{font-size:21px}nav{gap:4px}nav button{padding:9px 11px;font-size:14px}
+  .heading{margin:26px 0 20px}.lead{gap:15px}.lead .art{width:83px;height:62px}
+  .course{padding:20px 20px 10px}
+}
+@media(max-width:800px){
+  html{scrollbar-gutter:auto}
+  .wrap{width:min(94%,670px)}
+  .bar{display:flex;flex-wrap:wrap;gap:4px;padding-top:11px}
+  nav{order:3;width:100%;height:50px;justify-content:space-between}
+  nav button{height:100%;padding:7px 6px;gap:5px}
+  .brand svg{width:34px;height:32px}
+  .save{padding:6px}.save .icon:last-child{display:none}
+  .grid,.columns{grid-template-columns:1fr}
+  .mobile{display:flex}
+  .grid #sheet{display:none}
+  .mobileBar{position:sticky;top:0;z-index:2;align-items:center;justify-content:space-between;gap:6px;background:var(--paper);padding:8px 0;border-bottom:1px solid var(--line);margin:0 0 12px}
+  .mobileBar button{min-height:36px;font-size:14px;padding:8px 12px}
+  .mobileBar .muted{font-size:13px}
+  .heading{margin:22px 0 12px;gap:12px;justify-content:space-between}
+  .eyebrow{font-size:12px;letter-spacing:0}
+  .lead .art{display:none}
+  .heading .tools{align-self:center;margin-bottom:0;gap:7px}
+  .heading .tools button{font-size:14px;padding:9px 11px;min-height:38px}
+  .panel{border-radius:14px}
+  .entry{padding:15px 18px}
+  .result{padding:24px 20px}
+  .grade{font-size:48px}
+  .numbers{grid-template-columns:repeat(5,1fr);gap:8px}
+  .cell{height:36px}
+  footer{margin-top:27px}
+}
+@media(max-width:540px){
+  .wrap{width:92%}
+  .heading h1{font-size:27px}.heading .tools button{font-size:13px;gap:5px;padding:8px 10px}
+  .bar .brand{font-size:19px;gap:6px}.brand svg{width:31px}
+  nav button{font-size:14px;padding:6px 2px}
+  nav .icon{width:16px;height:16px}
+  .save{font-size:13px}
+  .paper{padding:14px 16px 18px}
+  .kicker,.meta{font-size:13px;gap:8px}
+  .kicker{margin-bottom:12px}
+  .kicker .quiet{padding-inline:5px;font-size:13px}
+  .stem{gap:6px;line-height:1.65;font-size:17.5px}
+  .option{font-size:15px;gap:10px;padding:12px;line-height:1.7}
+  .option .key{width:24px;height:24px;font-size:13px}
+  .options{gap:9px;margin:16px 0 12px}
+  .actions{gap:4px;padding-top:16px;margin-top:17px}
+  .actions button{font-size:14px;gap:4px;padding:10px 11px}
+  .actions>div{gap:2px}.actions .primary,.actions .fill{min-width:90px}
+  .actions .quiet{padding-inline:4px}
+  .feedback{padding:13px 14px}
+  .feedback .info{font-size:14px;gap:5px 12px}
+  .course h2{font-size:18px}
+  .chapter{font-size:14px}
+  .booktabs{gap:1px}.booktabs .quiet{padding:6px 8px;font-size:13px}
+  .entry .question{font-size:15px}
+  dialog{padding:20px 18px}
+  td,th{font-size:13px}
+  footer{justify-content:center;gap:2px 14px;font-size:12px}
+}
+@media(max-width:370px){.actions .icon,nav .icon{display:none}.meta .rule{display:none}.mobileBar button{padding-inline:8px}.heading h1{font-size:24px}}
+.pool{text-align:center;margin:11px 0 0;font-size:12px;color:var(--muted)}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="40" height="38" viewBox="0 0 44 40" aria-hidden="true">
+        <path d="M1 9Q12 6 21 14Q27 6 42 6L41 32Q31 31 22 36Q13 31 3 34Z" fill="#d97757"/>
+        <path d="M5 5Q15 4 21 12L22 33Q15 27 6 29ZM22 33Q30 26 39 27L38 3Q26 4 21 12Z" fill="#fcf7ee" stroke="#33291f" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M10 12l7 3m-6 3 6 2m10-3 3 2 5-9" fill="none" stroke="#c46242" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      期末自测
+    </div>
+    <nav aria-label="复习方式" id="tabs"></nav>
+    <button class="quiet save" data-action="backup" id="save"></button>
+  </div>
+</header>
+<div id="status" class="wrap" role="status"></div>
+<main id="main" class="wrap" tabindex="-1"></main>
+<footer class="wrap"><span>2026 秋 · 郑倍雄 · 论文写作与学术规范</span><button data-action="about" class="quiet">题库与评分说明</button></footer>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<div id="toast" role="status"></div>
+<noscript>请在支持 JavaScript 的浏览器中打开这份离线练习。</noscript>
+<script>
+'use strict';
+const units = {
+ "W1": [
+  "如何写好科研论文",
+  "第一章 如何造就优秀的学术论文"
+ ],
+ "WG": [
+  "如何写好科研论文",
+  "论文写作语法练习"
+ ],
+ "W2": [
+  "如何写好科研论文",
+  "第二章 如何撰写学术论文（文科）"
+ ],
+ "W3": [
+  "如何写好科研论文",
+  "第三章 SCI论文写作经验分享"
+ ],
+ "W4": [
+  "如何写好科研论文",
+  "第四章 论文写作与投稿技巧"
+ ],
+ "W5": [
+  "如何写好科研论文",
+  "第五章 学术伦理道德"
+ ],
+ "E1": [
+  "科研伦理与学术规范",
+  "第一章 科研伦理与学术规范引论"
+ ],
+ "E2": [
+  "科研伦理与学术规范",
+  "第二章 引注规范及其盲区"
+ ],
+ "E3": [
+  "科研伦理与学术规范",
+  "第三章 学术不端行为及其治理"
+ ],
+ "E4": [
+  "科研伦理与学术规范",
+  "第四章 科研活动中的人际关系"
+ ],
+ "E5": [
+  "科研伦理与学术规范",
+  "第五章 科研利益冲突与知识产权保护"
+ ],
+ "E6": [
+  "科研伦理与学术规范",
+  "第六章 与受试者相关的伦理原则"
+ ]
+};
+const bank = [
+  {"id":"W1-01","kind":"多选","stem":"根据本周所讲内容，对于论文标题的撰写，以下描述正确的是？","options":["标题应尽量精炼简洁","标题需注意保护知识产权","标题应反映核心技术","标题可以尽量起的宽泛"],"answer":"ABC","why":"标题应在保护知识产权的前提下，用简短、具体的词点出核心技术。范围过宽会掩盖论文实际解决的问题。"},
+  {"id":"W1-02","kind":"多选","stem":"什么样的论文能被称为优秀的论文？","options":["论文能开辟一个新的方向","论文能获得学术界重视，获得足够的引用","论文有一定的研究价值","论文有一定的创新意义"],"answer":"ABCD","why":"创新性和研究价值体现成果本身的贡献。开辟新方向、受到同行重视和引用，也能反映影响力。"},
+  {"id":"W1-03","kind":"多选","stem":"根据本周所讲内容，对于论文摘要的撰写，以下描述正确的是？","options":["摘要应覆盖文章的亮点及效果","摘要是标题的扩充","摘要内容尽量多，字数在400-500字为佳","摘要应覆盖文章的出发点"],"answer":"ABD","why":"摘要要把标题中的核心问题展开，交代研究动机、亮点与效果。篇幅服从期刊要求，字数多并不代表信息更充分。"},
+  {"id":"W1-04","kind":"多选","stem":"关于论文写作，以下说法正确的是？","options":["写论文时应换位思考，从读者的角度出发","写论文时可以描述分析思路，从而扩充论文长度","一篇好的论文从初稿到终稿应至少改10遍","论文的语言表达应尽量简洁"],"answer":"ABCD","why":"从读者角度补足分析过程，同时精简表达。本题把“至少改 10 遍”作为强调反复修改的课程经验，实际投稿没有统一次数要求。"},
+  {"id":"W1-05","kind":"多选","stem":"根据本周所讲内容，关于总结和参考文献说法正确的是？","options":["以完成了所有工作的口气来撰写","可以提出未来研究方向","参考文献需要包括刊物名称、卷号、年份","总结需注意与摘要的区别"],"answer":"ABCD","why":"总结应立足已完成的成果，可提出后续方向，避免重复摘要。期刊文献要写明刊名、卷号和年份等检索信息。"},
+  {"id":"WG-01","kind":"判断","stem":"Compared to the existing techniques, the proposed one requires less variables to train images, so makes the learning procedure much easier。","options":["正确","错误"],"answer":"B","why":"variables 是可数名词复数，应用 fewer variables。后半句可写成 thus making the learning procedure easier。"},
+  {"id":"WG-02","kind":"判断","stem":"If it is set to “NULL”, means the instance is the first simple pattern of its corresponding regex.","options":["正确","错误"],"answer":"B","why":"If 引导条件从句，逗号后仍需完整主句。可改为 If it is set to “NULL”, this means that …。"},
+  {"id":"WG-03","kind":"判断","stem":"Hence, the input characters are mapped according to Table 2.5, which results the buffer shown in Figure 2.7, where the left array represents the disjoint character set and the right boxes are buffer nodes including string position.","options":["正确","错误"],"answer":"B","why":"表示“导致某结果”用 result in。此处应写 which results in the buffer shown in Figure 2.7。"},
+  {"id":"WG-04","kind":"判断","stem":"The next step is to deeply analyzed malicious time intervals to extract attack flows.","options":["正确","错误"],"answer":"B","why":"is to 后接动词原形。把 to deeply analyzed 改为 to analyze … in depth。"},
+  {"id":"WG-05","kind":"判断","stem":"Similarly, the upper bound A\u003cB for the number of collected candidate vectors also holds as well.","options":["正确","错误"],"answer":"B","why":"also 与 as well 在这里都表示“也”，保留一个即可，如 the upper bound also holds。"},
+  {"id":"WG-06","kind":"判断","stem":"The channel vectors are normalized by a global normalization value A that is the largest absolute value in the whole dataset, and can be expressed as A=B+C.","options":["正确","错误"],"answer":"B","why":"逗号后的 can be expressed 容易被读成以 vectors 为主语。把公式另起一句写成 The normalization value is A = B + C，指代更清楚。"},
+  {"id":"WG-07","kind":"判断","stem":"With the reflecting elements, an RIS can constructively combine the reflected signals to achieve a high level of energy, and further reconstruct the radio scattering environment into an intelligent one.","options":["正确","错误"],"answer":"B","why":"这题可从行文简洁性理解。两个动作共用一个主语，可去掉 and 前的逗号，把 achieve a high level of energy 简化为 increase the signal energy。"},
+  {"id":"WG-08","kind":"判断","stem":"The complexity of ESD by means of the number of visited nodes is upper bounded by n\u003c A*B.","options":["正确","错误"],"answer":"B","why":"衡量复杂度用 measured by 或 in terms of。还应区分上界 A × B 与不等式 n \u003c A × B，避免把整个不等式当成上界。"},
+  {"id":"WG-09","kind":"判断","stem":"In this paper, a novel framework with respect to sphere decoding is established by the proposed ESD algorithm.","options":["正确","错误"],"answer":"B","why":"原句的 with respect to 和多重被动使贡献不清晰。可改写为 We propose a new sphere-decoding framework based on ESD。"},
+  {"id":"WG-10","kind":"判断","stem":"To start with, according to Lemma 2, the number of saved candidate nodes at each searching layer is upper bounded by the summation of searching sizes at the previous layer.","options":["正确","错误"],"answer":"B","why":"To start with 和 according to Lemma 2 连用略显累赘。技术名词可简化为 search layer 和 search sizes，并用 Lemma 2 shows that … 引出结论。"},
+  {"id":"WG-11","kind":"判断","stem":"Similarly, the same result about the choice of j can also be derived through ESD","options":["正确","错误"],"answer":"B","why":"Similarly、the same result 和 also 重复表达相似性。可简写为 ESD yields the same result for the choice of j."},
+  {"id":"W2-01","kind":"单选","stem":"下面哪个选项，最符合本课程所介绍的写好科研论文主要步骤的顺序：\na、找到值得研究的问题\nb、转变学习观念和学习方式\nc、发表文章\nd、逐步加深对学术研究的认识\ne、写出较高水平的学术文章\nf、结合专业，学会方法","options":["abcdef","bafdec","bfdaec","bafdec"],"answer":"C","notice":"导出中 B、D 两项都是 bafdec，保留原顺序。","why":"先转变学习方式，再结合专业掌握方法、加深认识，继而找问题、写论文、发表。顺序是 b → f → d → a → e → c。"},
+  {"id":"W2-02","kind":"单选","stem":"本讲授课教师认为，研究生阶段，应该转变为以下哪种学习方式：","options":["接收式的学习方式","创造性的学习方式","探索式的学习方式","体验性的学习方式"],"answer":"B","why":"课程强调从接受已有知识转向创造新知识，因此选“创造性的学习方式”。"},
+  {"id":"W2-03","kind":"单选","stem":"以下哪种说法，不符合本讲授课教师的观点：","options":["给大学生常识，给硕士生方法，给博士生视野","研究生的科研能力训练，可以和课程学习结合起来","相对于本科阶段来说，研究生阶段才真正进入了更具体的专业学习","研究生不应该模仿"],"answer":"D","why":"题目问“不符合”。研究生可以模仿优秀研究的方法和写作结构，模仿学习与照搬成果有区别。"},
+  {"id":"W2-04","kind":"多选","stem":"本讲授课教师认为，评判学术论文质量的最主要标准，包括以下哪些？（可多选）：","options":["学术论文的形式标准","材料的丰富程度","论文的创新性，主要体现在新观点、新材料、新方法三个方面","只要在高规格期刊上发表过的文章，就一定是优质的学术论文"],"answer":"AC","why":"论文既要满足学术形式规范，也要有新观点、新材料或新方法。材料多和期刊级别高都不能单独保证质量。"},
+  {"id":"W2-05","kind":"单选","stem":"本讲授课教师认为，学会做科研最关键的一步是：","options":["转变学习观念和学习方式","结合专业，学会方法","找到值得研究的问题","成功发表文章"],"answer":"C","why":"值得研究的问题决定研究方向和贡献。学习方法是准备工作，发表是后续环节。"},
+  {"id":"W3-01","kind":"多选","stem":"电子期刊订阅的方式有哪些？","options":["RSS源订阅","邮箱订阅","给编辑发邮件订阅","直接购买"],"answer":"AB","why":"RSS 和邮箱能持续推送更新。本题考查获取电子期刊更新的订阅渠道，直接购买和联系编辑不属于这两种方式。"},
+  {"id":"W3-02","kind":"多选","stem":"文献管理的专业软件有哪些","options":["PPT","endnote","office","Noteexpress","Zotero"],"answer":"BDE","why":"EndNote、NoteExpress 和 Zotero 可管理文献信息、插入引文并生成参考文献表。另两项属于通用办公工具。"},
+  {"id":"W3-03","kind":"多选","stem":"你如何选择投稿的期刊？","options":["参考你自己经常读的文献所在的期刊","从Nature开始投，逐渐降低档次","参考已有成功经验的同学都投了哪些期刊","咨询导师的意见"],"answer":"ACD","why":"先从相关文献、同学投稿经验和导师建议判断期刊是否匹配。只按期刊名气从高到低尝试会忽略选题和读者。"},
+  {"id":"W3-04","kind":"单选","stem":"文章经过同行评议后，审稿人的意见比较负面，但是你觉得有可能是审稿人没有理解你的工作，你会怎么做？","options":["直接不管，去相关论坛、网站吐槽","直接回复，批评审稿人没有理解我文章的要义","委婉回复，将自己文章的创新点说清楚","猜猜可能是哪个审稿人，伺机报复"],"answer":"C","why":"如有误解，应礼貌解释创新点，补充证据并改清原文。指责审稿人无法解决论证问题。"},
+  {"id":"W4-01","kind":"多选","stem":"You are writing the Results section of your article. Which of the following guidelines should you follow?","options":["Include data of primary and secondary importance","Use sub-headings to keep results of the same type together","Do not highlight findings that differ from previous findings","Include illustrations and figures","Use scale markers for every photograph and image"],"answer":"BDE","edits":"E 项「E. Use」改为「Use」。","why":"结果部分以小标题归类，用图表呈现关键发现，图像标明尺度。与前人不一致的结果也应如实呈现，无需堆砌次要数据。"},
+  {"id":"W4-02","kind":"单选","stem":"You are writing the References section of your article. Which of the following guidelines should you follow?","options":["Cite as many references as possible","Avoid citations of your own work","Focus your references on one region","Ensure that you fully understand the material you are referencing"],"answer":"D","why":"引用前要读懂原文，核对它是否支持自己的论断。相关性比数量、地域或一律排除自引更重要。"},
+  {"id":"W4-03","kind":"单选","stem":"Who is responsible for checking the language quality used in a research paper?","options":["Journal editor","Author","Publisher","Journal Manager"],"answer":"B","why":"作者对投稿内容及语言质量负首要责任，不能把校对工作完全交给编辑或出版方。"},
+  {"id":"W4-04","kind":"单选","stem":"You are working on your first scientific paper. Which of the following is an acceptable sentence structure for your article?","options":["It was found that study subjects responded well to the infusion of compound X in repeated tests, but they did not respond consistently to the infusion of compound Y.","It was found that the study subjects responded well to compound X in repeated tests. It was also found that the response to compound Y was not consistent.","We found that the study subjects responded well to compound X in repeated tests. We also found that the response to compound Y was not consistent."],"answer":"C","why":"C 用 We found 明确研究主体，并把两种化合物的结果拆成短句，避免长句和重复的被动开头。"},
+  {"id":"W4-05","kind":"单选","stem":"You are sending a paper to a publisher. Which of the following sentences represent good grammar for your manuscript?","options":["We didn’t find any correlation between diabetes and consumption of nutrient Y.","The study subject’s ECG pattern was within normal range.","The cholesterol levels were greatly reduced.","When we added an additional compound Z, the results remained the same."],"answer":"B","why":"课程偏好简洁、正式的表述。B 直接说明心电图结果，A 用缩写，C 的 greatly 含糊，D 的 added 与 additional 语义重复。"},
+  {"id":"W5-01","kind":"单选","stem":"You are a researcher wanting to publish a study undertaken in human beings. Do you need to provide detail about which organization gave ethical approval and how consent was obtained?","options":["YES","NO"],"answer":"A","why":"涉及人的研究应说明伦理审批机构及取得知情同意的过程，让读者核实受试者权益如何得到保护。"},
+  {"id":"W5-02","kind":"单选","stem":"You are working on a study and the results are not coming out the way you want them to. You just cannot confirm the hypothesis no matter how many times you rerun the tests. You're the one conducting the research and the only one managing the data analysis. You want to successfully resolve this. What are your options?","options":["You make very minor modifications to the data and slightly alter the images to keep it consistent. The likelihood of anyone challenging the results are slim.","You leave out the problematic data and only use findings that support your hypothesis.","You consult with your supervisor and/or lab team to troubleshoot, even if it means going back to the drawing board. There are no short cuts in science."],"answer":"C","why":"结果不支持假设时，应和团队排查设计与分析，必要时重新实验。改图、改数据或只保留有利结果都损害真实性。"},
+  {"id":"W5-03","kind":"单选","stem":"You are preparing a paper that involves a complex concept but you're having difficulty putting into words precisely how this concept works. You see an excellent explanation in another published paper. Is it okay to use this explanation word for word in your paper without referring to the other paper?","options":["Yes","No"],"answer":"B","why":"逐字使用他人解释必须标明直接引语并注明出处。即使自行改写，借用的观点仍须引注。"},
+  {"id":"W5-04","kind":"单选","stem":"Let's say Cell accepts your paper for publication. Is it always okay to submit a version of that paper in a language other than English to a journal in a different country or does that count as duplicate submission?","options":["YES, it's okay. It does not count as duplicate submission.","NO, it's not okay. It counts as duplicate submission."],"answer":"B","why":"更换语言或投稿国家不能自动免除重复发表问题。合规的二次发表需满足期刊许可、披露原作等条件。"},
+  {"id":"W5-05","kind":"单选","stem":"What situation might be considered a conflict of interest? A researcher who (select all that apply):","options":["Owns stock of the pharmaceutical company commissioning the research work.","Is also a consultant to the company commissioning the research work.","Is asked to review a manuscript submitted by a colleague.","All of the above."],"answer":"D","why":"持股、顾问报酬和同事关系均可能影响独立判断。此处按雨课堂单选记录选涵盖三种情形的 D。"},
+  {"id":"E1-01","kind":"多选","stem":"为什么要培养学生从事科研与学术的“底线意识”？下列说法正确的是？","options":["有助于学生规避学术风险","有助于缩短我国与发达国家之间科研严谨度的差距","有助于建设好科研伦理与学术规范学科体系","有助于将所有学生都培养成具有创造性成果的科学家"],"answer":"ABC","why":"底线意识能帮助规避风险、提高研究严谨性、完善规范教育，但不能保证所有人都取得创造性成果。"},
+  {"id":"E1-02","kind":"单选","stem":"下列说法错误的是？","options":["所有的规范的评判都涉及到“善恶正邪”的价值判断","伦理学已经从传统的以人为中心走向现代的以行为为中心","现代伦理学主要关注以行为、准则、规范、义务","规范则未必均是在道德层面上具有调整性"],"answer":"A","why":"题目找错误说法。格式、排版等技术规范涉及操作标准，并非每项都涉及善恶判断，A 的“所有”过于绝对。"},
+  {"id":"E1-03","kind":"单选","stem":"哈佛模式下的引证规范的特点是？","options":["注释引证式","插句式","循环数字编码式","MLA引用格式"],"answer":"B","why":"哈佛体系把作者和年份插入正文括号中，必要时附页码，文末列完整信息，故称插句式。"},
+  {"id":"E1-04","kind":"单选","stem":"关于科研伦理和学术规范的描述不正确的是？","options":["科研伦理主要研究科研活动者与合作者、受试者、受科研活动影响者以及外部环境之间的关系","学术规范从科研伦理衍生，但已经具有超出价值判断的规范意义","建立学术规范的目的提高整个知识生产的效率和质量","在具体学术规范尚未触及的空白，科研伦理原则对科研工作者仅仅具有道德约束作用"],"answer":"D","why":"即使细则未覆盖，伦理原则仍能指导决策和争议处理。D 用“仅仅”缩小了其作用。"},
+  {"id":"E1-05","kind":"多选","stem":"请选择您认为正确的答案？","options":["精确、高效、责任是科研诚信基本要求的应有之义","论文写作规范是技术性的学术规范的重要内容","建立学术规范的终极目的是保护科研活动参与者独创的智力劳动成果，确保知识生产过程务实求真","科研伦理与学术规范的建立除了约束科研活动和科研工作者，更重要的是为解决科研成果争议提供指导方针和处理原则"],"answer":"ABCD","why":"科研诚信要求精确、高效、负责。论文写作有技术规范，保护原创、求真和处理争议也都属于规范的作用。"},
+  {"id":"E1-06","kind":"多选","stem":"关于我国科研规范体系的建立，您认为正确的答案？","options":["由于我国科研体系发展比较晚，该领域的规范直到上个世纪九十年代才开始逐渐确立","近些年来，各高校纷纷建立学术道德专门工作机构，制定、解释和评估学术道德方面的规定以及展开学术不端行为的调查","答辩制度是检验科研质量，确保学术规范的制度之一","我国在科研伦理与规范领域的研究主要是独创性的本土研究，欧美诸国的伦理规范与我国不兼容"],"answer":"ABC","why":"课程从制度建设、专门机构和答辩机制概括我国科研规范的发展。D 断言国内外规范不兼容，忽略了借鉴与共同原则。"},
+  {"id":"E1-07","kind":"单选","stem":"下列选项不属于违反学术规范行为的是？","options":["学术失范行为","学术不端行为","学术腐败","学术水平低"],"answer":"D","why":"学术水平低属于研究能力或成果质量问题，仅凭水平低无法认定有失范、不端或腐败行为。"},
+  {"id":"E1-08","kind":"单选","stem":"在科学研究的伦理原则中，科技工作者应该坚持科学研究的客观性，杜绝蓄意的捏造、作假和对研究成果的曲解，指的是？","options":["诚信原则","责任原则","审慎原则","公平原则"],"answer":"A","why":"题干强调真实客观，禁止蓄意造假和曲解结果，直接对应诚信原则。"},
+  {"id":"E1-09","kind":"多选","stem":"科研伦理与学术规范应当秉持什么样的价值导向？","options":["迅速致富","实事求是","造福人类","规范精简"],"answer":"BCD","why":"实事求是、造福人类、规范精简分别对应求真、求善、求美。迅速致富不属于科研伦理目标。"},
+  {"id":"E1-10","kind":"单选","stem":"关于科研伦理与学术规范的价值目标，关于“求美”的含义下列说法错误的是？","options":["求美是对科研活动形式价值的追求","求美强调要规范简练","求美体现了科研伦理与学术规范的目的价值","当求美的价值准则与求真的价值追求出现龃龉之时，适当的舍弃对科研活动形式价值的追求，也是允许的"],"answer":"C","edits":"D 项「追求出现之时」改为「追求出现龃龉之时」。","why":"“求美”强调形式上的规范与简练。造福人类体现目的价值，形式与真实性冲突时应优先求真。"},
+  {"id":"E1-11","kind":"单选","stem":"关于科研伦理规则的起源，下列说法错误的是？","options":["科研伦理规范出现最初起源于工业化生产不断扩大，科学研究的职业化","社会分工的专业化促使科研领域的伦理规则逐渐引起人们的关注","最早的科研伦理规范主要应用于医学实验","二十世纪初期，科研伦理规范进入蓬勃发展时期，各国纷纷就科研伦理达成了一些共识，乃至起草了相关国际公约"],"answer":"D","why":"注意年代。医学研究伦理的重要国际文件集中在二战后，如 1947 年的《纽伦堡法典》，D 把时间提前了。"},
+  {"id":"E1-12","kind":"单选","stem":"历史学大家章开沅先生讲：“什么是史学，史学是历史学者人格、良知和学识的结合，绝不是一个单纯的学习的过程。”这告诉我们身为一名学术活动的参与者要恪守的科研伦理规范不包括？","options":["培养正确的科研道德品质","以求真为科研活动的价值目标","有务实的态度","依从权势"],"answer":"D","why":"人格与良知要求诚实、务实、独立求真。依从权势可能让判断偏离证据。"},
+  {"id":"E2-01","kind":"多选","stem":"请选择您认为正确的答案？","options":["哈佛体系需要用括号标注作者，年份，页码，在参考文献中再将所有信息列明","温哥华体系就是使用上标（1，2，3，4，5）通过脚注或者尾注的形式将文献的信息标示出来","温哥华体系优点在于能够同时给出作者信息和文献信息。在脚注或尾注中还可以写出文献页码","循环数字编码引注格式用加括号或上标的数字在文本中作注释，与数字相对应的是论文最后的参考文献条目"],"answer":"ABCD","edits":"题干去掉前缀「8.」。","why":"本题按课程分类全选。区分正文中的作者和年份、数字标记及文末对应条目。实际投稿时以期刊规定的引文格式为准。"},
+  {"id":"E2-02","kind":"多选","stem":"什么情况下需要引注？","options":["使用了其他文献中的数据、表格、图表、图片等显在的资料信息","当描述或讨论某个作者的理论、模型、实践、案例或其他研究成果，或用他的研究成果来证实你的观点","用文献的释义来支持和加强你的论证的正确性和重要性","当你要强调某个在学界受到一定程度认可和支持的理论、模型或实践的时候，需要多条文献支持时"],"answer":"ABCD","why":"只要使用了他人提供的实质材料或观点，就要让读者找到来源。数据图表、理论、释义和多篇文献共同支持的论断都适用。"},
+  {"id":"E2-03","kind":"多选","stem":"请选择您认为正确的答案？","options":["如果引文作者非常著名，引用他仅仅是为了增加论文色彩，可以不标注完整的文献出处。","直接援引他人的文字或观点，必须加脚注","如果引用一句名言，但你对引文的作者不能十分肯定，那么最好还是加上完整的出处","当转述某个你认为非常重要，或者有可能成为辩论焦点的作者论文时，而且这种转述是超出常识范围的，必须引注"],"answer":"ABCD","why":"此题按雨课堂记录全选。注意 A 的限定是名人名言仅作点缀。实际写作中，逐字引用应标明引语并尽量核实原始出处，重要转述也应引注。"},
+  {"id":"E2-04","kind":"多选","stem":"为什么需要引注？请选出您认为正确的答案。","options":["如果我不进行适当的引注，我论文的得分就会很低。","引注将作者的论文和已有的知识体联系起来","只有通过引注才能使学术论文更具有可信性","引注可以帮助写论文的学生构建、组织、支持以及传达论点"],"answer":"BCD","why":"引注连接已有研究，让论证可核查，并帮助组织和传达观点。担心扣分是个人动机，不能说明引注的学术作用。"},
+  {"id":"E2-05","kind":"多选","stem":"请选择您认为正确的答案？","options":["引注的质量对于学术论文的可信性是极其重要的。论点的好坏是与支持它们的参考文献的好坏是一致的","确保论点的可信性看作进行引注的最主要的目的","引用一篇文章表明作者需要按照某一学术领域的传统向既定的学术作品表明肯定、赞美换取该学术领域对作者学术地位的承认","引注不仅将作者的论文与已有的研究连接起来，还能清晰地区分出作者自己的观点和其他学者的观点"],"answer":"AD","why":"可靠的文献能支撑论证，引注还要区分本人和前人的贡献。B 把作用归结为确保可信，C 把引用当成换取认可的手段。"},
+  {"id":"E2-06","kind":"单选","stem":"将作者的权威性与作品的权威性混同的表现有？","options":["一味引用权威作者的作品，不管其作品是否权威","不加引号，直接引用他人的原文","引用他人的观点，原则上需要全文改写加引注","断章取义，曲解权威人物的言论"],"answer":"A","why":"混同两种权威的关键是只看作者名气，忽略作品本身的质量和相关性。断章取义属于另一类问题。"},
+  {"id":"E2-07","kind":"多选","stem":"以下哪些行为不符合引注规范和学术规范呢？","options":["过度引用，注释的篇幅过于膨胀，堆砌典故与繁琐注释","天下论文一大抄，对别的人的论文进行编辑、组合、汇编，但同时所有拼凑的文字均加了引注","借用别人的论文框架，换几个例子了事","查阅前人的论文和著作，把别人的论文次序打乱，重新编织自己的论文"],"answer":"ABCD","edits":"D 项「自已」改为「自己」。","why":"即使每段都标明出处，过度引用、拼凑、套用框架和重排他人成果仍然缺少独立贡献。"},
+  {"id":"E2-08","kind":"多选","stem":"参考文献和引注文献，即关于bibliography和references的说法正确的是？","options":["参考文献总体的数量要大于等于引用文献","为写作过程做准备的文献为引用文献","在引注文献的使用上，鼓励使用原始文献，即第一手文献","选择文献，需要选择具有准确性、权威性、可靠性的参考文献"],"answer":"ACD","why":"依本题口径，bibliography 可以包含准备阶段读过的资料，references 指实际引用的文献。优先选可靠、权威的第一手来源。"},
+  {"id":"E2-09","kind":"多选","stem":"请选择您认为正确的答案？","options":["引用了别人的语句或观点并不是都要加引注的，不需要一注到底","作者描述亲身经历和观察时一般需要引注","根据科研领域的惯例，小结和结论是不需要加脚注的","公认的客观事实，必须加引注"],"answer":"AC","stamp":"往届疑题已核对","why":"按本学期记录选 AC。常识和本人观察通常无需引注，结论多归纳前文，不必重复加注。借用他人独特观点和原句仍要标清来源。"},
+  {"id":"E2-10","kind":"单选","stem":"下列哪个是国家质量监督检验检疫总局和中国标准化管理委员会发布的现行参考文献标注标准？","options":["《信息与文献参考文献著录规则》","《科技学术期刊编排规则》","《APA格式——国际社会科学学术写作规范手册》","《中国高校自然科学学报编排规范指南》"],"answer":"A","edits":"C 项「格式一国际」改为「格式——国际」。","why":"识别标准名称即可。GB/T 7714 规定信息与文献的参考文献著录规则，其他选项是编排规范或其他引文体系。"},
+  {"id":"E2-11","kind":"多选","stem":"以下哪些参考文献符合GB/T7714-2005《文后参考文献著录规则》的规范要求？","options":["哈里森，沃尔德伦.经济数学与金融数学[M].谢远涛，译.北京：中国人民大学出版社，2012：235-236","李柄穆.韩国图书馆法[J/0L].图书情报工作，2008.52（6）：6-12","上海市食品药品监督管理局课题组.互联网药品经营现状和监管机制的研究[J]上海食品药品监管情报研究，2008（1）：8-11","StatementbyPiersMorgan(Personal communication6September2003)"],"answer":"AC","notice":"本题考查著录格式。导出中的 “J/0L”、标点与空格可能有识别误差，选项按导出保留。","stamp":"往届疑题已核对","why":"阅卷记录选 AC。A 是专著，C 是期刊文章。B 标作在线资源但缺少相应访问信息，D 是私人通信。导出标点可能有误，勿直接当格式模板。"},
+  {"id":"E2-12","kind":"单选","stem":"在提供和著录引文时，应该遵循以下哪些原则？\n①原则上使用原始文献，避免采用转引的方式；\n②引用以必要、适当为限；\n③引用不得改变或歪曲被引内容的原貌原义；\n④引用原则上使用最优或最新版本；\n⑤引用标注应该完整、准确地显示被引作品的相关信息；\n⑥引用网络资源应该慎重，引用信息包括相关的时间信息。\n⑦直接引用别人的文章必须使用引号","options":["①②③④","①②③④⑤","①②③④⑤⑥","①②③④⑤⑥⑦"],"answer":"D","notice":"导出中的序号有缺失和错识。题干的 ⑤ 至 ⑦ 及 B、C、D 的序号参照往届同题补排，尚未核对原图。","edits":"题干「；引用标注」改为「；⑤引用标注」，题干「；引用网络」改为「；⑥引用网络」，题干「。直接引用」改为「。⑦直接引用」，B 项「①②③46」改为「①②③④⑤」，C 项「①23466」改为「①②③④⑤⑥」，D 项「①2③④660」改为「①②③④⑤⑥⑦」。","why":"七项都涉及引文规范。容易漏掉的是网络资料的时间信息和逐字引用的引号，故选包含 ① 至 ⑦ 的一项。"},
+  {"id":"E2-13","kind":"单选","stem":"以下说法正确的是？","options":["如何评价论文是否优良，除了无法量化的同行评议以外，一项值得争议但是相对合理的指标就是引用率","PUBLISHORPERISH，科研至上是绝对正确的价值导向","引注的目的是炫耀自己的文采，展示自己寒窗苦读的阅读功底","引注时，对学术大家的尊重更甚于追根溯源，引用原始文献的重要性"],"answer":"A","why":"引用率可作为有局限的参考指标。发表至上、炫耀阅读量和因作者名气而放弃追溯原文都不符合引注目的。"},
+  {"id":"E2-14","kind":"多选","stem":"请选择您认为正确的答案？","options":["一篇没有文献支持和论证的论文是没有学术价值的，这是引注的道德功能","“注明出处义务”是引注规范的道德义务之一","学术作品是一项累进的事业，是需要在前人的知识成果基础上作知识增量活动，承认别人的贡献是起码的道德义务","通过引注我们可以核查文本，寻找文本的“踪迹”，了解知识创作过程中作者观点或者某一理论学派形成的前世今生，是实现引注规范的认知功能的表现"],"answer":"BCD","why":"道德功能是标明出处、承认贡献，认知功能是核查与追溯知识。A 把论证价值误归为道德功能。"},
+  {"id":"E2-15","kind":"多选","stem":"以下哪些选项体现了引注规范的道德功能？","options":["引注是向所有作者辛勤劳动成果致敬——这表明你在你的成果中认可了他们","作者通过引用、诠释而承认前人的贡献，前人因此获得了名声得分，这是学术界公平竞争的基础","引注的内容往往不是照抄的，仍然需要通过对前文本进行修正、位移和重构，来为自己的创作想象力开辟空间","该引注却不引注，是应当谴责的，因为你从原作者那里不公平地窃取了本应属于他的认可和荣誉"],"answer":"ABD","edits":"A 项「致敬一一」改为「致敬——」。","why":"道德功能关注尊重劳动、分配学术声誉、维护公平。C 讲的是如何利用前人文本进行知识创作。"},
+  {"id":"E2-16","kind":"多选","stem":"在知识领域支持文献引注的原因包括？","options":["有利于追溯一个思想观点的源头","在论文中支持强化个人观点，使论点更具有效力","帮助形成知识网络，促进知识传播","认可他人的智慧成果"],"answer":"ABCD","why":"引注能追源、支撑论证、形成知识网络，也能承认前人贡献，四项分别对应不同作用。"},
+  {"id":"E2-17","kind":"多选","stem":"下列有关脚注发展史的说法正确的是？","options":["格拉夫敦的《脚注趣史》用幽默的笔调系统地考察了脚注作为现代历史学术基础的演变过程","古罗马立法者“在法律条文中精确地引注以前的法律文献”。一些早期的手抄卷中也运用了注解、检索目录、解释等方式指明了文献出处","印刷术的发展刺激了人们写作的欲望，并让写作成为一种谋生技能","1710年8月10日，“安娜法案”（TheAnneStatute）获得通过，这是世界上最早的版权法案，但并未承认作者对其创作作品享有著作权"],"answer":"ABC","why":"反例在 D。《安娜法案》承认作者对作品的权利，不能说它没有承认作者权利。其余三项描述引注史和印刷术的影响。"},
+  {"id":"E2-18","kind":"单选","stem":"就文献来源的交待而言，一般应包括以下几个文献要素？","options":["主要责任者+文献标题+页码+出版或发表事项","主要责任者+文献标题+页码+唯一辨识符","主要责任者+文献标题+出版或发表事项","主要责任者+页码"],"answer":"A","why":"交代来源要让读者知道谁写的、哪篇作品、具体哪一页、何时何处出版。只有 A 同时列全四类要素。"},
+  {"id":"E2-19","kind":"单选","stem":"请选择您认为错误的答案？","options":["出版或发表事项包括文献的出版地、出版社、发表者、颁布者、产生者、版次和出版时间等","引注的最终目的在于让读者能精确定位，很容易查找到相关的文献，并予以核实","注释主要包括释义性注释和引文注释","在提供和著录引文时，不允许引用原著者之前的引文"],"answer":"D","why":"应优先核对原作。确实无法获取原文时，可按规范明确标出转引关系。D 一律禁止，范围过宽。"},
+  {"id":"E3-01","kind":"多选","stem":"以下关于学术准则的说法正确的是？","options":["尊重他人的知识产权，通过引证承认和尊重他人的研究成果和优先权，相互尊重，发扬学术民主的重要一环","科技工作者应遵循相应学科的不同要求和学术共同体约定俗成的专业惯例是以身作则，恪守学术规范的表现","科技工作者不应参加与本人专业领域不相干的成果鉴定、论文评阅或学位论文答辩等活动是严谨治学，反对浮躁作风的体现","遵纪守法，弘扬科学精神的学术准则体现在正确对待各种自然现象，不得参与、支持任何形式的伪科学。"],"answer":"ABCD","why":"引证尊重他人优先权，遵守学科惯例体现自律，谨慎参加专业评议体现严谨，拒绝伪科学体现科学精神。"},
+  {"id":"E3-02","kind":"多选","stem":"关于《高等学校预防与处理学术不端行为办法》的起草背景的说法正确的是？","options":["一些明显的学术不端行为久治难愈，一些阶段性得以清查的问题接连不断复发。","学术不端行为违背学术诚信，阻碍社会进步，破坏社会公平、公正，滋长了学术人的浮躁之风和功利之心。","道德规范是自律。制度建设是他律，《高等学校预防与处理学术不端行为办法》是对学术主体的外部刚性约束，具有较强的威力。","优良学风是大学精神的集中体现，是高等学校的立校之本，风清气正的学术生态是科学发展和教育事业兴旺的基石。"],"answer":"ABCD","edits":"题干去掉前缀「6.」。","why":"不端行为反复出现且危害公平与诚信，单靠自律难以治理。制度提供外部约束，有助于保护优良学风。"},
+  {"id":"E3-03","kind":"多选","stem":"关于《高等学校预防与处理学术不端行为办法》的效力层级、结构和主要内容的说法中，请选择您认为正确的答案？","options":["教育部于2016年出台了《高等学校预防与处理学术不端行为办法》。高校处理学术不端行为的依据由规范性文件上升为部门规章。","《办法》共8章，41条。结合当前国内外高校预防和处理学术不端行为的实践。强调了程序正当、当事人合法利益保护。","《办法》的制度设计囊括了总则、教育与预防、受理与调查、认定、处理、复核、监督等方面","美中不足的是，《办法》没有规范对责任人的处理及救济制度"],"answer":"ABC","why":"《办法》是教育部规章，共 8 章 41 条，设有处理和复核程序。D 否认处理及救济制度，和文本结构相矛盾。"},
+  {"id":"E3-04","kind":"多选","stem":"《办法》的主要内容包括？","options":["明确政府和高校在预防和处理学术不端行为中的职责，健全学术不端行为的教育与预防和治理体系","明确学术不端行为的概念和类型","规范对责任人的处理及救济制度，建立相关的保障与监督机制","健全举报受理及组织调查的程序规则"],"answer":"ABCD","why":"从职责与教育预防，到行为界定、举报调查，再到处理救济和监督，四项合起来覆盖治理全过程。"},
+  {"id":"E3-05","kind":"多选","stem":"请选择您认为正确的答案？","options":["高等学校预防与处理学术不端行为应坚持预防为主、教育与惩戒结合的原则","未参加研究或创作而在研究成果、学术论文上署名，未经他人许可而不当使用他人署名，是《办法》规定的学术不端行为的类型之一","《办法》第二十八条规定了情节严重的情况不包括存在利益输送或者利益交换的","除了兜底条款，《办法》规定了对学术不端行为的四项处理措施"],"answer":"ABD","why":"注意 C 的双重否定。存在利益输送或利益交换属于情节严重的情形。预防为主、不当署名的认定及处理措施均有规定。"},
+  {"id":"E3-06","kind":"多选","stem":"以下关于学生学术不端行为的说法正确的是？","options":["学生有学术不端行为的，还应当按照学生管理的相关规定，给予相应的学籍处分。","学术不端行为与获得学位有直接关联的，由学位授予单位作暂缓授予学位、不授予学位或者依法撤销学位等处理。","学生有学术不端行为的，可能会获得通报批评的处分","学生有学术不端行为的，还可能撤销学术奖励或者荣誉称号"],"answer":"ABCD","why":"可能的后果包括学籍处分、通报批评及撤销荣誉。若直接影响学位取得，还可依法暂缓授予、不授予或撤销学位。"},
+  {"id":"E3-07","kind":"单选","stem":"以下不属于学术不端行为的是？","options":["把成就归功于对研究没有贡献的人，将对研究工作做出实质性贡献的人排除在作者名单之外。","把成就归功于对研究有帮助但非直接贡献的人，将对研究工作做出实质性贡献的人排除在作者名单之外。","绕过评审组织机构与评议对象直接接触，收取评审对象的馈赠。","使用了他人未正式发表的数据，但已事先征得数据所有者的同意，并明确说明数据来源。"],"answer":"D","why":"D 使用未发表数据前已获许可并注明来源。A、B 排除实际贡献者，C 收受评议对象馈赠，均破坏公平。"},
+  {"id":"E3-08","kind":"多选","stem":"关于“剽窃、抄袭、侵占他人学术成果”，您认为正确的说法是？","options":["抄袭是将他人作品的全部或部分，以或多或少改变形式或内容的方式当作自己的作品。","剽窃是未经他人同意或授权，将他人的语言文字、图表公式或研究观点，经过编辑、拼凑、修改后加入到自己的论文等材料中，并当作自己的成果。","即便没有逐字逐句抄袭他人的成果，而是改写成自己的文字，如果缺少引注等形式对他人成果表示足够的承认，则仍然属于剽窃，系学术不端行为。","侵占他人学术成果是将他人的成果据为自己所有，违规署名。"],"answer":"ABCD","edits":"题干「瓢窃」改为「剽窃」，B 项「窃是未经」改为「剽窃是未经」，B 项「经过过」改为「经过」。","why":"判断关键是有没有把他人成果冒充为自己的成果。改写文字、拼凑图表、侵占署名都可能构成不端。"},
+  {"id":"E3-09","kind":"多选","stem":"如何避免抄袭、剽窃，您认为正确的说法是？","options":["“天下文章一大抄，看你会抄不会抄。”抄是一种写作策略和选择","当前，我们正处于大的学术风气转型时期，各种规范将抄袭、剽窃作为重点打击、整治对象。","看完诸多文献以后，学生一定要想方设法锻炼自己独立的写作与表达，不断练习。","抄袭、剽窃是所有学术不端行为中最容易甄别的，只要将论文、著作进行比对即可，从证据学的角度，举证成本是最低的。不能抄、不可以抄、不要抄，要自己写，这是个基本的底线。"],"answer":"BCD","edits":"A 项「写作策路」改为「写作策略」，B 项「抄袭、窃作为」改为「抄袭、剽窃作为」。","why":"课程强调以独立表达和规范引用避免抄袭。阅读后要自行组织论证，不能把抄袭当写作策略。文字比对可用于发现线索。"},
+  {"id":"E3-10","kind":"单选","stem":"下列属于引用的正确做法是？","options":["用引号把他人的观点、作品和自己的文章、著作区分开来","使用自己的语言来表述引文中的相关内容并加以标注","选择一些同义词代替原文的词汇用于自己的文章中","变动原句子的结构次序，从而使原文的词汇原封不动"],"answer":"B","why":"合规转述需同时做到独立表达和注明来源。只加引号未注明出处，或仅替换同义词、调整语序，都不充分。"},
+  {"id":"E3-11","kind":"多选","stem":"关于规避学术不端的方法，您认为正确的答案是？","options":["高等学校师生，应当运用好知识产权查询系统，利用数据库齐全、收录完备的学术不端检测系统，对学术文章进行在线查询自纠，删除学术不端内容，规范引注行为。","查重没有问题，并不意味就不会涉嫌剽窃。","在写作时，我们可以对照引注规范进行自查自纠、正确的援引，从而有效避免无意的抄袭、剽窃。","避免抄袭、剽窃的一个重要的方式，就是将自己的未出版的文章、著作给别人看，尤其是给导师审核，求其把关、指正、提出中肯的意见。"],"answer":"ABCD","why":"检测工具能辅助自查，但低重复率不能排除观点剽窃。还要核对引注，必要时请导师审阅。"},
+  {"id":"E3-12","kind":"多选","stem":"如何理解伪造研究数据？","options":["伪造数据是很多学科（尤其是理工科）中相当突出的一项学术不端行为。","研究数据是形成科学研究结论的重要基础，研究结果的可靠性依赖于研究数据的真实、可信。","舍恩学术丑闻事件是典型的数据造假的案例","对于科研数据、资料、文献、注释进行伪造，或者捏造事实、编造虚假研究成果均为学术不诚实、不诚信的体现，均应纳入到学术不端行为的范畴。"],"answer":"ABCD","why":"结论的可信性取决于数据真实性。捏造数据、资料、文献、注释或成果均属造假，舍恩事件是典型案例。"},
+  {"id":"E3-13","kind":"多选","stem":"关于伪造注释的说法，您认为正确的答案是？","options":["伪注是在作品中，不注明实际阅读的文献，而是弄虚作假，标注自己没有实际阅读的文献，从而蒙蔽读者的行为。","伪注的主要表现形式是“以此代彼”张冠李戴”“李代桃僵”。","将转引注转变为直接引用，尤其是将译著、译文、他人引介，标注为引自原著、原文，不属于学术不端行为。","引文应以原始文献和第一手资料为原则。凡引用他人观点、方案、资料、数据等，无论曾否发表，无论是纸质或电子版，均应详加注释。凡转引文献资料，应如实说明。"],"answer":"ABD","why":"没读过原作却把转引标成直接引用，会使读者误判来源。应优先核对原作，确系转引则如实说明。"},
+  {"id":"E3-14","kind":"多选","stem":"伪注形式包括？","options":["避重就轻——为了彰示自己的“优先权”，只引用自己先前的论著，而不引用他人更早阐明同一论题的论著：","偷天换日——为了凸显自己成果的分量，只引用一般性论著，而不引用重量级和高水平的论著，以免相形见绌；","自吹自擂——不管有无关联、有无必要，把自己的论著尽可能多地列入参考文献之中;","逼良为娼——有些杂志或明或暗地要求作者多引用自己杂志的论文，以提高其杂志的引用率，提升其档次："],"answer":"CD","edits":"A 项「避重就轻一一」改为「避重就轻——」，B 项「偷天换日一一」改为「偷天换日——」，B 项「相形见出」改为「相形见绌」，C 项「自吹自擂--」改为「自吹自擂——」，D 项「逼良为媚”」改为「逼良为娼——」。","why":"本题考查名称和例子的对应。C 为无关自引，D 为期刊强制引文。A、B 的例子也有引注问题，但与所配名称不符。"},
+  {"id":"E3-15","kind":"单选","stem":"下列关于著录参考文献的做法中，正确的是？","options":["在撰写论文时，阅读过某本著作并且获得较大启发。但是正文没有直接引用该著作内容。所以，为了简便，参考文献中不著录该著作。","因为阅读某本励志小说，在精神上受到极大鼓舞，灵感突现，创作出一篇生物化学论文。因此，在参考文献中著录该小说。","十分崇拜某位大科学家，虽然论文并没有参考他的著作，然而为了表达自己的倾慕之情，在参考文献中著录他的著作。","只是间接引用别人论文的一句话，但不避麻烦，还是在参考文献中著录该论文。"],"answer":"D","why":"即使只有一句间接引文，也要交代来源。单纯受到精神鼓舞或崇拜作者，不能作为著录依据。"},
+  {"id":"E3-16","kind":"多选","stem":"下列案例中属于学术不端的有？","options":["孙某抄袭了一篇文章后，将导师署为第一作者，自己为第二作者发到某杂志，因其导师名气大，其文被采纳刊发，导师表示默许。后文章被人举报，其导师也被视为有学术不端之嫌","张某写了一篇文章准备发表，拿给其导师请其提出修改意见。其导师看过文章后，感觉文章不错，要求把自己的名字也添加到文章中去，并把自己列为第一作者。张某在压力之下不得不屈从","郑某写了一篇文章，为了让自己的文章看起来更好一些，把一些自己没看过的书也添加到参考文献的目录中","王某发表了一篇文章，其文章实为将国外的一些文章翻译过来又节选拼凑到一起。为了不被发现，其选择的文章均为一些国外小刊物所载"],"answer":"ABCD","why":"四例分别涉及默许抄袭与挂名、强索第一署名、虚列未读书目、翻译拼凑。调换署名或语言都不能使这些做法合规。"},
+  {"id":"E3-17","kind":"单选","stem":"关于学术不端行为的动机、影响因素说法错误的是？","options":["第二次世界大战以后，整个社会进入到以大规模社会建制化研究与开发为主的“大科学”时代。","学术不端行为往往伴随学术层面以外的荣誉、地位和商业利益的追逐","学术体制、学术资源配置体系不完善，法律法规不健全，监管、惩治不力等体制、机制因素","促使学术不端行为发生的主要是外部动机，外部名利动机大于内在动机的影响"],"answer":"D","why":"科研不端可能受到个人动机、外部利益和评价制度共同影响，不能一概认定外部动机占主导。"},
+  {"id":"E3-18","kind":"多选","stem":"学术不端的定义，以下说法正确的是？","options":["1992年美国国家科学院、国家工程院和国家医学研究院组成的22位科学家小组将学术不端界定为伪造、抄袭、篡改","《高等学校预防与处理学术不端行为办法》将学术不端行为概括为高等学校及其教学科研人员、管理人员和学生，在科学研究及相关活动中发生的违反公认的学术准则、违背学术诚信的行为。","除了申请课题、实施研究、撰写论文等常规的科研活动之外，学术活动应作适当扩张性解释，即还应包括申报荣誉、奖励、人才项目等与科研息息相关的申请评价活动。","因过失造成的对实验结果的判断错误，因研究水平或者仪器设备等外在客观原因造成的研究结果的偏差，仍然是较低程度的学术不端行为"],"answer":"ABC","edits":"A 项「算改」改为「篡改」。","why":"伪造、篡改和抄袭属于典型不端，相关申报和评价也受约束。单纯诚实错误或设备造成的偏差不能直接定性为不端。"},
+  {"id":"E3-19","kind":"多选","stem":"何谓公认的学术准则？请选择您认为正确的答案。","options":["学术准则，要求学术研究人员普遍遵守、严格执行，学术共同体成员必须熟悉和掌握学术研究的行为准则，并在实际行动中遵守这些准则。","学术准则不具有强制性，不遵守的后果是带来学术共同体的不认可","学术准则是一种行政化的行为约束机制","只有遵守学术准则，才能在学术共同体中得到认可，如果违反了学术准则，就要受到否定。"],"answer":"AD","why":"学术共同体要求成员了解并遵守准则，违反会受到否定和相应处理。准则具有约束力，来源也不限于行政命令。"},
+  {"id":"E3-20","kind":"多选","stem":"在所有学科、所有科研活动中，公认的基本学术准则包括以下哪些选项？","options":["遵纪守法，弘扬科学精神","严谨治学，反对浮躁作风","公开、公正，开展公平竞争","相互尊重，发扬学术民主"],"answer":"ABCD","why":"四组基本准则分别强调守法与科学精神、严谨治学、公平竞争以及相互尊重与学术民主。"},
+  {"id":"E4-01","kind":"多选","stem":"关于导师对学生的基本职责，请选择您认为正确的答案？","options":["研究生导师是指导研究生的第一责任人，对于研究生的培养是一种全过程的培养","目前我国研究生导师指导制度仍然以单一导师制为主体，即由一名导师负责研究生的学习、研究、生活等方面的指导工作","研究生从“学”到“研”是一个系统培养的过程，贯穿于知识学习、实验研究、论文撰写和答辩等诸多环节","导师对待学生应当因材施教，培养方式应当差异化"],"answer":"ABCD","why":"导师承担全过程指导责任，从课程学习、研究直到论文答辩都要参与，并按学生特点调整培养方式。"},
+  {"id":"E4-02","kind":"多选","stem":"关于导师对学生科学精神和人生观的影响，请选择您认为正确的答案？","options":["应当提倡科学精神与人文精神相互渗透、融合，培养学生的强烈的社会责任感和道德感","人文精神是人的生命意志实现自我超越的表现，主要指向人类自身，以人为本位，强调其主体性、理想性、价值性、高贵性、尊严性等等。","只有高扬人文精神，才能避免科学主义的无限制扩张造成个人自由和创造性的丧失，成为一种只有物质生活而无精神生活的单向度人。","当科学精神与人文精神之间出现矛盾的时候，应当以科学精神优先"],"answer":"ABC","why":"科学精神和人文精神要相互补充。用科学精神无条件压过人的尊严、自由与责任，违背二者融合的要求。"},
+  {"id":"E4-03","kind":"多选","stem":"关于导师的各项职责，请选择您认为正确的答案？","options":["导师要帮助学生系统掌握规范、严谨的科学方法。科学研究需要借助科学方法和科学思维才能创造出严谨创新的科研成果。科学方法是认识自然或获得科学知识的步骤、顺序或过程。","导师首先自身得严格要求，正人必先正己，导师的语默作止，都应当成为学生的表率。","中国古代所总结的“仁、义、理、智、信、忠、孝、诚、廉、勤”在科研生活中也具有一定的指导意义。在学术圈立足、立业，毫无疑问需要这方面的素质。","作为导师，需要尊重学生的劳动与贡献，不要过度透支使用学生。"],"answer":"ABCD","why":"导师既要教授研究方法、以身作则，也要重视品德培养，尊重学生贡献和合理工作负担。"},
+  {"id":"E4-04","kind":"多选","stem":"何谓过度使用学生，请选择您认为正确的答案？","options":["相关性维度：指令学生从事与科学研究无关的工作","时间的维度：指令学生承担科研工作占用学生的时间过长","在科研工作中无偿使用学生，或不提供合理补贴。","单一导师制与过度使用学生之间有必然、直接的因果关系"],"answer":"ABC","why":"从工作是否相关、占用时间是否过长、报酬是否合理三个维度判断。单一导师制本身不能推出存在过度使用。"},
+  {"id":"E4-05","kind":"多选","stem":"关于学生应当如何应对老师，请选择您认为正确的答案？","options":["影响师生关系的因素有很多，大体上可以分为导师素质、学生素质、制度和环境因素三个方面。","“吾爱吾师。吾更爱真理老师与学生之间听询学习的伦理关系相较于科研工作者与真理之间的伦理关系明显要弱，因为后者具有更强的公益性，它是服务于全人类的最为崇高的价值。","研究生集学生和科研人员双重身份于一身，双重身份意味着受到双重伦理关系的调整。","研究生在跟随导师学习时也同样需要遵守基本的师生礼仪，虚心向导师学习知识、文化、方法以及修养。"],"answer":"ABCD","why":"研究生兼具学生和研究者身份，既要尊师，也要独立求真。师生双方、制度与环境都会影响这段关系。"},
+  {"id":"E4-06","kind":"多选","stem":"以下说法中请选择您认为正确的答案？","options":["导师的首要任务是培养人，在共同参与科研工作的过程中应加强对研究生科研工作的指导；同时研究生的参与使不少导师得以完成其承担的科研任务，产出大量科研成果，因此，导师理所应当为研究生的工作提供合适的报酬，并根据研究生的参与情况给予科研成果的署名权。","研究生适度地参与导师的科研课题，能够训练自身的科研能力、合作精神等，是研究生培养的重要途径。","老板制的师生关系吸收了更多的学生参与学术课题研究，有助于学术进益","在当前的师生关系模式下，无论是导师还是研究生仍然将师生关系定位为“师徒关系”。其中一些民主的师生关系被定位为“科研伙伴关系”。"],"answer":"ABD","why":"参与课题应服务于培养目标，导师要提供指导、合理报酬和相应署名。把师生关系简单变成雇佣关系不能保证学术进步。"},
+  {"id":"E4-07","kind":"多选","stem":"关于师生关系危机，请选择您认为正确的答案？","options":["导师接受大学的委托行使管理研究生的权力，师生关系又进一步表现为行政关系。","“师生反目”事件越来越多，“如父子”的师徒变成仇人，有的甚至不惜对簿公堂。导师不应当过度使用学生，不应将学生作为工具，不能完全让学生来为自己的私人利益以及与科研无关的事情做工作","学生要严格遵循科研诚信规范和所在单位的管理规定，避免因屈从于导师的不适当要求而做出不端行为。","在实践中，有一些老师不尊重学生的人格，随意辱骂甚至殴打学生。这种现象需要为老师所警惕"],"answer":"ABCD","edits":"B 项「自已」改为「自己」。","why":"管理权有边界。导师不能把学生当私人工具或侮辱学生，学生也不能因服从导师而违反科研诚信。"},
+  {"id":"E4-08","kind":"多选","stem":"关于科研活动中的合作关系，请选择您认为正确的答案？","options":["学术科研并非单打独斗的事业，在很多时候我们需要与人交流合作；同行之间除了竞争关系以外，还有很多的合作契机","科学研究在本质上是一种人合的事业，坦诚布公是实现合作和团队协作的根基。正所谓同心山成玉，协力土变金”","善于沟通交流，习得集体工作的艺术，是做合格同行并在合作中创造价值的关键。在交流过程中，一个人不能完全听别人的，而完全将自己的保留或者掩饰。","在具体相处时，一个理想的境界应该是抛弃论资排辈的观念。在科学面前人人平等，每个人应当平等交流。"],"answer":"ABCD","edits":"D 项「相处时一，」改为「相处时，」。","why":"合作以坦诚、双向沟通和平等讨论为基础。同行之间即使有竞争，也可以相互交流、共同研究。"},
+  {"id":"E4-09","kind":"多选","stem":"关于建立科学研究中和谐的同行关系，请选择您认为正确的答案？","options":["一是要坦诚布公","二是要善于交流","三是要平等对待","四是要学科交叉"],"answer":"ABCD","why":"和谐同行关系的四个要点是坦诚、沟通、平等和跨学科合作。"},
+  {"id":"E4-10","kind":"多选","stem":"科研活动中的反面案例包括以下哪个选项？请选择您认为正确的答案。","options":["导师接受研究生所送财物。","黄禹锡/夏藤事件","达尔文与华莱士关于达尔文进化论的发现之争","“研究生死于导师工厂”案"],"answer":"ABD","notice":"导出中 B 项的人名与往届文字有出入，暂按本次导出保留。","why":"达尔文与华莱士的例子在课程中体现竞争中相互尊重，故排除 C。另三例涉及师生利益、科研诚信或不当用工问题。"},
+  {"id":"E4-11","kind":"多选","stem":".关于科研活动中的合作竞争关系，请选择您认为正确的答案？","options":["科研领域的同质性、资源的相对稀缺性决定了竞争比其他领域可能更为激烈。同一个单位，某一项重大的学术奖励或者特别重大影响的学术荣誉往往只能由一个人获得","学者应当在名利面前有一定的绅士风度，在积极努力进取的同时，对他人的贡献予以肯定，无需互相倾轧。以学品和人品赢得世人的尊敬","关于达尔文与华莱士的物种进化论的发现事件中，正是因为达尔文和华莱士两人在学术研究上的绅士风度和高尚品格，才给进化论这一伟大学说增添了更多光彩，成为科学佳话","学术争鸣应得到保护和鼓励，反对学术霸权、门户之见，严禁对批评者或被批评者进行压制或打击报复"],"answer":"ABCD","why":"有限资源会引起竞争。承认同行贡献、保护学术争鸣、反对压制报复，都是维护公平竞争的做法。"},
+  {"id":"E4-12","kind":"多选","stem":"关于同行评议关系，请选择您认为正确的答案？","options":["同行评议是由同一学术共同体的专家学者来评定某特定学术工作的价值和重要性的一种评估方法","评议人应当客观、公正地进行评议活动。评议意见不应当受被评议者的性别、种族、出身、宗教、职称或职务、师承关系或者社会关系等评议工作以外的因素影响","为了保证评审的公正性，评议专家不得绕过评议组织机构而与评议对象直接接触，不得收取评议对象赠予的有碍公正评议的礼物或者其他馈赠","被评议人应当保证所提供的材料真实、可靠、准确，不伪造、篡改数据或者抄袭剽窃。应当明确所有研究的成果的来源或归属，不应当不加说明地列入其他项目或其他人员的研究成果"],"answer":"ABCD","edits":"D 项「算改」改为「篡改」。","why":"同行评议由本领域专家判断成果价值。评议者要公正并避免私下接触，被评议者要确保材料真实、归属清晰。"},
+  {"id":"E4-13","kind":"多选","stem":"《关于科学择优评审原则的声明》中提出的评审活动的六项基本原则包括以下哪些选项，请选择您认为正确的答案？","options":["依据明确的标准遴选评审专家","透明度和公正原则","恰当性原则强调评审过程应当与工作的复杂性相称","保密原则"],"answer":"ABCD","edits":"A 项「逆选」改为「遴选」。","why":"专家遴选要有标准，程序要透明公正，工作量与复杂程度要相称，评审材料还须保密。这几个要求可以同时成立。"},
+  {"id":"E4-14","kind":"多选","stem":"关于同行评议关系，请选择您认为正确的答案？","options":["评审人一般都是某个领域的专家，占据科学殿堂里较为重要的位置，评议者不应当违反规定利用评审材料中未公开的信息促进自身的项目申报或研究","如果认为某位评议人与自己存在实际的或潜在的利益冲突，应当按照程序向评议组织者提出要求该评议人回避的要求","如果对评议的结果有异议，应当依照有关程序提出复议申请。不能因评议结果对自己不利而威胁、攻击、报复评议人或评议活动组织者","被评阅者不得干扰评议过程，不私下接触、诱惑、贿赂、威胁评议人或评议活动组织者"],"answer":"ABCD","edits":"B 项「自已」改为「自己」，D 项「贿略」改为「贿赂」。","why":"评审人不得利用未公开信息，被评者可以依程序要求回避或复议，但不能私下干预或报复。"},
+  {"id":"E4-15","kind":"多选","stem":"关于科研工作者与公众、课题资助者之间的关系，请选择您认为正确的答案？","options":["科研伦理间接影响的客体在很多时候超出了科研领域，建立一整套科研伦理规范需要满足不同的利益人群，不仅仅限于学术共同体，还包括了公众","科研工作者需要具有科学的精神特质，在从事科研时，服务于公众，甚至服务于全人类。科研机构也因此承担着社会责任和不容消解的学术自由","利用专业地位为一些混淆视听或者有害的产品鉴定背书的行为只能靠科研工作者自觉遵守学术道德，现有的学术规范并不能约束此类行为","科学记者和科研工作者共同负担着向公众提供关于科学发展的合理的、明智的陈述和报告的义务。这些陈述和报告是公众对科研工作者建立信任的基础"],"answer":"ABD","why":"科研涉及公众利益，研究者和传播者都应准确说明成果。利用专业身份误导公众也受规范约束，C 的“只能”不成立。"},
+  {"id":"E4-16","kind":"多选","stem":"关于科研工作者与公众之间的关系，请选择您认为正确的答案？","options":["科研工作者与公众的关系在我国经常被指涉科研人员要积极承担社会责任。科学与社会的关系如果处理不当，不仅不会造福，反而会危害人类和社会","一些工业成果运用可能会加剧环境污染、深化能源危机、带来网络犯罪；在科学建制化发展的今天，当雇主或赞助机构的价值目标与人类普世目标冲突时，科研工作者更需要努力排除和防止有害于人类的科研成果，以强烈的社会责任感践行科学使命","从某种意义上来说，科研工作者和课题资助者之间是一种契约关系","科学技术的根本目的是为了造福人类，所以科研工作者有义务让公众理解科学，将许多关乎公众切身利益的科技问题置于公众监督之下"],"answer":"ABCD","edits":"B 项「些工业成果」改为「一些工业成果」。","why":"科研有社会责任。研究者既要履行与资助者的约定，也要防止危害公众、主动沟通并接受监督。"},
+  {"id":"E4-17","kind":"多选","stem":"关于科研人员与课题资助者之间的关系，请选择您认为正确的答案？","options":["课题设置是建立在社会责任基础之上的。国家将纳税人的钱交给科研人员，科研人员需要严格、充分、高效地适用经费，接受主管部门的审计和监督","科研经费只要下拨到账户，就是科研人员自己的钱","在面对课题项目前，科研工作者需要保持一定的独立性，不要片面的追求课题。尤其是人文社会科学研究，需要深厚的理论积淀","科研人员需要尽可能合理地预算资金，根据科研开展情况合理调整预算，避免突击花钱，更不能转移资金，通过互换账户、凑发票的方式，侵吞国家财产"],"answer":"ACD","stamp":"往届疑题已核对","why":"经费到账不等于归个人所有。应依预算合理使用、接受审计，避免突击支出，同时保持研究判断独立。"},
+  {"id":"E4-18","kind":"多选","stem":"请选择您认为正确的答案？","options":["对于企业委托的科研项目，由于企业特殊私人利益，需要防止利益影响科研人员的立场","学术研究日趋订单化，项目设立者偏好什么就要研究什么，对于学术研究更好地服务社会需求是有促进作用的","在事关是非原则（如违法、危害公共利益、严重环境破坏）等大是大非问题上，科研人员应坚持自己主张，不服从、公开揭露、提出控告，不得因为维护资助方的利益而牺牲社会公众和人类的整体利益","一旦签订课题研究任务书，则应当切实履行职责，及时动态沟通，保质保量完成任务。不能重立项，轻结项，只顾申请经费，而不合理花费经费，完成课题任务"],"answer":"ACD","why":"接受委托后应履约并沟通进度，同时保持独立判断。不能让出资方偏好凌驾于科学问题和公共利益之上。"},
+  {"id":"E4-19","kind":"单选","stem":"某学术杂志的评稿人同时是某高校相关专业的硕士生导师，在评判一个稿件的时候，他发现该作者研究的题目很有价值，他便一边压下这个稿子，一边将稿子的纲要传给自己门下的硕士生，指导他们使用这个题目独立写出一篇论文，并帮助他们发表在其他期刊上。这种行为属于下面的","options":["合理的学术行为","狭义的学术不端","学术腐败","学术失范"],"answer":"B","why":"评稿人利用保密稿件压稿并让学生抢先发表，直接侵占未公开的学术成果。本题归为狭义的学术不端。"},
+  {"id":"E4-20","kind":"单选","stem":"下列关于伦理关系的描述不正确的是？","options":["伦理是有关人类关系的关系。","伦：次序之谓也，“伦理”似乎便是指关于次序关系的基本原理。","在科研活动中，各种应然的人际关系是科研伦理最为关注面。","科研工作者与课题资助者之间的关系不属于科研活动中的人际关系"],"answer":"D","edits":"题干去掉前缀「1.」。","stamp":"往届疑题已核对","why":"题目要求选错误说法。研究者与资助者之间存在经费使用、履约和独立判断等责任，属于科研伦理关注的人际关系。"},
+  {"id":"E5-01","kind":"单选","stem":"关于科研利益冲突的说法不正确的选项是？","options":["利益冲突，是指当事人的私人利益与其职责或者其职责所代表的利益发生冲突","利益冲突是当事人所处的境况或者行为，在这种境况或行为中，当事人身负的委托利益有可能不恰当地受到当事人自身利益的影响","科研工作者在研究过程中受到利益影响，而做出或可能会做出倾向性的判断，使委托方的利益因为倾向性的结论或判断而受损，均属利益冲突范畴","解决科研利益冲突，只能保护委托方的利益，牺牲个人利益"],"answer":"D","why":"利益冲突指私人利益可能影响职责判断。披露、回避和监督等措施可以管理风险，无需一律牺牲个人利益。"},
+  {"id":"E5-02","kind":"多选","stem":"引发科研利益冲突的原因包括哪些选项？","options":["科学研究已经成为可以产生巨大利润的源泉，致使许多商业性机构资助或直接介入科学研究和开发，科学家们也成为了各种利益争夺的对象","利益的含义很广，除了可以还原为金钱的经济利益以外，声誉地位、人际关系、宗教信仰、政治需要、个人爱好、心理满足等都可以成为某种利益","从事学术研究的机构法人面临的利益冲突在特定情形下更甚，科研、教学、服务过程中专业判断和学术伦理不得不为外来商事合作关系带来的捐赠或者收入而妥协","评价体系的功利性，在工作分配中，重科研、轻教学；在科研发表中，重刊物，轻内容；在晋升过程中，重结果，轻过程"],"answer":"ABCD","why":"商业资助、声誉与关系、机构收入压力、功利化考核都可能干扰独立判断。利益并不限于金钱。"},
+  {"id":"E5-03","kind":"多选","stem":"导致科研利益冲突的原因包括？","options":["商业文化的强势和职业伦理的弱势","过度竞争的研究环境和相对稀缺的研究资源","非理性的马太效应和学术资源的非均衡分配","以个人利益至上的道德观全然否定了根本的学术道德行为规范"],"answer":"ABCD","why":"商业压力、资源稀缺、优势累积和个人利益至上，分别从职业环境、竞争机制、分配和价值观解释冲突成因。"},
+  {"id":"E5-04","kind":"多选","stem":"如何理解马太效应和学术资源的非均衡分配之间的关系？选择正确的选项。","options":["相对于那些不知名的研究者，声名显赫的科学家通常得到更多的声望；即使他们的成就是相似的，同样地，在一个项目上，声誉通常给予那些已经出名的研究者”","学者的荣誉通过放大和增强，致使学术资源分配不公正，学术资源将向名气大的学者集中","科研功利主义在学术体系行政化的大环境之下，形成了上位者学术权力和学术成果并得，学术社会分层分化日益显著的现象","美国的一项调查证明了学术界的马太效应，接受调查近4100名科学家中，有63%的人认为，要获得政府资助的研究项目，取决于“你是什么人”。许多申请项目获得资助，主要是因为这些申请者已经为资助机构所熟知，或者以前得到过该基金的资助。"],"answer":"ABCD","why":"马太效应指已有声誉带来更多认可和资源，反过来又巩固声誉。题中名望、奖励和资助向知名学者集中的例子都体现了这种循环。"},
+  {"id":"E5-05","kind":"多选","stem":"利益冲突的表现形式包括？","options":["经济利益冲突","职责冲突","学术腐败","个人关系冲突"],"answer":"ABD","why":"课程把利益冲突分为经济利益、职责和个人关系三类。学术腐败是可能产生的违规后果，不能直接等同于利益冲突。"},
+  {"id":"E5-06","kind":"多选","stem":"以下关于科研利益冲突的说法正确的是？","options":["经济利益能够为过分强调或贬低研究发现提供一种强烈的诱因，甚至卷入研究中的不端行为","职责冲突来自科学家的角色、忠诚度和时间方面的冲突性要求，同一个科学家往往有多种身份，不同身份之间可能对于某项研究的要求是不同的","研究表明，评论文章的倾向性，与文章的主题、发表时间、是否经过同等评议等因素关系不大，为了保证客观性，评论作者必须披露自己潜在的利益冲突，读者在对文章的结论作出判断时也须考虑作者的从属关系","利益冲突还表现在科学家在担当一定社会角色时，不因个人的主观意愿、亲疏和偏见而违背客观性原则"],"answer":"ABCD","why":"经济回报、多个角色的职责和私人关系都可能影响判断。主动披露关联、避免偏见有助于维护客观性。"},
+  {"id":"E5-07","kind":"多选","stem":"科学同行评议活动中的利益冲突说法正确的是？","options":["科学同行评议活动中的利益冲突，是指在科学同行评议活动中，评议者对于所评议内容，如申请科研基金项目、学术论文等的专业判断，受到其他来自私人利益的影响","科学评议活动，一直有“学术看门人”之美誉。违背了普遍性原则，以亲情友情左右专业判断，使得黄钟毁弃、瓦釜雷鸣，无疑是对科学探索真知这一目标的背弃","坐视科研利益冲突不作为，可能导致歪曲科研结论，篡改科研数据，拒绝分享成果，以权谋学，真理让位于强权和金钱","处理利益冲突最常用的方法依次是：向研究机构披露利益冲突，拒绝参加评审活动"],"answer":"ABCD","edits":"C 项「算改」改为「篡改」。","why":"同行评议要求依据学术质量作判断。可能影响独立性的私人关系应向机构披露，必要时退出评审。"},
+  {"id":"E5-08","kind":"单选","stem":"如何抵制科研利益冲突？选择不正确的说法。","options":["遵守基本的科研伦理原则，常怀求真务实，造福人类最大限度地避免不适当的利益冲突","兼职应依法依规适度，公开利益冲突","申请课题、项目、成果时，充分公开其可能存在的利益冲突，例如在何处已经承担过或者正在承担类似的课题，是否有足够的时间精力承担课题。如果受企业或私人资助进行研究，在发表研究结果时应当明确说明","重复担任某一学术评价活动的评审人员，也需要披露"],"answer":"D","why":"识别应披露的具体利益或角色冲突。兼职、资助、项目重叠都值得审查，重复担任评审本身不足以说明存在冲突。"},
+  {"id":"E5-09","kind":"多选","stem":"处理科研利益冲突的措施包括？","options":["向研究机构披露利益冲突，向公众公开利益冲突","剥夺经济利益或禁止相关的经济活动","委任其他研究者替换有利益冲突的原项目领导人","对涉及利益冲突的研究或学术活动予以监视或勘察"],"answer":"ABCD","why":"四项措施分别针对公开关系、消除经济诱因、更换负责人和引入监督，可按冲突的性质选择。"},
+  {"id":"E5-10","kind":"多选","stem":"关于高校在知识产权保护方面的职责说法正确的是？","options":["高等学校科研管理机构负责本校科研项目的立项、成果和档案管理","高等学校将其知识产权或职务发明创造、职务技术成果转让给他人或许可他人使用的，应当从转让或许可使用所取得的净收入中，提取不低于20%的比例，对完成该项职务发明创造、职务技术成果及其转化作出重要贡献的人员给予奖励","为促进科技成果产业化，对经学校许可，由职务发明创造、职务技术成果完成人进行产业化的，可以从转化收入中提取不低于30%的比例给予奖酬","《高等学校知识产权保护管理规定》为1999年教育部出台的部门规章，至今仍有效力"],"answer":"ABCD","why":"题目按所引高校管理规定考查项目档案管理和成果转化激励。记住题内两种情形的比例分别为 20% 和 30%，勿直接套用到现行项目。"},
+  {"id":"E5-11","kind":"多选","stem":"以下说法正确的是？","options":["《著作权法》保护的客体是作品","《著作权法》保护的作品包括文学、艺术和自然科学、社会科学、工程技术等作品","著作权自动取得，是指文学、艺术和科学作品自创作完成之日起，即刻自动产生著作权，不必履行法律规定的任何手续","判断一份材料是否为抄袭时，需要采取客观标准，观察材料与原作品之间是否存在可以被客观识别的、并非太过细微的差异"],"answer":"ABCD","why":"著作权保护具有独创性的作品，通常在创作完成时自动产生。判断是否抄袭要比较具体表达，不能只看题材。"},
+  {"id":"E5-12","kind":"单选","stem":"关于知识产权的说法中，错误的选项是？","options":["甲、乙、丙合作的童话集即将出版时，甲、乙将其中自己创作的数篇比较精彩的故事抢先发表，使这本童话集的发行量大大减少，这会损害合作作者可预期的出版报酬。此种情形属于著作权侵权行为，合作作品的作者在行使著作权时，侵害了合作作品整体的著作权","甲、乙、丙、丁四人合作创作一幅图画，甲画松树，乙画竹子，丙画梅花，丁负责题词。在这幅画中，丁的书法可以分割使用从而单独享有著作权，如果画中的松、竹、梅没有交叉不可分离的情况，则甲、乙、丙对其所画松、竹、梅也分别享有著作权","著作人身权中的署名权、修改权、保护作品完整权具有人身性，永远受到保护，但著作财产权并不能永远受到保护，《著作权法》中规定的发表权也受到保护期的限制","《著作权法》第21条规定，对于公民的作品，发表权和各项著作财产权的保护期限为作者终身及其死亡后60年，截止于作者死亡后的第60年的12月31日"],"answer":"D","why":"D 把 50 年写成了 60 年。一般自然人作品的发表权和相关财产权保护至作者去世后第 50 年的 12 月 31 日。"},
+  {"id":"E5-13","kind":"多选","stem":"下列关于知识产权的说法正确的是？","options":["不论作品标题是否独立作为作品受保护，他人都不得擅自修改或更换","我国《著作权法》第11条第3款规定：如无相反证明，在作品上署名的公民、法人或者其他组织为作者","如果作品以署名方式发表，其他人以改编、翻译、广播、表演等方式使用该作品时，均应说明作品的身份。署名权因与作者人身相联系，因此署名权不得转让、继承，也不得放弃","由法人或其他组织主持，代表法人或者其他组织意志创作，并由法人或者组织承担责任的作品，法人或者其他组织视为作者。譬如科技部科研诚信建设办公室组织编写的《科研活动诚信指南》，属于该类法人作品"],"answer":"ABCD","why":"本题考查标题与作品完整性、署名推定和法人作品。无相反证明时，可依署名推定作者。由组织主持、体现其意志并由其担责的作品有特别归属规则。"},
+  {"id":"E5-14","kind":"单选","stem":"以下说法错误的是？","options":["擅自使用他人的作品，是指未经著作权人的许可，又无法律上的规定而使用他人的作品。擅自展览、摄制、出租、播放等都属于这种情况","剽窃他人的作品，是指将他人的作品当作自己创作的作品发表的行为。此种行为表现为两个方面，一是完全照抄他人的作品；二是在一定的程度上改变他人作品的形式或内容进行剽窃","《著作权法实施条例》第3条：“著作权法所称创作，是指直接产生文学、艺术和科学作品的智力活动。”，因此，只有那些实际从事了创作的人才是作者，组织他人创作、提供物质条件或者承担资料收集和其他辅助性工作的人不是作者","创作作品的行为是法律行为，作者必须年满18周岁，有完全民事行为能力"],"answer":"D","edits":"B 项「窃他人的作品」改为「剽窃他人的作品」，B 项「发表的行为此种」改为「发表的行为。此种」，B 项「飘窃」改为「剽窃」。","why":"取得作者身份看是否实际创作。未成年人也能创作并享有著作权，D 把创作与行使某些民事权利的能力混淆了。"},
+  {"id":"E5-15","kind":"多选","stem":"关于著作权的归属，以下说法正确的是？","options":["受委托创作的作品，著作权的归属由委托人和受托人通过合同约定。合同未明确约定或者没有订立合同的，著作权属于受托人","合作作者必须有共同的创作愿望。合作作者必须都参加了共同的创作劳动。两人以上合作创作的作品，著作权由合作作者共同享有","对于可以分割的合作作品，作者对各自创作的部分可以单独享有著作权，但行使著作权时不得侵犯合作作品整体的著作权","作者身份不明的作品，由作品原件的合法持有人行使除署名权以外的著作权。作者身份确定后，由作者或其继承人行使著作权"],"answer":"ABCD","why":"委托作品先看合同，无约定一般归受托人。合作作者共同享权，分割使用不能损害整体权利。作者不明时需区分权利行使与署名。"},
+  {"id":"E5-16","kind":"多选","stem":"关于著作权侵权行为说法正确的是？","options":["擅自发表他人的作品，是指未经作者同意，公开作者没有公开过的作品的行为。此种行为主要侵犯的是作者所享有的著作人身权中的发表权","侵占他人作品，是指未经合作作者的许可，将与他人合作创作的作品当做自己单独创作的作品发表的行为","歪曲、篡改他人作品，是指未经作者同意，以删节、修改等行为破坏作品的真实含义的行为","强行在他人的作品上署名，是指自己未参加作品的创作，却以种种不正当的手段在他人创作发表的作品上署名"],"answer":"ABCD","edits":"C 项「算改」改为「篡改」。","why":"擅自公开、独占合作作品、歪曲篡改和强行署名，分别损害发表、合作作者权益、作品完整性和署名权益。"},
+  {"id":"E5-17","kind":"多选","stem":"关于作品的独创性说法正确的是？","options":["版权中的独创性并不要求作品达到“前无古人”的程度，只要作品是由作者创作而产生的，体现了作者的思想感情，非单纯摹仿或抄袭他人的作品，即使与他人的作品有某种雷同之处，也不影响其所享有的著作权","著作权法只保护作者思想的表达形式，而不保护作者的思想本身。在对剽窃与否进行研判时，不能仅看相应观点、主题思想是否相同，还要看在具体内容上是否构成实质性相似","剽窃行为既包括“原封不动或者基本原封不动地复制他人作品的行为”（低级剽窃行为），也包括“经改头换面后将他人受著作权保护的独创成分窃为己有的行为”（高级剽窃行为）","作为力主构成剽窃的一方，在“接触”过原作品的问题上，原告既可以提供被告曾经见到过、阅读过、购买过、收到过被侵权作品或者被告曾在己方工作过程中接触过被侵权作品等直接证据，也可以提供被侵权作品已经以发行、表演、展览、广播、放映等方式公之于众，以及被告不具备被控侵权作品创作能力等间接证据"],"answer":"ABCD","edits":"A 项「墓仿」改为「摹仿」，A 项「前无古人\"」改为「前无古人”」，B 项「瓢窃」改为「剽窃」，C 项「低级窃行为」改为「低级剽窃行为」，D 项「剩窃」改为「剽窃」。","why":"独创性重在独立创作并有独特表达，无须史无前例。判断剽窃可结合接触可能性与受保护表达是否实质相似。"},
+  {"id":"E5-18","kind":"单选","stem":"下列说法错误的是？","options":["作为极力否认构成剽窃的一方，被告通常会以下述理由进行抗辩：原告不是被侵权作品的著作权人；原告主张权利的客体不构成作品","作品具有原创性是获得版权保护的首要条件，无疑经过翻译这一过程，译者获得了外国文学作品的“中文版权”","唯一（比如客观事实的表达）或只有几种表达方式，则也不受著作权保护。各国著作权法对作品所表达的历史背景、客观事实统计数字等本身并不予以保护，任何人均可以自由利用","新闻作者对时事新闻享有著作权，不得随意转载"],"answer":"D","edits":"A 项「瓢窃」改为「剽窃」。","why":"单纯事实消息不受著作权保护，具有独创性的新闻表达则可能受保护。D 将两者混为一谈。翻译作品的权利也不替代原作权利。"},
+  {"id":"E5-19","kind":"多选","stem":"关于署名权的说法正确的是？","options":["我国《著作权法》第十条第二款规定：“署名权，即表明作者身份，在作品上署名的权利；”署名反映的作者和作品之间的内在联系，表明署名人是一件作品的创作者","所谓挂名是指没有参加作品的创作，也没有对作品的完成付出任何创造性的智力活动，而与作者共同在作品上署名的行为。对于一些只是提供一些物质上的帮助行为，如提供资金和必要设备，或者其他必要工作，如提供资料和咨询意见，帮助打印及校正，没有对作品的完成付出创造性的智力活动，都不视为作者","借名是作者为了谋取非法名利，主动请求他人在自己的作品上署名，是作者滥用署名权行为；挂名是他人为了谋取个人名利，请求在作者的作品上署名的行为，是非作者的一种违法行为","署名顺序体现各个合作者在作品创作过程中的贡献大小，未经其他合作作者的同意，擅自更改合作作者署名顺序的行为，应认定为侵犯了其他合作作者的署名权"],"answer":"ABCD","why":"署名应反映实际创作贡献。仅提供物质帮助不足以成为作者，借名、挂名和擅改署名顺序都会造成归属失真。"},
+  {"id":"E5-20","kind":"单选","stem":"关于署名权的基本规则，下列说法错误的是？","options":["署名权主体为“对已发表的研究内容负责，并对研究做出了重要贡献的人”；而“对于论文提出过建议、给予过技术性帮助或仅仅搜集过资料的人不能算是作者","我国实行作品自愿登记制度，作品必须经有权机关审查后，作者才能行使著作权","学术论文的正文前署名的个人作者，只限于那些对选定研究课题和制订研究方案、直接参加全部或者主要部分研究工作并作出主要贡献、以及参加撰写论文并能对内容负责的人，按其贡献大小排列名次","只要对作品有实质贡献任一作者都有署名权，无论何种原因遗漏其中一人的署名都侵犯了其署名权。被遗漏的作者有权向出版方提出异议，主张自己的署名权"],"answer":"B","why":"作品登记通常自愿，著作权随符合条件的作品创作完成而产生，无须先经审查。B 与自动取得原则矛盾。"},
+  {"id":"E6-01","kind":"多选","stem":"关于与受试者相关的伦理原则，请选择您认为正确的答案？","options":["由于学科领域的差异，与受试者相关的非常详细的共通指南还很缺乏","对于受试人，保护人的人格、自由、隐私，知情同意原则的一系列规范需要得到遵守","对于实验动物，英国科学家罗素和伯奇1959年提出3R原则，即替代（replacement），约减（Reduction）和精炼（Refinement）","对于具有潜在风险的研究，应当保持警惕，并严格遵守相关的限制性规定"],"answer":"ABCD","why":"本题分三类记忆。对人重在尊严、隐私与同意，对动物遵循 3R，有潜在风险的研究还须遵守相应限制。"},
+  {"id":"E6-02","kind":"单选","stem":"科学技术部科研诚信建设办公室组织编写的《科研活动诚信指南》中对科研伦理与实验对象安全问题作了概括性的指南，请选择您认为错误的答案？","options":["进行涉及人类受试者或实验动物的研究，必须保证这样的研究是必需的、无可替代的","涉及人类受试者或实验动物的研究，要按有关规定获得机构伦理委员会的审查批准，并严格按照批准的研究计划开展研究工作","进行涉及人类受试者的医学研究，不得采取强迫或欺骗手段使受试者参与","在招募受试者时，强调或暗示受试者将接受新型治疗，使用新型药品，获得免费医疗或得到费用补助的做法是允许的"],"answer":"D","why":"招募时应如实说明研究性质。暗示一定获得新疗法、免费医疗或其他好处会诱导参加，影响自主决定。"},
+  {"id":"E6-03","kind":"多选","stem":"请选择您认为正确的答案？","options":["在所有涉及人类被试的试验中，研究过程本身应体现对人的尊重和保护","不得使用强迫、欺骗或利诱等手段使被试人参与试验","所有试验必须在被试人或其合法代表人知情同意的前提下进行，某些医学心理学实验除外","不得单方面公开披露所掌握的他人信息，更不得用于非法交易"],"answer":"ABCD","why":"参与必须自愿，个人资料要保密。通常需取得本人或合法代表的知情同意，特殊情形需符合适用的伦理审查规定。"},
+  {"id":"E6-04","kind":"多选","stem":"全国科学道德和学风建设宣讲教育领导小组所编写的《科学道德与学风建设学习参考大纲》中明确了涉及到受试者的科研活动中需遵循的伦理原则，请选择您认为正确的答案？","options":["涉及到受试者的科研活动中需遵循的伦理原则包括：尊重、有利、伤害最小化和公正","尊重原则，是指在科研活动中能够尊重人的尊严、自主性、知情权和隐私权","公正原则是指科学研究要能促进人类科学知识的增长，提高人类生活质量和生命质量，增加人类社会福祉","伤害最小化原则是指，在科研活动中，要坚持正义和公道。在招募受试者时，要明确准入和排除标准，知情同意要公开公正"],"answer":"AB","why":"C 把增进福祉的“有利”写成“公正”，D 把公平招募的“公正”写成“伤害最小化”。尊重包含自主、知情和隐私。"},
+  {"id":"E6-05","kind":"多选","stem":"关于科研伦理审查，请选择您认为正确的答案？","options":["科研人员要采用严谨的科学方法，获取有效数据，避免无效研究，诸如违背科学原理，研究手段落后或选择不当，不能招募到足够数量的受试者等均属于无效研究","受试者为儿童、精神病患者，一定要取得本人的同意，才能展开实验","研究者要向受试者提供关于人体试验的真实、足够、完整信息，而且要使受试者对这些信息有着正确的理解，并可以根据这些信息作出理性判断","科研工作者在设计研究方案时，要充分考虑到让风险最小化。对于那些可能会对研究对象造成严重损害的试验要慎重开展"],"answer":"ACD","why":"审查要看科学有效性、充分知情和风险控制。对同意能力不足者，应依法取得相应代理同意，并尽可能尊重本人的意愿，不能一概而论。"},
+  {"id":"E6-06","kind":"多选","stem":"《纽伦堡法典》明确提出了人体试验的十条声明，其目的是为了杜绝和防范人体试验对人权的侵害。请选择您认为正确的答案？","options":["受试者的自愿同意绝对必要，不受任何势力的干涉、欺瞒、蒙蔽、挟持，哄骗或者其他某种隐蔽形式的压制或强迫","实验应该立足于动物实验取得结果，建立在对疾病的自然历史和别的问题有所了解的基础上","事先就有理由相信会发生死亡或残废的实验一律不得进行，除了实验的医生自己也成为受试者的实验不在此限","必须作好充分准备和有足够能力保护受拭者排除那怕是微之又微的创伤、残废和死亡的可能性"],"answer":"ABCD","why":"本题按历史文件出题，考查自愿同意、科学依据、严重风险限制和安全保障。历史条文的例外不能代替今天的伦理审批。"},
+  {"id":"E6-07","kind":"多选","stem":"《赫尔辛基宣言》是第一个由世界医学协会所采用的，涉及人体对象医学研究道德原则的伦理文件，请选择您认为正确的答案？","options":["接受测试者需要在清醒下同意","测试前须先有实验室或以动物作试验","要先拟好测试失败的补偿措施，才可在合法机关的监督下，再由具备资格者进行实验","由于是为将来寻求方法，若实验对人体身心受损，需立即停止实验"],"answer":"ABCD","why":"课程以知情同意、前期科学依据、合格人员和监督、损害处置来概括保护受试者的要求。"},
+  {"id":"E6-08","kind":"多选","stem":"《贝尔蒙报告》明确提出“尊重人”（respect for persons）、“有利\"(beneficence)、“公正”(justice）的生命伦理学原则，请选择您认为正确的答案？","options":["公正地选择受试者，公正地对待研究的收益和风险","把每个人作为自主的行动者对待，而且要保护自主性不足的人，如儿童、智力不健全的人","科学研究的基本要求是在不伤害受试者的情况下对公众有利，最好都有利","务必保证知情同意"],"answer":"ABCD","why":"《贝尔蒙报告》的三原则可对应到具体行为。尊重要求知情同意并保护自主性不足者，有利要求控制伤害，公正要求公平分配风险与收益。"},
+  {"id":"E6-09","kind":"多选","stem":"关于国家卫生和计划生育委员会于2016年底发布的《涉及人的生物医学研究伦理审查办法》，请选择您认为正确的答案？","options":["伦理审查应当遵守国家法律法规规定，在研究中尊重受试者的自主意愿，同时遵守有益、不伤害以及公正的原则","医疗卫生机构未设立伦理委员会的，不得开展涉及人的生物医学研究工作","伦理委员会的委员应当仅由生物医学领域的专家构成，以保证专业性","伦理委员会的委员人数不得少于7人，并且应当有不同性别的委员"],"answer":"ABD","why":"按题中 2016 年办法，委员会应有不同专业背景和性别的成员，至少 7 人。C 限定为只有生物医学专家，忽略了多方参与。"},
+  {"id":"E6-10","kind":"多选","stem":"涉及人的生物医学研究应当符合以下伦理原则，请选择您认为正确的答案？","options":["尊重和保障受试者是否参加研究的自主决定权，严格履行知情同意程序，防止使用欺骗、利诱、胁迫等手段使受试者同意参加研究，允许受试者在任何阶段无条件退出研究","切实保护受试者的隐私，如实将受试者个人信息的储存、使用及保密措施情况告知受试者，未经授权不得将受试者个人信息向第三方透露","应当公平、合理地选择受试者，对受试者参加研究不得收取任何费用，对于受试者在受试过程中支出的合理费用还应当给予适当补偿","对儿童、孕妇、智力低下者、精神障碍患者等特殊人群的受试者，应当予以特别保护"],"answer":"ABCD","why":"自主参加和退出、个人信息保护、公平招募和合理补偿、特殊人群额外保护，都是保护受试者的具体要求。"},
+  {"id":"E6-11","kind":"多选","stem":"请选择您认为关于《涉及人的生物医学研究伦理审查办法》正确的答案？","options":["伦理委员会作出决定应当得到伦理委员会全体委员的二分之一以上同意。伦理审查时应当通过会议审查方式，充分讨论达成一致意见","受试者的权利，包括自愿参加和随时退出、知情、同意或不同意、保密、补偿、受损害时获得免费治疗和赔偿","在学术期刊发表涉及人的生物医学研究成果的项目研究者，应当出具该研究项目经过伦理审查批准的证明文件","项目研究者应当给予受试者充分的时间理解知情同意书的内容，由受试者作出是否同意参加研究的决定并签署知情同意书"],"answer":"ABCD","why":"本题覆盖伦理审查的决定程序、受试者权利、发表时的伦理证明，以及充分理解后再签署知情同意书的要求。"},
+  {"id":"E6-12","kind":"多选","stem":"关于动物实验的说法，请选择您认为正确的答案？","options":["现实的需求使得动物实验无法避免，问题的关键不是完全取消动物实验，而是如何人道地对待实验动物，在科学研究与动物伤害之间寻求伦理上的平衡","目前国际上对待实验动物的3R原则包括Reduction（减少）、Replacement（替代）和Refinement（优化），至少实现对实验动物的有限保护","能用虫子（做实验），就不用老鼠；能用老鼠，就不用兔子。只要可以用任何其他动物代替，就不会用灵长类动物，体现了减少原则","不应饥饿实验动物，保证动物能够自由活动的空间体现了替代原则"],"answer":"AB","why":"3R 分别是减少数量、寻找替代、优化福利。C 描述替代却标为减少，D 描述优化却标为替代，因而排除。"},
+  {"id":"E6-13","kind":"多选","stem":"请选择您认为正确的答案？","options":["要善待实验动物，是指在饲养管理和使用实验动物过程中，要采取有效措施，使实验动物免遭不必要的伤害、饥渴、不适、惊恐、折磨、疾病和疼痛，保证动物能够实现自然行为，受到良好的管理与照料，为其提供清洁、舒适的生活环境","《实验动物管理条例》，要求研究人员对实验动物必须爱护，不得戏弄或虐待","实验动物被称为活的仪器，有着不可替代的作用。实验动物用自己牺牲换来的是医学的进步。目前，几乎所有的生命科学领域的科研、教学、生产、检定、安全评价和成果评定都离不开实验动物","减少原则的核心是最小程度地适用和最大的数据产出。通过提高实验动物的利用效率达到最少使用动物的数量，从而减少动物所承受的痛苦总量"],"answer":"ABCD","why":"课程强调实验动物福利、禁止虐待和减少不必要使用。科研价值不能免除妥善照料与保护的义务。"},
+  {"id":"E6-14","kind":"单选","stem":"以下选项中不违反学术规范的是？","options":["有涉及人类被试的试验中，可以使用强迫、欺骗或利诱等手段使被试人参与试验","在引用别人的作品时，只要标明出处，就可以大篇幅复制","使用无知觉能力的实验材料代替使用脊椎动物进行实验","科研人员可以把别人的研究成果在作者不知情的情况下当成自己的研究成果那样来报告"],"answer":"C","why":"题目找合规行为。C 体现替代原则。强迫参与、超出合理范围复制、侵占他人成果都违反规范。"},
+  {"id":"E6-15","kind":"多选","stem":"下列行为中违背科研伦理的实验有：","options":["美国卫生部研究机构20世纪30年代为了治愈美国士兵的性病，以免费医疗为名，在阿拉巴马州很多黑人中间先种植性病病毒，再进行药物治疗以测试疗效","1963年，美国纽约犹太人慢性病治疗医院开始研究人类身体抵抗癌细胞的问题。这项研究要对各类慢性的身体虚弱病人注射外部的，存活的癌细胞。实验只是口头得到了被试同意，且被试也没有被告知他们将被注射癌细胞，研究者认为没有必要惊吓被试者","西安医学院将狗做试验后遗弃","为研究猫类动物痛感及反应，对参与实验的猫实行鞭打行为"],"answer":"ABCD","why":"前两项涉及欺骗或未充分知情，后两项涉及遗弃动物或造成不必要的痛苦。A 的史实表述存疑，此处只按题设行为判断伦理问题。"}
+];
+
+// 题库始终按原选项顺序判分。模拟卷单选每题 2 分，章节和重练沿用作业分值。
+const byId = new Map(bank.map(q => [q.id, q]));
+const blueprint = [['单选',15,2], ['多选',10,2], ['判断',10,1]];
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const unitOf = id => id.split('-')[0];
+const idsOf = unit => bank.filter(q => unitOf(q.id) === unit).map(q => q.id);
+const letters = q => 'ABCDE'.slice(0,q.options.length);
+const labelFor = (q,a) => !a ? '未作答' : q.kind==='判断' ? q.options[letters(q).indexOf(a)] : a.split('').join('、');
+const canonical = (q,value) => [...letters(q)].filter(c => value.includes(c)).join('');
+const validPick = (q,v) => typeof v==='string' && (q.kind==='多选'||v.length<=1) && v===canonical(q,v);
+const validId = id => typeof id==='string' && byId.has(id);
+const isObject = o => o!==null && typeof o==='object' && !Array.isArray(o);
+const points = (run,q) => run.mode==='exam' ? blueprint.find(x=>x[0]===q.kind)[2] : q.kind==='多选' ? 2 : 1;
+function shuffle(ids) {
+  const out = ids.slice();
+  for (let i=out.length-1; i>0; --i) {
+    const j=Math.floor(Math.random()*(i+1));
+    [out[i],out[j]]=[out[j],out[i]];
+  }
+  return out;
+}
+function draw() {
+  return blueprint.flatMap(([kind,n]) => {
+    const pool = bank.filter(q=>q.kind===kind).map(q=>q.id);
+    if(pool.length<n) throw new Error(kind+'题数量不足');
+    return shuffle(pool).slice(0,n);
+  });
+}
+function newRun(mode,ids) {
+  return {mode,ids,index:0,picks:{},submitted:[],flags:[],finished:false};
+}
+function validRun(run,mode) {
+  if(!isObject(run)||run.mode!==mode||!Array.isArray(run.ids)||!run.ids.length||
+    !run.ids.every(validId)||new Set(run.ids).size!==run.ids.length||
+    !Number.isInteger(run.index)||run.index<0||run.index>=run.ids.length||
+    !isObject(run.picks)||typeof run.finished!=='boolean') return false;
+  if(mode==='exam'&&run.ids.map(id=>byId.get(id).kind).join()!==blueprint.flatMap(([k,n])=>Array(n).fill(k)).join())return false;
+  if(![run.submitted,run.flags].every(a=>Array.isArray(a)&&a.every(id=>run.ids.includes(id))&&new Set(a).size===a.length))return false;
+  return Object.entries(run.picks).every(([id,v])=>run.ids.includes(id)&&validPick(byId.get(id),v))
+    &&run.submitted.every(id=>run.picks[id])&&(!run.finished||run.ids.every(id=>!run.picks[id]||run.submitted.includes(id)));
+}
+function state(run,id) {
+  if(run.submitted.includes(id))return run.picks[id]===byId.get(id).answer?'hit':'miss';
+  return run.picks[id]?'draft':'empty';
+}
+function tally(run,ids=run.ids) {
+  const t={total:0,earned:0,hit:0,miss:0,draft:0,empty:0};
+  for(const id of ids) {
+    const value=points(run,byId.get(id)), s=state(run,id);
+    t.total+=value; t[s]++;
+    if(s==='hit') t.earned+=value;
+  }
+  return t;
+}
+// 备份只包含题号、最近错选项、累计错次及时间，不含任意可执行内容。
+const course='paper-writing-2026-autumn';
+const storeKey=course+'.selftest.v1';
+const backupType=course+'.mistakes';
+let mistakes={}, runs={}, mode='exam', screen='run', filter='all', persistent=true;
+let onConfirm=null, toastTimer;
+function parseRecords(data) {
+  if(!isObject(data)||Object.keys(data).length>bank.length)throw Error('记录格式错误');
+  const safe={};
+  const dateOK=t=>Number.isSafeInteger(t)&&t>0&&t<8640000000000000;
+  for(const [id,r] of Object.entries(data)) {
+    if(!validId(id)||!isObject(r)||!Number.isSafeInteger(r.count)||r.count<1||
+      !r.chosen||!validPick(byId.get(id),r.chosen)||r.chosen===byId.get(id).answer||
+      !dateOK(r.wrongAt)||!(r.fixedAt===0||dateOK(r.fixedAt))) throw Error('题号或答题记录不匹配');
+    safe[id]={count:r.count,chosen:r.chosen,wrongAt:r.wrongAt,fixedAt:r.fixedAt};
+  }
+  return safe;
+}
+function mergeRecords(base,extra) {
+  const merged={...base};
+  for(const [id,item] of Object.entries(extra)){
+    const old=base[id];
+    merged[id]=old?{...(old.wrongAt>=item.wrongAt?old:item),
+      count:Math.max(old.count,item.count),fixedAt:Math.max(old.fixedAt,item.fixedAt)}:item;
+  }
+  return merged;
+}
+function storageWarning() {
+  persistent=false;
+  $('status').textContent='无法写入本地存储，或原有数据无法读取。新记录仅在本页保留，请在离开前导出错题备份。';
+}
+function load(){
+  try {
+    const raw=localStorage.getItem(storeKey);
+    if(raw!==null) {
+      const data=JSON.parse(raw);
+      mistakes=parseRecords(data.mistakes);
+      for(const m of ['exam','chapter','review']) if(validRun(data.runs?.[m],m))runs[m]=data.runs[m];
+    }
+  } catch {storageWarning()}
+  if(!runs.exam)runs.exam=newRun('exam',draw());
+}
+function save() {
+  if(!persistent)return;
+  try {localStorage.setItem(storeKey,JSON.stringify({mistakes,runs}))}
+  catch {storageWarning()}
+}
+const corrected = r => r.fixedAt>r.wrongAt;
+function grade(run,id) {
+  if(!run.picks[id]||run.finished||run.submitted.includes(id))return;
+  run.submitted.push(id);
+  const prev=mistakes[id], now=Math.max(Date.now(),(prev?.wrongAt||0)+1,(prev?.fixedAt||0)+1);
+  if(run.picks[id]!==byId.get(id).answer) {
+    mistakes[id]={count:(prev?.count||0)+1,chosen:run.picks[id],wrongAt:now,fixedAt:0};
+  } else if(prev) prev.fixedAt=now;
+}
+
+const paths={
+  shuffle:'M3 6h2c6 0 7 12 13 12h3m-4-4 4 4-4 4M3 18h2c2 0 3-1 4.5-3m5-7C16 6 17 6 19 6h2m-4-4 4 4-4 4',
+  cloud:'M7 19H6a5 5 0 0 1-1-10 7 7 0 0 1 13.5-1A5.6 5.6 0 0 1 19 19h-2M9 15l2 2 4-5',
+  disk:'M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6',
+  book:'M3 4q6-1 9 2 3-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15',
+  paper:'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M8 8h8M8 12h8M8 16h4',
+  flag:'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
+  archive:'M5 7v13h14V7M3 3h18v4H3zM9 11h6',
+  arrow:'M5 12h14m-6-6 6 6-6 6',prev:'M19 12H5m6-6-6 6 6 6',right:'m9 6 6 6-6 6',
+  down:'m6 9 6 6 6-6',ok:'m4 12 5 5L20 6',x:'M6 6l12 12M6 18 18 6',enter:'M20 5v10H4m5-5-5 5 5 5',
+  import:'M4 16v4h16v-4M12 16V3M7 8l5-5 5 5',export:'M4 16v4h16v-4M12 3v13m-5-5 5 5 5-5',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
+};
+const icon=k=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+// Original pen-and-paper sketch for the exam heading.
+const art=`<svg class="art" viewBox="0 0 132 96" fill="none" aria-hidden="true">
+  <path d="M24 78 Q63 95 117 76Q96 84 43 86Z" fill="#ddd2bd"/>
+  <path d="M15 28L92 12l19 59L33 87Z" fill="#eed9c6" stroke="#372e27" stroke-width="2"/>
+  <path d="M20 23Q68 18 100 21L97 80Q59 75 18 78Z" fill="#fffefa" stroke="#322e29" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M32 35q12-3 35 0M31 43q18-2 31 0m-31 8 19-1M34 65q3-6 6-1t6 0 4 1 10-2" stroke="#433a30" stroke-width="2.2" stroke-linecap="round"/>
+  <g transform="rotate(7 89 32)" stroke="#332a23" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M61 66l6-17 40-47q8 0 12 9L78 58Z" fill="#dc7853" stroke-width="2.3"/>
+    <path d="M61 66l6-17 6 3 5 6Z" fill="#faedda" stroke-width="2"/>
+    <path d="M61 66l3-8 5 4Z" fill="#292721"/>
+    <path d="M73 52l39-45m-12 4q6 2 11 9" stroke-width="1.9"/>
+  </g>
+  <path d="M7 46l-5 1m8-10-7-3m10-5-4-6m100 34 10 3m-9-10 14-4m-18-3 7-8" stroke="#c05d38" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
+const btn=(action,text,cls='btn',attr='')=>`<button class="${cls}" data-action="${action}" ${attr}>${text}</button>`;
+function heading(title,subtitle,buttons=''){
+  return `<div class="heading"><div class="lead">${art}<div><div class="eyebrow">${subtitle}</div><h1>${title}</h1></div></div><div class="tools">${buttons}</div></div>`;
+}
+function topBar(){
+  const n=Object.keys(mistakes).length;
+  $('tabs').innerHTML=[['exam','paper','模拟考试'],['chapter','book','章节练习'],['review','archive','错题集']].map(([m,k,name])=>
+    btn(m,icon(k)+name+(m==='review'&&n?`<span class="count">${n}</span>`:''),'',m===mode?'aria-current="page"':'')).join('');
+  $('save').innerHTML=icon('disk')+(persistent?'本地保存':'临时保存')+icon('down');
+}
+function toast(text){
+  $('toast').textContent=text;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$('toast').textContent='',3200);
+}
+function popup(title,html,buttons=''){
+  const d=$('dialog');
+  d.innerHTML=`<div class="between"><h2 id="dialog-title">${title}</h2>${btn('close',icon('x'),'quiet','aria-label="关闭"')}</div>${html}${buttons?`<div class="tools">${buttons}</div>`:''}`;
+  if(!d.open)d.showModal();
+}
+function confirmAction(title,message,yes,fn){
+  onConfirm=fn;
+  popup(title,`<p>${message}</p>`,btn('close','取消')+btn('confirm',yes,'fill'));
+}
+function backup(){
+  popup('错题备份',`<p>共 <b>${Object.keys(mistakes).length}</b> 道错题。${persistent?'记录保存在这台设备的当前浏览器中，无需登录。':'当前仅能临时保存，请及时导出。'}</p>
+    <p>换设备、移动或重命名网页、清除浏览器数据前，请先导出 JSON 备份。导入时会合并错题，重复题取较大错次和最新作答状态。</p>
+    <p class="small">备份包含题号、最近错选项、错次和时间，不含模拟卷进度。</p>`,
+    btn('import',icon('import')+'导入备份')+btn('export',icon('export')+'导出错题','fill',Object.keys(mistakes).length?'':'disabled'));
+}
+function exportFile(){
+  const file=JSON.stringify({type:backupType,version:1,records:mistakes},null,2);
+  const url=URL.createObjectURL(new Blob([file],{type:'application/json'}));
+  const a=document.createElement('a');
+  a.href=url; a.download='论文写作与学术规范-错题集-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$('file').addEventListener('change',async e=>{
+  const file=e.target.files[0]; e.target.value='';
+  if(!file)return;
+  try{
+    if(file.size>512*1024)throw Error();
+    const data=JSON.parse(await file.text());
+    if(data.type!==backupType||data.version!==1)throw Error();
+    const records=parseRecords(data.records);
+    const incoming=Object.keys(records), fresh=incoming.filter(id=>!mistakes[id]).length;
+    if(!incoming.length)throw Error();
+    confirmAction('导入错题集',`备份共 ${incoming.length} 题，将新增 ${fresh} 题，合并 ${incoming.length-fresh} 题。不会删除已有的错题。`,'确认导入',()=>{
+      mistakes=mergeRecords(mistakes,records);filter='all';save();show('review','book');toast('已合并错题备份');
+    });
+  }catch{
+    popup('无法导入','<p>请选择本课程导出的有效错题 JSON 文件。原有记录未改变。</p>',btn('close','知道了','fill'));
+  }
+});
+function about(){
+  popup('题库与评分说明',`<p>题库来自 2026 秋两门雨课堂课程的 12 份课后习题，共 42 道单选、88 道多选、11 道判断。未开放查看的线上期末试卷不在题库内。</p>
+    <p>模拟卷只从这 141 道雨课堂课后题中随机抽取，保留原选项顺序。题型与分值参照 2024、2025 年回忆。同一张卷里每道题只出现一次，不同卷可能抽到相同的题。判断题 11 选 10，任意两卷至少有 9 道相同。</p>
+    <p>单选 15 × 2 分，多选 10 × 2 分，判断 10 × 1 分，合计 60 分。章节与重练按作业分值计分，单选及判断每题 1 分，多选每题 2 分。</p>
+    <p>多选须全部选对。提交后不能改选。交卷时会判完已选但未提交的题，空题计零分，不记入错题集。</p>
+    <p>答案取自雨课堂阅卷记录。解析为复习整理，语法改写供参考。错题答对后标为已订正，手动移除前仍可重练。</p>`,btn('close','知道了','fill'));
+}
+function runHeader(run){
+  const exam=run.mode==='exam', chapter=run.mode==='chapter',total=tally(run).total;
+  const title=exam?'客观题模拟卷':chapter?'章节练习':'错题重练';
+  const label=chapter?units[unitOf(run.ids[0])][1]:'论文写作与学术规范';
+  const back=exam?'':btn(run.mode, icon('prev')+(chapter?'目录':'错题集'),'quiet');
+  return heading(title,`${label}　/　${run.ids.length} 题 · ${total} 分`,back+btn('again',icon('shuffle')+(exam?'重新组卷':chapter?'重新练习':'重新打乱')));
+}
+function sheetContents(run,compact=false){
+  const t=tally(run),n=run.ids.length;
+  const groups=run.mode==='exam'?blueprint.map(([kind,count,value])=>[kind+'题',count+' 题 × '+value+' 分',run.ids.filter(id=>byId.get(id).kind===kind),bank.filter(q=>q.kind===kind).length]):[['题目',n+' 题',run.ids]];
+  return `<div class="sheetTitle">${compact?'':'<h2>答题卡</h2>'}<span class="muted small">${run.finished?'已作答':'已提交'}　<b class="num">${t.hit+t.miss}</b> / ${n}</span></div>
+    <div class="meter"><span style="width:${100*(t.hit+t.miss)/n}%"></span></div>`+
+    groups.map(([title,desc,ids,available])=>`<section class="group"><div class="between"><span>${title}${available?'<span class="muted"> · 题库 '+available+' 道</span>':''}</span><span class="muted">${desc}</span></div>
+      <div class="numbers">${ids.map(id=>{
+        const i=run.ids.indexOf(id),s=state(run,id),flag=run.flags.includes(id);
+        const name={hit:'答对',miss:'答错',empty:'未作答',draft:'待提交'}[s];
+        return btn('jump',i+1,'cell '+s+(flag?' marked':''),`data-index="${i}" aria-label="第 ${i+1} 题，${name}${flag?'，已标记':''}" ${screen==='run'&&run.index===i?'aria-current="step"':''}`);
+      }).join('')}</div></section>`).join('')+
+    `<div class="legend"><span><i class="hit"></i>答对</span><span><i class="miss"></i>答错</span><span><i class="draft"></i>待提交</span><span><i class="marked"></i>标记</span></div>
+    ${screen==='result'?'':finishButton(run,'fill wide')}${run.mode==='exam'?'<p class="pool">从 141 道课后题中抽取，换卷可重复</p>':''}`;
+}
+function finishButton(run,cls='btn'){
+  return btn('finish',run.finished?'查看成绩':run.mode==='exam'?'交卷查看成绩':'结束练习',cls);
+}
+function feedback(run,q){
+  const status=state(run,q.id), correct=status==='hit', blank=status==='empty', chosen=run.picks[q.id];
+  const cls=blank?'':correct?'good':'bad';
+  const diff=(a,b)=>[...a].filter(c=>!b.includes(c)).join('');
+  const more=q.kind==='多选'&&status==='miss'?[['漏选',diff(q.answer,chosen)],['错选',diff(chosen,q.answer)]].filter(a=>a[1]).map(([a,b])=>a+' '+labelFor(q,b)).join('　'):'';
+  const text=blank?'未作答':correct?'回答正确':'回答错误';
+  const note=blank?'本题计 0 分，不记入错题集。':correct?(mistakes[q.id]&&corrected(mistakes[q.id])?'已订正，仍保留在错题集。':''):(mistakes[q.id]?'已记录到错题集':'本题已移出错题集');
+  const why=`<p><b>参考解析　</b>${esc(q.why)}</p>`;
+  return `<div class="feedback ${cls}" tabindex="-1" id="feedback" role="status">
+    <div class="info"><b>${text} · ${correct?points(run,q):0} 分</b>${!blank&&!correct?`<span>你选了 ${labelFor(q,chosen)}</span>`:''}<span>正确答案 <b>${labelFor(q,q.answer)}</b></span></div>
+    ${more||note?`<div class="trouble">${[more,note].filter(Boolean).join('　')}</div>`:''}
+    ${correct?`<details><summary>参考解析</summary><p>${esc(q.why)}</p></details>`:why}</div>`;
+}
+function question(run){
+  const i=run.index,id=run.ids[i],q=byId.get(id),pick=run.picks[id]||'';
+  const flag=run.flags.includes(id),done=run.finished||run.submitted.includes(id),multi=q.kind==='多选';
+  const next=btn('next','下一题'+icon('right'),done?'fill':'quiet',i===run.ids.length-1&&!done?'disabled':'');
+  const last=i===run.ids.length-1;
+  const open=run.ids.findIndex(k=>!run.submitted.includes(k));
+  const forward=!last?next:open>=0&&!run.finished?btn('jump','继续未答'+icon('arrow'),'fill',`data-index="${open}"`):finishButton(run,'fill');
+  const options=q.options.map((option,j)=>{
+    const key=letters(q)[j],selected=pick.includes(key),right=q.answer.includes(key);
+    const cls=done?(right?' good':selected?' bad':''):'';
+    return `<label class="option${multi?' multi':''}${cls}">
+      <input type="${multi?'checkbox':'radio'}" name="answer" value="${key}" ${selected?'checked':''} ${done?'disabled':''}>
+      <span class="key">${key}</span><span>${esc(option)}</span>${cls?icon(right?'ok':'x'):''}</label>`;
+  }).join('');
+  const source=units[unitOf(id)];
+  return `<article class="paper panel">
+    <div class="kicker"><div class="meta"><span class="pill">${q.kind}题</span><span>${points(run,q)} 分</span><span class="rule"></span><span>第 ${i+1} / ${run.ids.length} 题</span></div>
+      ${btn('flag',icon('flag')+(flag?'已标记':'标记'),'quiet'+(flag?' flagged':''),`aria-pressed="${flag}"`)}</div>
+    <div id="stem" class="stem"><span class="${q.stem.length>100?'long':''}">${esc(q.stem)}</span></div>
+    ${q.notice?`<p class="caution">${esc(q.notice)}</p>`:''}
+    <div class="options" role="group" aria-labelledby="stem">${options}</div>
+    ${done?feedback(run,q):''}
+    <div class="source"><span>${done?'雨课堂阅卷答案 · 解析仅供参考':multi?'多选须全部选对，少选不得分':q.kind==='判断'?'判断句子的表达是否正确':'请选择一个答案'}</span>
+      <details><summary>${q.id} · 题目来源 ${icon('down')}</summary>
+      <p>${source.join(' · ')}${q.stamp?' · '+q.stamp:''}</p>${q.edits?`<p>文字校订　${esc(q.edits)}</p>`:''}</details></div>
+    <div class="actions"><div>${btn('prev',icon('prev')+'上一题','quiet',i===0?'disabled':'')}${done?'':next}</div>
+      ${done?forward:btn('submit','提交答案'+icon('enter'),'primary',pick?'':'disabled')}</div>
+  </article>`;
+}
+
+
+function results(run) {
+  const total=tally(run),n=run.ids.length;
+  const rows=blueprint.map(([kind])=>{
+    const ids=run.ids.filter(id=>byId.get(id).kind===kind);
+    const t=tally(run,ids);
+    return ids.length?`<tr><td>${kind}题</td><td>${t.hit}</td><td>${t.miss}</td><td>${t.empty}</td><td>${t.earned} / ${t.total}</td></tr>`:'';
+  }).join('');
+  return `<article class="panel result"><h2>${mode==='exam'?'模拟成绩':'练习成绩'}</h2>
+    <div class="grade">${total.earned}<span> / ${total.total} 分</span></div>
+    <p>共 ${n} 题，答对 ${total.hit} 题，答错 ${total.miss} 题，未作答 ${total.empty} 题。</p>
+    <table><thead><tr><th>题型</th><th>答对</th><th>答错</th><th>空题</th><th>得分</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="tools">${total.miss?btn('retry',icon('shuffle')+'重练本次错题 · '+total.miss,'primary'):btn('again',mode==='exam'?'再来一卷':'再练一次','primary')}
+      ${btn('jump','逐题回顾','btn','data-index="0"')+btn('review','查看错题集','quiet')}</div></article>`;
+}
+function running(run) {
+  const t=tally(run),done=screen==='result';
+  return runHeader(run)+`<div class="mobile mobileBar">${btn('sheet',icon('grid')+'答题卡')}
+    <span class="muted">${t.hit+t.miss} / ${run.ids.length} 题</span>
+    ${done?btn('jump','逐题回顾','fill','data-index="0"'):finishButton(run,'fill')}</div>
+    <div class="grid">${done?results(run):question(run)}<aside class="panel" id="sheet">${sheetContents(run)}</aside></div>`;
+}
+function resume(run){
+  if(!run)return '';
+  return btn('resume',run.finished?'上次成绩':'继续练习 · '+run.submitted.length+'/'+run.ids.length,'btn');
+}
+function chapters(){
+  const titles=[...new Set(Object.values(units).map(a=>a[0]))];
+  return heading('章节练习','12 份作业 · 141 道课后习题',resume(runs.chapter))+
+    `<div class="columns">${titles.map(title=>{
+      const keys=Object.keys(units).filter(k=>units[k][0]===title);
+      return `<section class="panel course"><div class="between"><h2>${title}</h2><span class="muted">${keys.flatMap(idsOf).length} 题</span></div>
+      ${keys.map((k,i)=>btn('unit',`<span class="num">${String(i+1).padStart(2,'0')}</span>${units[k][1].replace(/^第.章 /,'')} <small>${idsOf(k).length} 题</small>${icon('right')}`,'chapter',`data-unit="${k}"`)).join('')}</section>`;
+    }).join('')}</div>
+    <p class="note">往届疑题已按本学期阅卷记录核对　${bank.filter(q=>q.stamp).map(q=>btn('locate',q.id,'',`data-id="${q.id}"`)).join('')}</p>`;
+}
+function errorIds(){
+  return Object.keys(mistakes).filter(id=>filter==='all'||corrected(mistakes[id])===(filter==='fixed'))
+    .sort((a,b)=>mistakes[b].wrongAt-mistakes[a].wrongAt);
+}
+function entry(id){
+  const q=byId.get(id),r=mistakes[id],fixed=corrected(r);
+  return `<article class="panel entry">
+    <div class="meta"><b class="${fixed?'win':'loss'}">${fixed?'已订正':'待订正'}</b><span>${q.id} · ${q.kind}题</span>
+    <span>错 ${r.count} 次 · ${new Date(r.wrongAt).toLocaleDateString('zh-CN')}</span>${btn('remove','移出','quiet',`data-id="${id}" aria-label="移出 ${id}"`)}</div>
+    <div class="question">${esc(q.stem)}</div>
+    <div class="bottom"><details><summary>查看选项与解析 ${icon('down')}</summary>
+      <ul>${q.options.map((o,i)=>`<li><b>${letters(q)[i]}.</b> ${esc(o)}</li>`).join('')}</ul>
+      <p class="explain">上次错选 <b class="loss">${labelFor(q,r.chosen)}</b>　正确答案 <b class="win">${labelFor(q,q.answer)}</b></p>
+      <p class="explain"><b>参考解析　</b>${esc(q.why)}</p>
+    </details>${btn('one','重做'+icon('right'),'quiet',`data-id="${id}"`)}</div></article>`;
+}
+function book(){
+  const all=Object.keys(mistakes),fixed=all.filter(id=>corrected(mistakes[id])).length,ids=errorIds();
+  const controls=(all.length?resume(runs.review):'')+btn('train',icon('shuffle')+'乱序重练'+(ids.length?' · '+ids.length:''),'primary',ids.length?'':'disabled');
+  const tabs=[['all','全部',all.length],['open','待订正',all.length-fixed],['fixed','已订正',fixed]];
+  return heading('错题集',`${all.length} 道错题 · 已订正 ${fixed} 道`,controls)+
+    `<div class="booktabs">${tabs.map(([code,label,n])=>btn('filter',label+' '+n,'quiet',`data-filter="${code}" aria-pressed="${code===filter}"`)).join('')}
+    ${btn('backup',icon('disk')+'导入与导出','quiet backup')}</div>
+    ${ids.length?ids.map(entry).join(''):`<section class="panel empty">${art}<h2>${all.length?'这个分类暂时没有题目':'还没有错题'}</h2>
+      <p>${all.length?'切换分类即可查看其他记录。':'在模拟考试或章节练习中答错的题会自动收录到这里。'}</p>
+      ${all.length?btn('filter','查看全部','btn','data-filter="all"'):btn('exam','去做模拟卷'+icon('arrow'),'fill')}</section>`}`;
+}
+function render(top=false){
+  topBar();
+  $('main').innerHTML=screen==='list'?chapters():screen==='book'?book():running(runs[mode]);
+  if(top){
+    window.scrollTo(0,0);
+    $('main').focus({preventScroll:true});
+  }
+}
+function show(next,view){
+  $('toast').textContent='';
+  mode=next;
+  screen=view||(runs[mode].finished?'result':'run');
+  render(true);
+}
+function refreshSheet(){
+  const run=runs[mode];
+  $('sheet').innerHTML=sheetContents(run);
+}
+function jump(index){
+  const run=runs[mode];
+  if(!Number.isInteger(index)||index<0||index>=run.ids.length)return;
+  run.index=index;save();show(mode,'run');
+}
+function start(next,ids,index=0){
+  const run=runs[next];
+  const swap=()=>{
+    runs[next]=newRun(next,ids);
+    runs[next].index=index;
+    save();show(next,'run');
+  };
+  if(run&&!run.finished&&(Object.values(run.picks).some(Boolean)||run.flags.length)){
+    const name={exam:'模拟卷',chapter:'章节练习',review:'错题重练'}[next];
+    confirmAction('重新开始'+name+'？','当前'+name+'尚未结束，新练习会替换本次进度。已收录的错题会保留。','重新开始',swap);
+  }else swap();
+}
+function train(ids){
+  if(!ids.length){show('review','book');toast('当前没有可重练的错题');return}
+  const order=shuffle(ids);
+  const prev=runs.review?.ids;
+  // 两道以上时，保证重练的题序与上一轮不同。
+  const avoid=prev&&prev.length===ids.length&&prev.every(id=>ids.includes(id))?prev:ids;
+  if(order.length>1&&order.every((id,i)=>id===avoid[i]))order.push(order.shift());
+  start('review',order);
+}
+function openChapter(unit,id){
+  const ids=idsOf(unit);
+  if(!ids.length)return;
+  const run=runs.chapter;
+  if(run&&!run.finished&&unitOf(run.ids[0])===unit){
+    if(id)run.index=ids.indexOf(id);
+    save();show('chapter');
+  }else start('chapter',ids,id?ids.indexOf(id):0);
+}
+function submit(){
+  const run=runs[mode],id=run.ids[run.index];
+  if(run.finished||!run.picks[id]||run.submitted.includes(id))return;
+  grade(run,id);save();render();
+  const box=$('feedback');
+  box.focus({preventScroll:true});
+  if(box.getBoundingClientRect().bottom>window.innerHeight-120)box.scrollIntoView({block:'center'});
+}
+function finish(){
+  const run=runs[mode];
+  if(run.finished){show(mode);return}
+  const t=tally(run);
+  const complete=()=>{
+    for(const id of run.ids)grade(run,id);
+    run.finished=true;save();show(mode);
+  };
+  if(!t.empty&&!t.draft){complete();return}
+  const warning=[t.draft?`有 ${t.draft} 题已选，交卷时一并判分。`:'',t.empty?`还有 ${t.empty} 题未作答，计 0 分，不收录到错题集。`:''].join('');
+  confirmAction(mode==='exam'?'确认交卷？':'结束本次练习？',warning+'提交后不能修改答案。','提交并查看成绩',complete);
+}
+$('main').addEventListener('change',e=>{
+  if(!e.target.matches('input[name=answer]'))return;
+  const run=runs[mode],id=run.ids[run.index];
+  if(run.finished||run.submitted.includes(id))return;
+  run.picks[id]=Array.from(document.querySelectorAll('input[name=answer]:checked'),o=>o.value).join('');
+  document.querySelector('button[data-action="submit"]').disabled=!run.picks[id];
+  save();refreshSheet();topBar();
+});
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-action]');
+  if(!button||button.disabled)return;
+  const {action,id,index,unit}=button.dataset;
+  const run=runs[mode];
+  if($('dialog').open&&!['import','export','backup'].includes(action))$('dialog').close();
+  switch(action){
+    case 'close':break;
+    case 'confirm': {const fn=onConfirm;onConfirm=null;fn?.();break}
+    case 'backup':backup();break;
+    case 'export':exportFile();break;
+    case 'import':$('file').click();break;
+    case 'about':about();break;
+    case 'exam':show('exam');break;
+    case 'chapter':show('chapter','list');break;
+    case 'review':filter='all';show('review','book');break;
+    case 'resume':show(mode);break;
+    case 'unit':openChapter(unit);break;
+    case 'locate':openChapter(unitOf(id),id);break;
+    case 'filter':filter=button.dataset.filter;render();break;
+    case 'remove':confirmAction('移出 '+id+'？','将移除这道题的错题记录，已完成的成绩保留。','确认移出',()=>{
+      delete mistakes[id];
+      const review=runs.review;
+      if(review&&!review.finished&&review.ids.includes(id)){
+        const current=review.ids[review.index];
+        for(const field of ['ids','flags','submitted'])review[field]=review[field].filter(k=>k!==id);
+        delete review.picks[id];
+        if(!review.ids.length)delete runs.review;
+        else review.index=id===current?Math.min(review.index,review.ids.length-1):review.ids.indexOf(current);
+      }
+      save();render();toast('已移出错题集');
+    });break;
+    case 'train':train(errorIds());break;
+    case 'one':train([id]);break;
+    case 'retry':train(run.ids.filter(k=>state(run,k)==='miss'));break;
+    case 'again':
+      if(mode==='exam')start('exam',draw());
+      else if(mode==='review')train(run.ids.filter(k=>mistakes[k]));
+      else start('chapter',run.ids.slice());
+      break;
+    case 'sheet':popup('答题卡',sheetContents(run,true));break;
+    case 'jump':jump(Number(index));break;
+    case 'prev':jump(run.index-1);break;
+    case 'next':jump(run.index+1);break;
+    case 'submit':submit();break;
+    case 'finish':finish();break;
+    case 'flag':{
+      const key=run.ids[run.index];
+      run.flags=run.flags.includes(key)?run.flags.filter(k=>k!==key):[...run.flags,key];
+      save();render();break;
+    }
+  }
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&!event.repeat&&!$('dialog').open&&screen==='run'&&
+    (event.target===document.body||event.target.matches('input[name=answer],main'))){
+    event.preventDefault();submit();
+  }
+});
+function openLink(){
+  const key=location.hash.slice(1).toUpperCase();
+  if(byId.has(key)||Object.hasOwn(units,key)){
+    const unit=unitOf(key);
+    openChapter(unit,byId.has(key)?key:undefined);
+  }else if(key==='TOP')show('chapter','list');
+}
+window.addEventListener('hashchange',openLink);
+load();save();show('exam');openLink();
+
+
+</script>
+</body>
+</html>
