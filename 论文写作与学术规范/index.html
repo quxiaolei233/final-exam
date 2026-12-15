@@ -6,6 +6,32 @@
 <meta name="theme-color" content="#faf9f5">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>期末自测 · 论文写作与学术规范</title>
+<!--
+以下 MIT 许可证仅适用于网站程序代码。题库内容（含题目、答案与解析）不在授权范围内。
+题库版权声明 https://github.com/quxiaolei233/final-exam/blob/main/QUESTION_BANK_NOTICE.md
+
+MIT License
+
+Copyright (c) 2026 quxiaolei233
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <style>
 :root{
   --paper:#faf9f5;--panel:#fffefa;--ink:#292721;--muted:#706d63;--dim:#625f56;
@@ -259,13 +285,14 @@ dialog .quiet{padding:5px}
 </header>
 <div id="status" class="wrap" role="status"></div>
 <main id="main" class="wrap" tabindex="-1"></main>
-<footer class="wrap"><span>2026 秋 · 郑倍雄 · 论文写作与学术规范</span><button data-action="about" class="quiet">题库与评分说明</button></footer>
+<footer class="wrap"><span>2026 秋 · 郑倍雄 · 论文写作与学术规范</span><button data-action="about" class="quiet">题库、评分与版权说明</button></footer>
 <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
 <input id="file" type="file" accept=".json,application/json" hidden>
 <div id="toast" role="status"></div>
 <noscript>请在支持 JavaScript 的浏览器中打开这份离线练习。</noscript>
 <script>
 'use strict';
+// 题库内容开始。以下 units 和 bank 不适用网站代码的 MIT 许可证。
 const units = {
  "W1": [
   "如何写好科研论文",
@@ -459,6 +486,8 @@ const bank = [
   {"id":"E6-14","kind":"单选","stem":"以下选项中不违反学术规范的是？","options":["有涉及人类被试的试验中，可以使用强迫、欺骗或利诱等手段使被试人参与试验","在引用别人的作品时，只要标明出处，就可以大篇幅复制","使用无知觉能力的实验材料代替使用脊椎动物进行实验","科研人员可以把别人的研究成果在作者不知情的情况下当成自己的研究成果那样来报告"],"answer":"C","why":"题目找合规行为。C 体现替代原则。强迫参与、超出合理范围复制、侵占他人成果都违反规范。"},
   {"id":"E6-15","kind":"多选","stem":"下列行为中违背科研伦理的实验有：","options":["美国卫生部研究机构20世纪30年代为了治愈美国士兵的性病，以免费医疗为名，在阿拉巴马州很多黑人中间先种植性病病毒，再进行药物治疗以测试疗效","1963年，美国纽约犹太人慢性病治疗医院开始研究人类身体抵抗癌细胞的问题。这项研究要对各类慢性的身体虚弱病人注射外部的，存活的癌细胞。实验只是口头得到了被试同意，且被试也没有被告知他们将被注射癌细胞，研究者认为没有必要惊吓被试者","西安医学院将狗做试验后遗弃","为研究猫类动物痛感及反应，对参与实验的猫实行鞭打行为"],"answer":"ABCD","why":"前两项涉及欺骗或未充分知情，后两项涉及遗弃动物或造成不必要的痛苦。A 的史实表述存疑，此处只按题设行为判断伦理问题。"}
 ];
+
+// 题库内容结束。
 
 // 题库始终按原选项顺序判分。模拟卷单选每题 2 分，章节和重练沿用作业分值。
 const byId = new Map(bank.map(q => [q.id, q]));
@@ -655,11 +684,12 @@ $('file').addEventListener('change',async e=>{
   }
 });
 function about(){
-  popup('题库与评分说明',`<p>题库来自 2026 秋两门雨课堂课程的 12 份课后习题，共 42 道单选、88 道多选、11 道判断。未开放查看的线上期末试卷不在题库内。</p>
+  popup('题库、评分与版权说明',`<p>题库来自 2026 秋两门雨课堂课程的 12 份课后习题，共 42 道单选、88 道多选、11 道判断。未开放查看的线上期末试卷不在题库内。</p>
     <p>模拟卷只从这 141 道雨课堂课后题中随机抽取，保留原选项顺序。题型与分值参照 2024、2025 年回忆。同一张卷里每道题只出现一次，不同卷可能抽到相同的题。判断题 11 选 10，任意两卷至少有 9 道相同。</p>
     <p>单选 15 × 2 分，多选 10 × 2 分，判断 10 × 1 分，合计 60 分。章节与重练按作业分值计分，单选及判断每题 1 分，多选每题 2 分。</p>
     <p>多选须全部选对。提交后不能改选。交卷时会判完已选但未提交的题，空题计零分，不记入错题集。</p>
-    <p>答案取自雨课堂阅卷记录。解析为复习整理，语法改写供参考。错题答对后标为已订正，手动移除前仍可重练。</p>`,btn('close','知道了','fill'));
+    <p>答案取自雨课堂阅卷记录。解析为复习整理，语法改写供参考。错题答对后标为已订正，手动移除前仍可重练。</p>
+    <p>网站代码采用 MIT 许可证，许可全文见本页源代码。题目、答案和解析等题库内容不在 MIT 授权范围内，相关著作权归各自权利人所有。详见<a href="https://github.com/quxiaolei233/final-exam/blob/main/QUESTION_BANK_NOTICE.md" target="_blank" rel="noopener noreferrer">题库版权声明</a>（联网查看）。</p>`,btn('close','知道了','fill'));
 }
 function runHeader(run){
   const exam=run.mode==='exam', chapter=run.mode==='chapter',total=tally(run).total;
