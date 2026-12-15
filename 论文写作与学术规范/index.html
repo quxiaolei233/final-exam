@@ -266,6 +266,35 @@ dialog .quiet{padding:5px}
 @media(max-width:370px){.actions .icon,nav .icon{display:none}.meta .rule{display:none}.mobileBar button{padding-inline:8px}.heading h1{font-size:24px}}
 .pool{text-align:center;margin:11px 0 0;font-size:12px;color:var(--muted)}
 
+.original{padding:27px 30px 25px}
+.original h2{font-size:clamp(22px,2vw,26px);margin:21px 0 9px}
+.spec{display:flex;gap:6px 20px;flex-wrap:wrap;color:var(--dim);font-size:14px}
+.original .meter{margin:28px 0 20px}
+.annotations{line-height:1.85;color:var(--dim);margin:22px 2px 0;font-size:14px}
+.annotations summary{color:var(--clay);width:fit-content;padding:8px 0;font-weight:500}
+.links{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0 11px}
+.links b{margin-right:7px}
+.links .btn{min-height:34px;min-width:38px;font-size:13px;padding:5px 9px}
+.resultNote{color:var(--dim);font-size:14px;margin:16px 0}
+.feedback .evidence,.entry .evidence{font-size:13px;margin:6px 0 0;line-height:1.75}
+.evidence:not(.accent){color:var(--dim)}
+.kicker .quiet{white-space:nowrap}
+#sheet{overflow-y:auto;max-height:calc(100dvh - 28px)}
+#sheet .numbers:has(>:nth-child(41)){grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:940px){nav{gap:5px}nav button{padding-inline:7px;gap:6px}}
+@media(max-width:540px){
+  nav .icon{display:none}nav button{white-space:nowrap;gap:3px}nav button[aria-current]::after{left:0;right:0}
+  .original{padding:18px 19px}.original h2{margin:13px 0 6px}.original .meter{margin:19px 0 13px}
+  .columns{gap:13px}.spec{gap:4px 12px;font-size:13px}.annotations{margin-top:14px;font-size:13px}
+  .original button{min-height:38px;font-size:14px;padding:8px 13px}
+}
+@media(max-width:355px){nav button{font-size:13px}.count{padding:2px 4px;font-size:11px}.actions button{padding-inline:5px}}
+
+.comparison{font-size:14px;line-height:1.7;margin-top:10px;color:var(--dim)}
+.comparison summary{color:var(--clay);width:fit-content}
+.comparison p{margin:6px 0 0}
+.comparison div{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px}
+.comparison b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -287,12 +316,13 @@ dialog .quiet{padding:5px}
 <main id="main" class="wrap" tabindex="-1"></main>
 <footer class="wrap"><span>2026 秋 · 郑倍雄 · 论文写作与学术规范</span><button data-action="about" class="quiet">题库、评分与版权说明</button></footer>
 <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<input id="pack" type="file" accept=".json,application/json" hidden>
 <input id="file" type="file" accept=".json,application/json" hidden>
 <div id="toast" role="status"></div>
 <noscript>请在支持 JavaScript 的浏览器中打开这份离线练习。</noscript>
 <script>
 'use strict';
-// 题库内容开始。以下 units 和 bank 不适用网站代码的 MIT 许可证。
+// 题库内容开始。以下 units、bank 和 embeddedPapers 不适用网站代码的 MIT 许可证。
 const units = {
  "W1": [
   "如何写好科研论文",
@@ -487,22 +517,23 @@ const bank = [
   {"id":"E6-15","kind":"多选","stem":"下列行为中违背科研伦理的实验有：","options":["美国卫生部研究机构20世纪30年代为了治愈美国士兵的性病，以免费医疗为名，在阿拉巴马州很多黑人中间先种植性病病毒，再进行药物治疗以测试疗效","1963年，美国纽约犹太人慢性病治疗医院开始研究人类身体抵抗癌细胞的问题。这项研究要对各类慢性的身体虚弱病人注射外部的，存活的癌细胞。实验只是口头得到了被试同意，且被试也没有被告知他们将被注射癌细胞，研究者认为没有必要惊吓被试者","西安医学院将狗做试验后遗弃","为研究猫类动物痛感及反应，对参与实验的猫实行鞭打行为"],"answer":"ABCD","why":"前两项涉及欺骗或未充分知情，后两项涉及遗弃动物或造成不必要的痛苦。A 的史实表述存疑，此处只按题设行为判断伦理问题。"}
 ];
 
+const embeddedPapers = [];
 // 题库内容结束。
 
-// 题库始终按原选项顺序判分。模拟卷单选每题 2 分，章节和重练沿用作业分值。
+// 题库始终按原选项顺序判分。模拟卷按历年结构计分，其余练习按来源分值计分。
 const byId = new Map(bank.map(q => [q.id, q]));
 const blueprint = [['单选',15,2], ['多选',10,2], ['判断',10,1]];
 const $ = id => document.getElementById(id);
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const unitOf = id => id.split('-')[0];
-const idsOf = unit => bank.filter(q => unitOf(q.id) === unit).map(q => q.id);
+const idsOf = unit => (isPaper(unit)?papers:bank).filter(q => unitOf(q.id) === unit).map(q => q.id);
 const letters = q => 'ABCDE'.slice(0,q.options.length);
 const labelFor = (q,a) => !a ? '未作答' : q.kind==='判断' ? q.options[letters(q).indexOf(a)] : a.split('').join('、');
 const canonical = (q,value) => [...letters(q)].filter(c => value.includes(c)).join('');
 const validPick = (q,v) => typeof v==='string' && (q.kind==='多选'||v.length<=1) && v===canonical(q,v);
 const validId = id => typeof id==='string' && byId.has(id);
 const isObject = o => o!==null && typeof o==='object' && !Array.isArray(o);
-const points = (run,q) => run.mode==='exam' ? blueprint.find(x=>x[0]===q.kind)[2] : q.kind==='多选' ? 2 : 1;
+const points = (run,q) => run.mode==='exam' ? blueprint.find(x=>x[0]===q.kind)[2] : q.score ?? (q.kind==='多选' ? 2 : 1);
 function shuffle(ids) {
   const out = ids.slice();
   for (let i=out.length-1; i>0; --i) {
@@ -513,7 +544,7 @@ function shuffle(ids) {
 }
 function draw() {
   return blueprint.flatMap(([kind,n]) => {
-    const pool = bank.filter(q=>q.kind===kind).map(q=>q.id);
+    const pool = mockPool.filter(q=>q.kind===kind).map(q=>q.id);
     if(pool.length<n) throw new Error(kind+'题数量不足');
     return shuffle(pool).slice(0,n);
   });
@@ -526,6 +557,7 @@ function validRun(run,mode) {
     !run.ids.every(validId)||new Set(run.ids).size!==run.ids.length||
     !Number.isInteger(run.index)||run.index<0||run.index>=run.ids.length||
     !isObject(run.picks)||typeof run.finished!=='boolean') return false;
+  if(isPaper(mode)&&run.ids.join()!==idsOf(mode).join())return false;
   if(mode==='exam'&&run.ids.map(id=>byId.get(id).kind).join()!==blueprint.flatMap(([k,n])=>Array(n).fill(k)).join())return false;
   if(![run.submitted,run.flags].every(a=>Array.isArray(a)&&a.every(id=>run.ids.includes(id))&&new Set(a).size===a.length))return false;
   return Object.entries(run.picks).every(([id,v])=>run.ids.includes(id)&&validPick(byId.get(id),v))
@@ -551,14 +583,17 @@ const backupType=course+'.mistakes';
 let mistakes={}, runs={}, mode='exam', screen='run', filter='all', persistent=true;
 let onConfirm=null, toastTimer;
 function parseRecords(data) {
-  if(!isObject(data)||Object.keys(data).length>bank.length)throw Error('记录格式错误');
+  if(!isObject(data)||Object.keys(data).length>byId.size)throw Error('记录格式错误');
   const safe={};
   const dateOK=t=>Number.isSafeInteger(t)&&t>0&&t<8640000000000000;
   for(const [id,r] of Object.entries(data)) {
     if(!validId(id)||!isObject(r)||!Number.isSafeInteger(r.count)||r.count<1||
-      !r.chosen||!validPick(byId.get(id),r.chosen)||r.chosen===byId.get(id).answer||
+      !r.chosen||!validPick(byId.get(id),r.chosen)||(r.chosen===byId.get(id).answer&&!byId.get(id).previousAnswer)||
       !dateOK(r.wrongAt)||!(r.fixedAt===0||dateOK(r.fixedAt))) throw Error('题号或答题记录不匹配');
-    safe[id]={count:r.count,chosen:r.chosen,wrongAt:r.wrongAt,fixedAt:r.fixedAt};
+    // A past mistake may now match a revised key. Preserve its history as resolved.
+    const updated=r.chosen===byId.get(id).answer;
+    safe[id]={count:r.count,chosen:r.chosen,wrongAt:r.wrongAt,
+      fixedAt:updated?Math.max(r.fixedAt,r.wrongAt+1):r.fixedAt};
   }
   return safe;
 }
@@ -581,7 +616,7 @@ function load(){
     if(raw!==null) {
       const data=JSON.parse(raw);
       mistakes=parseRecords(data.mistakes);
-      for(const m of ['exam','chapter','review']) if(validRun(data.runs?.[m],m))runs[m]=data.runs[m];
+      for(const m of ['exam','chapter','review',...Object.keys(paperNames)]) if(validRun(data.runs?.[m],m))runs[m]=data.runs[m];
     }
   } catch {storageWarning()}
   if(!runs.exam)runs.exam=newRun('exam',draw());
@@ -633,10 +668,146 @@ const btn=(action,text,cls='btn',attr='')=>`<button class="${cls}" data-action="
 function heading(title,subtitle,buttons=''){
   return `<div class="heading"><div class="lead">${art}<div><div class="eyebrow">${subtitle}</div><h1>${title}</h1></div></div><div class="tools">${buttons}</div></div>`;
 }
+// 两门课的原卷单独存放。同卷中重复出现的题仍按各自题号和选项判分。
+const paperNames={FW:'如何写好科研论文',FE:'科研伦理与学术规范'};
+const isPaper=m=>Object.hasOwn(paperNames,m);
+const paperKey=course+'.finals.v1';
+let papers=[], mockPool=bank;
+
+// 只读取本课程的题包结构，重建题目字段。外部文字显示时统一转义。
+function validatePack(data){
+  if(!isObject(data)||data.type!=='paper-writing-finals-2026'||data.version!==1||
+     !Array.isArray(data.papers)||data.papers.length!==102)throw Error('题包类型不匹配');
+  const list=data.papers.map((o,i)=>{
+    const writing=i<50, id=(writing?'FW-':'FE-')+String(writing?i+1:i-49).padStart(2,'0');
+    const str=s=>typeof s==='string'&&s.trim().length>0&&s.length<=6000;
+    const kind=o?.kind, tf=kind==='判断', multi=kind==='多选';
+    if(!isObject(o)||o.id!==id||!['单选','多选','判断'].includes(kind)||
+       ![o.stem,o.why,o.basis].every(str)||!Array.isArray(o.options)||
+       o.options.length!==(tf?2:4)||!o.options.every(str)||(tf&&o.options.join()!=='对,错')||
+       !validPick(o,o.answer)||!o.answer||(multi&&o.answer.length<2)||
+       o.score!==(writing?(tf?1:multi?3:2):multi?2:1)||(!writing&&tf))throw Error('请检查 '+id);
+    const q={id,kind,stem:o.stem,options:o.options,answer:o.answer,score:o.score,why:o.why,
+      basis:o.basis,pending:o.pending===true,fresh:o.fresh===true};
+    for(const key of ['notice','alternate','match','repeat','variant']){
+      if(str(o[key]))q[key]=o[key];
+    }
+    // Keep imported review notes as plain text, separate from the scoring key.
+    if(o.review!==undefined){
+      const keys=['first','attached','prior','confidence','basis','reason'];
+      if(!isObject(o.review)||!keys.every(key=>str(o.review[key])))throw Error('复核记录不完整');
+      q.review=Object.fromEntries(keys.map(key=>[key,o.review[key]]));
+    }
+    if(o.previousAnswer!==undefined){
+      if(!o.previousAnswer||!validPick(q,o.previousAnswer)||o.previousAnswer===q.answer||
+        (multi&&o.previousAnswer.length<2))throw Error('旧答案格式错误');
+      q.previousAnswer=o.previousAnswer;
+    }
+    if(q.match&&!bank.some(x=>x.id===q.match)||q.repeat&&!data.papers.slice(0,i).some(x=>x.id===q.repeat)||
+       q.fresh===Boolean(q.match||q.repeat))throw Error('题目对应关系有误');
+    return q;
+  });
+  for(const [k,counts] of [['FW',[20,15,15]],['FE',[36,16,0]]]){
+    if(blueprint.some(([kind],i)=>list.filter(q=>unitOf(q.id)===k&&q.kind===kind).length!==counts[i]))throw Error('题型数量不符');
+  }
+  return list;
+}
+function attachPapers(list){
+  papers=list;
+  for(const q of list)byId.set(q.id,q);
+  mockPool=bank.concat(list.filter(q=>q.fresh));
+}
+function loadPapers(){
+  if(embeddedPapers.length){attachPapers(embeddedPapers);return}
+  try{
+    const pack=localStorage.getItem(paperKey);
+    if(pack)attachPapers(validatePack(JSON.parse(pack)));
+  }catch{storageWarning()}
+}
+$('pack').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file||embeddedPapers.length)return;
+  try{
+    if(file.size>1024*1024)throw Error();
+    const data=JSON.parse(await file.text()),list=validatePack(data);
+    const replacing=papers.length>0;
+    if(replacing&&papers.some((q,i)=>{
+      const other=list[i];
+      return q.id!==other.id||q.kind!==other.kind||q.stem!==other.stem||q.score!==other.score||
+        q.options.some((option,j)=>option!==other.options[j])||
+        (q.answer!==other.answer&&q.answer!==other.previousAnswer);
+    }))throw Error('题包版本不兼容');
+    attachPapers(list);
+    if(replacing)mistakes=parseRecords(mistakes);
+    if(persistent){
+      try{localStorage.setItem(paperKey,JSON.stringify(data))}catch{storageWarning()}
+    }
+    const r=runs.exam;
+    if(!replacing&&!r.finished&&!r.flags.length&&!Object.values(r.picks).some(Boolean))runs.exam=newRun('exam',draw());
+    save();show('finals','papers');
+    toast(!persistent?'已临时载入，关闭后需重新导入':replacing?'题包已更新，答题进度保留，成绩已按新答案重算':'已导入两份原卷，题包仅保存在本机');
+  }catch{toast('导入失败，请选择本课程的 2026 期末题包 JSON，错题备份请用“本地保存”导入。')}
+});
+function paperList(){
+  if(!papers.length)return heading('期末原卷','论文写作与学术规范　/　2026 秋')+
+    `<section class="panel empty">${art}<h2>导入本地试卷</h2><p>选择本课程的 2026 期末题包 JSON。题包只保存在当前浏览器中。<br>现有课后习题和错题记录会保留。</p>
+      ${btn('pack',icon('import')+'选择题包','primary')}</section>`;
+  const n=papers.filter(q=>q.pending).length;
+  return heading('期末原卷','论文写作与学术规范　/　2026 秋',(embeddedPapers.length?'':btn('pack',icon('import')+'更新题包','quiet'))+btn('about',icon('book')+'评分说明','quiet'))+
+    `<div class="columns">${Object.entries(paperNames).map(([k,name],i)=>{
+      const qs=papers.filter(q=>unitOf(q.id)===k),r=runs[k],finished=r?.finished;
+      const pts=qs.reduce((s,q)=>s+q.score,0),answered=r?Object.values(r.picks).filter(Boolean).length:0;
+      const kinds=blueprint.map(([kind])=>[kind,qs.filter(q=>q.kind===kind)]).filter(([,a])=>a.length);
+      return `<section class="panel original">
+        <div class="between"><span class="pill">原卷 0${i+1}</span><span class="small muted">${qs.length} 题 · 满分 ${pts} 分</span></div>
+        <h2>${name}</h2><div class="spec">${kinds.map(([kind,a])=>`<span>${kind} ${a.length} × ${a[0].score} 分</span>`).join('')}</div>
+        <div class="meter"><span style="width:${100*answered/qs.length}%"></span></div>
+        <div class="between"><span class="muted small">${finished?'参考成绩 '+tally(r).earned+' / '+pts+' 分':r?'已作答 '+answered+' / '+qs.length+' 题':'尚未开始'}</span>
+          ${btn('paper',(finished?'查看成绩':r?'继续答题':'开始答题')+icon('arrow'),'primary',`data-unit="${k}"`)}</div>
+      </section>`
+    }).join('')}</div>
+    <div class="annotations">
+      <p>原题号、选项顺序和分值均保留。两卷进度独立保存，可随时切换。</p>
+      <p>答案依据郑老师课件、课后题和题意整理，未取得官方逐题判分。<b>${n} 题待核</b>，提交后可查看判断依据。${papers.some(q=>q.review)?'展开“独立作答与复核”可对照初答和附件。':''}</p>
+      ${n?`<details><summary>按题号查看待核题</summary>${Object.keys(paperNames).map(k=>`<div class="links"><b>${k==='FW'?'写作':'伦理'}</b>${papers.filter(q=>q.pending&&unitOf(q.id)===k).map(q=>btn('locate',q.id.slice(3),'btn',`data-id="${q.id}" aria-label="查看 ${q.id}"`)).join('')}</div>`).join('')}</details>`:''}
+    </div>`;
+}
+function openPaper(k,id){
+  if(!isPaper(k)||!papers.length)return;
+  if(!runs[k])runs[k]=newRun(k,idsOf(k));
+  if(id&&runs[k].ids.includes(id))runs[k].index=runs[k].ids.indexOf(id);
+  save();show(k,id?'run':undefined);
+}
+function comparison(q){
+  const c=q.review;
+  if(!c)return '';
+  const fields=[['独立初答',c.first],['附件表',c.attached],['旧版网站',c.prior],['复核建议',q.kind==='判断'?labelFor(q,q.answer):q.answer]];
+  return `<details class="comparison"><summary>独立作答与复核</summary>
+    <div>${fields.map(([name,value])=>`<span>${name} <b>${esc(value)}</b></span>`).join('')}</div>
+    <p>初答理由　${esc(c.reason)}</p>
+    <p class="small">初答依据　${esc(c.basis)}　·　把握${esc(c.confidence)}</p>
+    ${q.previousAnswer?'<p class="accent">该题参考答案已调整，历史成绩按最新答案显示。</p>':''}
+  </details>`;
+}
+function evidence(q){
+  if(!q.basis)return '';
+  const note=[q.pending?'待核，暂按建议答案计分':'',q.alternate?'附件原答案为 '+q.alternate:'',
+    q.match?'对应课后题 '+q.match+'，已按本卷换序':q.variant?'由 '+q.variant+' 改写':'',
+    q.repeat?'同卷第 '+Number(q.repeat.slice(-2))+' 题也考了这道题':''].filter(Boolean).join('。');
+  return `<p class="evidence">依据　${esc(q.basis)}</p>${note?`<p class="evidence accent">${esc(note)}。</p>`:''}${comparison(q)}`;
+}
+function resultNote(run){
+  const examItems=run.ids.map(id=>byId.get(id)).filter(q=>q.basis);
+  if(!examItems.length)return '';
+  const pending=examItems.filter(q=>q.pending);
+  return `<div class="resultNote">期末题按参考答案计分。${pending.length?`以下 ${pending.length} 题待核，点击题号查看依据。<div class="links">${pending.map(q=>btn('jump',q.id,'btn',`data-index="${run.ids.indexOf(q.id)}"`)).join('')}</div>`:''}</div>`;
+}
+
+
 function topBar(){
   const n=Object.keys(mistakes).length;
-  $('tabs').innerHTML=[['exam','paper','模拟考试'],['chapter','book','章节练习'],['review','archive','错题集']].map(([m,k,name])=>
-    btn(m,icon(k)+name+(m==='review'&&n?`<span class="count">${n}</span>`:''),'',m===mode?'aria-current="page"':'')).join('');
+  $('tabs').innerHTML=[['finals','paper','期末原卷'],['exam','shuffle','模拟考试'],['chapter','book','章节练习'],['review','archive','错题集']].map(([m,k,name])=>
+    btn(m,icon(k)+name+(m==='review'&&n?`<span class="count">${n}</span>`:''),'',(m===mode||m==='finals'&&isPaper(mode))?'aria-current="page"':'')).join('');
   $('save').innerHTML=icon('disk')+(persistent?'本地保存':'临时保存')+icon('down');
 }
 function toast(text){
@@ -684,15 +855,17 @@ $('file').addEventListener('change',async e=>{
   }
 });
 function about(){
-  popup('题库、评分与版权说明',`<p>题库来自 2026 秋两门雨课堂课程的 12 份课后习题，共 42 道单选、88 道多选、11 道判断。未开放查看的线上期末试卷不在题库内。</p>
-    <p>模拟卷只从这 141 道雨课堂课后题中随机抽取，保留原选项顺序。题型与分值参照 2024、2025 年回忆。同一张卷里每道题只出现一次，不同卷可能抽到相同的题。判断题 11 选 10，任意两卷至少有 9 道相同。</p>
-    <p>单选 15 × 2 分，多选 10 × 2 分，判断 10 × 1 分，合计 60 分。章节与重练按作业分值计分，单选及判断每题 1 分，多选每题 2 分。</p>
-    <p>多选须全部选对。提交后不能改选。交卷时会判完已选但未提交的题，空题计零分，不记入错题集。</p>
-    <p>答案取自雨课堂阅卷记录。解析为复习整理，语法改写供参考。错题答对后标为已订正，手动移除前仍可重练。</p>
+  popup('题库、评分与版权说明',`<p>2026 秋 12 份课后作业共 141 题，答案取自雨课堂阅卷记录。${papers.length?'已载入两份期末原卷，保留题号、选项和重复题。原卷答案供复习参考，未取得官方逐题判分。':'可在“期末原卷”中选择本地题包。'}</p>
+    ${papers.length?'<p>写作卷 50 题，单选 2 分、多选 3 分、判断 1 分，共 100 分。伦理卷 52 题，单选 1 分、多选 2 分，共 68 分。待核题暂按建议答案判分，可在交卷后查看依据。</p>':''}
+    <p>模拟卷从 ${mockPool.length} 道题中随机抽取。原选项顺序不变，同套卷内去除已识别的重复题，换卷可再次抽到。题型和分值参照 2024、2025 年回忆，单选 15 × 2 分、多选 10 × 2 分、判断 10 × 1 分，合计 60 分。</p>
+    <p>章节练习的单选和判断每题 1 分，多选每题 2 分。错题按来源题号记录，重练按原卷或章节的分值计分。答对后标为已订正，手动移出前仍可重练。</p>
+    <p>多选须全部选对。提交后不能改选。交卷时会判完已选但未提交的题，空题计零分，不记入错题集。解析为复习整理。</p>
     <p>网站代码采用 MIT 许可证，许可全文见本页源代码。题目、答案和解析等题库内容不在 MIT 授权范围内，相关著作权归各自权利人所有。详见<a href="https://github.com/quxiaolei233/final-exam/blob/main/docs/QUESTION_BANK_NOTICE.md" target="_blank" rel="noopener noreferrer">题库版权声明</a>（联网查看）。</p>`,btn('close','知道了','fill'));
 }
 function runHeader(run){
   const exam=run.mode==='exam', chapter=run.mode==='chapter',total=tally(run).total;
+  if(isPaper(run.mode))return heading(paperNames[run.mode],`2026 期末原卷　/　${run.ids.length} 题 · ${total} 分`,
+    btn('finals',icon('prev')+'原卷目录','quiet')+btn('again','重新练习'));
   const title=exam?'客观题模拟卷':chapter?'章节练习':'错题重练';
   const label=chapter?units[unitOf(run.ids[0])][1]:'论文写作与学术规范';
   const back=exam?'':btn(run.mode, icon('prev')+(chapter?'目录':'错题集'),'quiet');
@@ -700,7 +873,7 @@ function runHeader(run){
 }
 function sheetContents(run,compact=false){
   const t=tally(run),n=run.ids.length;
-  const groups=run.mode==='exam'?blueprint.map(([kind,count,value])=>[kind+'题',count+' 题 × '+value+' 分',run.ids.filter(id=>byId.get(id).kind===kind),bank.filter(q=>q.kind===kind).length]):[['题目',n+' 题',run.ids]];
+  const groups=run.mode==='exam'?blueprint.map(([kind,count,value])=>[kind+'题',count+' 题 × '+value+' 分',run.ids.filter(id=>byId.get(id).kind===kind),mockPool.filter(q=>q.kind===kind).length]):[['题目',n+' 题',run.ids]];
   return `<div class="sheetTitle">${compact?'':'<h2>答题卡</h2>'}<span class="muted small">${run.finished?'已作答':'已提交'}　<b class="num">${t.hit+t.miss}</b> / ${n}</span></div>
     <div class="meter"><span style="width:${100*(t.hit+t.miss)/n}%"></span></div>`+
     groups.map(([title,desc,ids,available])=>`<section class="group"><div class="between"><span>${title}${available?'<span class="muted"> · 题库 '+available+' 道</span>':''}</span><span class="muted">${desc}</span></div>
@@ -710,23 +883,23 @@ function sheetContents(run,compact=false){
         return btn('jump',i+1,'cell '+s+(flag?' marked':''),`data-index="${i}" aria-label="第 ${i+1} 题，${name}${flag?'，已标记':''}" ${screen==='run'&&run.index===i?'aria-current="step"':''}`);
       }).join('')}</div></section>`).join('')+
     `<div class="legend"><span><i class="hit"></i>答对</span><span><i class="miss"></i>答错</span><span><i class="draft"></i>待提交</span><span><i class="marked"></i>标记</span></div>
-    ${screen==='result'?'':finishButton(run,'fill wide')}${run.mode==='exam'?'<p class="pool">从 141 道课后题中抽取，换卷可重复</p>':''}`;
+    ${screen==='result'?'':finishButton(run,'fill wide')}${run.mode==='exam'?`<p class="pool">从 ${mockPool.length} 道题中抽取，换卷可重复</p>`:''}`;
 }
 function finishButton(run,cls='btn'){
-  return btn('finish',run.finished?'查看成绩':run.mode==='exam'?'交卷查看成绩':'结束练习',cls);
+  return btn('finish',run.finished?'查看成绩':(run.mode==='exam'||isPaper(run.mode))?'交卷查看成绩':'结束练习',cls);
 }
 function feedback(run,q){
   const status=state(run,q.id), correct=status==='hit', blank=status==='empty', chosen=run.picks[q.id];
   const cls=blank?'':correct?'good':'bad';
   const diff=(a,b)=>[...a].filter(c=>!b.includes(c)).join('');
   const more=q.kind==='多选'&&status==='miss'?[['漏选',diff(q.answer,chosen)],['错选',diff(chosen,q.answer)]].filter(a=>a[1]).map(([a,b])=>a+' '+labelFor(q,b)).join('　'):'';
-  const text=blank?'未作答':correct?'回答正确':'回答错误';
-  const note=blank?'本题计 0 分，不记入错题集。':correct?(mistakes[q.id]&&corrected(mistakes[q.id])?'已订正，仍保留在错题集。':''):(mistakes[q.id]?'已记录到错题集':'本题已移出错题集');
+  const text=blank?'未作答':q.pending?(correct?'与建议一致':'与建议不符'):correct?'回答正确':'回答错误';
+  const note=blank?'本题计 0 分，不记入错题集。':correct?(mistakes[q.id]&&corrected(mistakes[q.id])?'已订正，仍保留在错题集。':''):(mistakes[q.id]?'已记录到错题集':'此题目前不在错题集');
   const why=`<p><b>参考解析　</b>${esc(q.why)}</p>`;
   return `<div class="feedback ${cls}" tabindex="-1" id="feedback" role="status">
-    <div class="info"><b>${text} · ${correct?points(run,q):0} 分</b>${!blank&&!correct?`<span>你选了 ${labelFor(q,chosen)}</span>`:''}<span>正确答案 <b>${labelFor(q,q.answer)}</b></span></div>
+    <div class="info"><b>${text} · ${correct?points(run,q):0} 分</b>${!blank&&!correct?`<span>你选了 ${labelFor(q,chosen)}</span>`:''}<span>${q.basis?'参考答案':'正确答案'} <b>${labelFor(q,q.answer)}</b></span></div>
     ${more||note?`<div class="trouble">${[more,note].filter(Boolean).join('　')}</div>`:''}
-    ${correct?`<details><summary>参考解析</summary><p>${esc(q.why)}</p></details>`:why}</div>`;
+    ${correct?`<details><summary>参考解析</summary><p>${esc(q.why)}</p></details>`:why}${evidence(q)}</div>`;
 }
 function question(run){
   const i=run.index,id=run.ids[i],q=byId.get(id),pick=run.picks[id]||'';
@@ -742,15 +915,15 @@ function question(run){
       <input type="${multi?'checkbox':'radio'}" name="answer" value="${key}" ${selected?'checked':''} ${done?'disabled':''}>
       <span class="key">${key}</span><span>${esc(option)}</span>${cls?icon(right?'ok':'x'):''}</label>`;
   }).join('');
-  const source=units[unitOf(id)];
+  const source=units[unitOf(id)]||[paperNames[unitOf(id)],'2026 期末原卷','第 '+Number(id.slice(-2))+' 题'];
   return `<article class="paper panel">
-    <div class="kicker"><div class="meta"><span class="pill">${q.kind}题</span><span>${points(run,q)} 分</span><span class="rule"></span><span>第 ${i+1} / ${run.ids.length} 题</span></div>
+    <div class="kicker"><div class="meta"><span class="pill">${q.kind}题</span><span>${points(run,q)} 分</span><span class="rule"></span><span>第 ${i+1} / ${run.ids.length} 题</span>${q.pending?'<span class="accent">待核</span>':''}</div>
       ${btn('flag',icon('flag')+(flag?'已标记':'标记'),'quiet'+(flag?' flagged':''),`aria-pressed="${flag}"`)}</div>
     <div id="stem" class="stem"><span class="${q.stem.length>100?'long':''}">${esc(q.stem)}</span></div>
     ${q.notice?`<p class="caution">${esc(q.notice)}</p>`:''}
     <div class="options" role="group" aria-labelledby="stem">${options}</div>
     ${done?feedback(run,q):''}
-    <div class="source"><span>${done?'雨课堂阅卷答案 · 解析仅供参考':multi?'多选须全部选对，少选不得分':q.kind==='判断'?'判断句子的表达是否正确':'请选择一个答案'}</span>
+    <div class="source"><span>${done?(q.basis?'期末原卷 · 参考答案计分':'雨课堂阅卷答案 · 解析仅供参考'):multi?'多选须全部选对，少选不得分':q.kind==='判断'?(q.basis?'请选择对或错':'判断句子的表达是否正确'):'请选择一个答案'}</span>
       <details><summary>${q.id} · 题目来源 ${icon('down')}</summary>
       <p>${source.join(' · ')}${q.stamp?' · '+q.stamp:''}</p>${q.edits?`<p>文字校订　${esc(q.edits)}</p>`:''}</details></div>
     <div class="actions"><div>${btn('prev',icon('prev')+'上一题','quiet',i===0?'disabled':'')}${done?'':next}</div>
@@ -766,10 +939,11 @@ function results(run) {
     const t=tally(run,ids);
     return ids.length?`<tr><td>${kind}题</td><td>${t.hit}</td><td>${t.miss}</td><td>${t.empty}</td><td>${t.earned} / ${t.total}</td></tr>`:'';
   }).join('');
-  return `<article class="panel result"><h2>${mode==='exam'?'模拟成绩':'练习成绩'}</h2>
+  return `<article class="panel result"><h2>${isPaper(run.mode)?'参考成绩':mode==='exam'?'模拟成绩':'练习成绩'}</h2>
     <div class="grade">${total.earned}<span> / ${total.total} 分</span></div>
     <p>共 ${n} 题，答对 ${total.hit} 题，答错 ${total.miss} 题，未作答 ${total.empty} 题。</p>
     <table><thead><tr><th>题型</th><th>答对</th><th>答错</th><th>空题</th><th>得分</th></tr></thead><tbody>${rows}</tbody></table>
+    ${resultNote(run)}
     <div class="tools">${total.miss?btn('retry',icon('shuffle')+'重练本次错题 · '+total.miss,'primary'):btn('again',mode==='exam'?'再来一卷':'再练一次','primary')}
       ${btn('jump','逐题回顾','btn','data-index="0"')+btn('review','查看错题集','quiet')}</div></article>`;
 }
@@ -806,8 +980,8 @@ function entry(id){
     <div class="question">${esc(q.stem)}</div>
     <div class="bottom"><details><summary>查看选项与解析 ${icon('down')}</summary>
       <ul>${q.options.map((o,i)=>`<li><b>${letters(q)[i]}.</b> ${esc(o)}</li>`).join('')}</ul>
-      <p class="explain">上次错选 <b class="loss">${labelFor(q,r.chosen)}</b>　正确答案 <b class="win">${labelFor(q,q.answer)}</b></p>
-      <p class="explain"><b>参考解析　</b>${esc(q.why)}</p>
+      <p class="explain">${r.chosen===q.answer?'原错选已符合新答案':'上次错选'} <b class="${r.chosen===q.answer?'win':'loss'}">${labelFor(q,r.chosen)}</b>　${q.basis?'参考答案':'正确答案'} <b class="win">${labelFor(q,q.answer)}</b></p>
+      <p class="explain"><b>参考解析　</b>${esc(q.why)}</p>${evidence(q)}
     </details>${btn('one','重做'+icon('right'),'quiet',`data-id="${id}"`)}</div></article>`;
 }
 function book(){
@@ -818,12 +992,12 @@ function book(){
     `<div class="booktabs">${tabs.map(([code,label,n])=>btn('filter',label+' '+n,'quiet',`data-filter="${code}" aria-pressed="${code===filter}"`)).join('')}
     ${btn('backup',icon('disk')+'导入与导出','quiet backup')}</div>
     ${ids.length?ids.map(entry).join(''):`<section class="panel empty">${art}<h2>${all.length?'这个分类暂时没有题目':'还没有错题'}</h2>
-      <p>${all.length?'切换分类即可查看其他记录。':'在模拟考试或章节练习中答错的题会自动收录到这里。'}</p>
+      <p>${all.length?'切换分类即可查看其他记录。':'提交后答错的题会自动收录到这里。'}</p>
       ${all.length?btn('filter','查看全部','btn','data-filter="all"'):btn('exam','去做模拟卷'+icon('arrow'),'fill')}</section>`}`;
 }
 function render(top=false){
   topBar();
-  $('main').innerHTML=screen==='list'?chapters():screen==='book'?book():running(runs[mode]);
+  $('main').innerHTML=screen==='papers'?paperList():screen==='list'?chapters():screen==='book'?book():running(runs[mode]);
   if(top){
     window.scrollTo(0,0);
     $('main').focus({preventScroll:true});
@@ -852,7 +1026,7 @@ function start(next,ids,index=0){
     save();show(next,'run');
   };
   if(run&&!run.finished&&(Object.values(run.picks).some(Boolean)||run.flags.length)){
-    const name={exam:'模拟卷',chapter:'章节练习',review:'错题重练'}[next];
+    const name=paperNames[next]||{exam:'模拟卷',chapter:'章节练习',review:'错题重练'}[next];
     confirmAction('重新开始'+name+'？','当前'+name+'尚未结束，新练习会替换本次进度。已收录的错题会保留。','重新开始',swap);
   }else swap();
 }
@@ -866,6 +1040,7 @@ function train(ids){
   start('review',order);
 }
 function openChapter(unit,id){
+  if(isPaper(unit)){openPaper(unit,id);return}
   const ids=idsOf(unit);
   if(!ids.length)return;
   const run=runs.chapter;
@@ -892,7 +1067,7 @@ function finish(){
   };
   if(!t.empty&&!t.draft){complete();return}
   const warning=[t.draft?`有 ${t.draft} 题已选，交卷时一并判分。`:'',t.empty?`还有 ${t.empty} 题未作答，计 0 分，不收录到错题集。`:''].join('');
-  confirmAction(mode==='exam'?'确认交卷？':'结束本次练习？',warning+'提交后不能修改答案。','提交并查看成绩',complete);
+  confirmAction((mode==='exam'||isPaper(mode))?'确认交卷？':'结束本次练习？',warning+'提交后不能修改答案。','提交并查看成绩',complete);
 }
 $('main').addEventListener('change',e=>{
   if(!e.target.matches('input[name=answer]'))return;
@@ -915,6 +1090,9 @@ document.addEventListener('click',event=>{
     case 'export':exportFile();break;
     case 'import':$('file').click();break;
     case 'about':about();break;
+    case 'finals':show('finals','papers');break;
+    case 'paper':openPaper(unit);break;
+    case 'pack':$('pack').click();break;
     case 'exam':show('exam');break;
     case 'chapter':show('chapter','list');break;
     case 'review':filter='all';show('review','book');break;
@@ -940,6 +1118,7 @@ document.addEventListener('click',event=>{
     case 'again':
       if(mode==='exam')start('exam',draw());
       else if(mode==='review')train(run.ids.filter(k=>mistakes[k]));
+      else if(isPaper(mode))start(mode,idsOf(mode));
       else start('chapter',run.ids.slice());
       break;
     case 'sheet':popup('答题卡',sheetContents(run,true));break;
@@ -963,13 +1142,17 @@ document.addEventListener('keydown',event=>{
 });
 function openLink(){
   const key=location.hash.slice(1).toUpperCase();
-  if(byId.has(key)||Object.hasOwn(units,key)){
+  if(key==='FINALS')show('finals','papers');
+  else if(key==='EXAM')show('exam');
+  else if(byId.has(key)||Object.hasOwn(units,key)||isPaper(key)){
     const unit=unitOf(key);
     openChapter(unit,byId.has(key)?key:undefined);
   }else if(key==='TOP')show('chapter','list');
 }
 window.addEventListener('hashchange',openLink);
-load();save();show('exam');openLink();
+loadPapers();load();save();
+if(papers.length)show('finals','papers');else show('exam');
+openLink();
 
 
 </script>
