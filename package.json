@@ -1,0 +1,10 @@
+{
+  "name": "final-exam",
+  "private": true,
+  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@supabase/supabase-js": "2.120.0",
+    "playwright": "1.66.0"
+  }
+}
