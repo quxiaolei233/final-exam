@@ -36,7 +36,7 @@ test('离线原卷、分值、抽题去重、错题重练和刷新恢复', async
   await action('next');
   await action('flag');
   await page.reload();
-  await page.click('[data-unit=FW]');
+  if(await page.locator('[data-unit=FW]').count())await page.click('[data-unit=FW]');
   assert.equal(await page.locator('.flagged').count(),1);
   await action('review');
   await action('train');
@@ -45,4 +45,36 @@ test('离线原卷、分值、抽题去重、错题重练和刷新恢复', async
   await action('review');
   assert.equal(await page.locator('.entry .meta .win').count(),1);
   assert.deepEqual(errors,[]);
+});
+
+test('旧版记录升级、完整进度导出和导入，拒绝不匹配的练习',async t=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({offline:true});
+  page.setDefaultTimeout(5000);
+  const url='http://localhost:3000/course/';
+  await page.route(url,route=>route.fulfill({path:'论文写作与学术规范/index.html'}));
+  await page.goto(url);
+  await page.evaluate(()=>{
+    const run=newRun('FW',idsOf('FW'));
+    delete run.attempt;
+    run.index=17;
+    run.flags=['FW-18'];
+    localStorage.setItem(storeKey,JSON.stringify({runs:{FW:run},mistakes:{}}));
+  });
+  await page.reload();
+  await page.click('[data-unit=FW]');
+  assert.equal(await page.locator('.flagged').count(),1);
+  await page.click('#save');
+  const [download]=await Promise.all([page.waitForEvent('download'),page.click('[data-action=exportAll]')]);
+  const path=await download.path();
+  await page.evaluate(()=>localStorage.clear());
+  await page.reload();
+  await page.setInputFiles('#file',path);
+  await page.click('[data-action=confirm]');
+  assert.equal(await page.evaluate(()=>runs.FW.index),17);
+  const bad=await page.evaluate(()=>({type:course+'.progress',version:1,progress:{...progress(),runs:{FW:{...runs.FW,index:999}}}}));
+  await page.setInputFiles('#file',{name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});
+  await page.getByText('无法导入').waitFor();
+  assert.equal(await page.evaluate(()=>runs.FW.index),17);
 });

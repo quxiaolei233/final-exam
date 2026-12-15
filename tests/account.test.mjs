@@ -1,0 +1,160 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {projectUrl,publishableKey} from '../config.js';
+
+const site='https://study.test/final-exam/';
+const action=(page,key)=>page.locator(`[data-action="${key}"]:visible`).first().click();
+const synced=page=>page.locator('#account[data-state=ok]').waitFor();
+const saveKey='paper-writing-2026-autumn.selftest.v1';
+const course='论文写作与学术规范/index.html';
+
+async function device(t,browser,rows,width) {
+  const context=await browser.newContext({viewport:{width,height:840}});
+  t.after(()=>context.close());
+  const page=await context.newPage();
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(6000);
+  t.after(()=>assert.deepEqual(errors,[]));
+  // 本地提供线上同版 SDK 和站点，所有请求均被拦截，测试不会触达真实账号。
+  await context.route('**/*',async route=>{
+    const request=route.request(), url=new URL(request.url()), method=request.method();
+    if(request.url().startsWith(site)){
+      const file=decodeURIComponent(request.url().slice(site.length));
+      if(!file)return route.fulfill({path:'index.html'});
+      if(file==='论文写作与学术规范/')return route.fulfill({path:course});
+      if(['config.js','account.js','sync.js','vendor/supabase-2.120.0.js'].includes(file))return route.fulfill({path:file});
+      return route.fulfill({status:404});
+    }
+    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'* , authorization, apikey, content-type, x-client-info, x-supabase-api-version, prefer, accept-profile, content-profile',
+      'access-control-allow-methods':'GET, POST, PATCH, OPTIONS'};
+    if(url.origin!==projectUrl)return route.abort();
+    const reply=(json,status=200)=>route.fulfill({json,status,headers});
+    if(method==='OPTIONS')return route.fulfill({status:204,headers});
+    assert.equal(request.headers().apikey,publishableKey);
+    if(url.pathname==='/auth/v1/token'){
+      const {email,password}=request.postDataJSON();
+      if(password!=='test-only')return reply({code:'invalid_credentials',msg:'invalid'},400);
+      const id=email.startsWith('alice')?'alice':'bob';
+      return reply({access_token:'fake-'+id,refresh_token:'refresh-'+id,expires_in:3600,token_type:'bearer',user:{id,email}});
+    }
+    if(url.pathname==='/auth/v1/signup')return reply({id:'pending'});
+    if(url.pathname==='/auth/v1/logout')return route.fulfill({status:204,headers});
+    if(url.pathname!=='/rest/v1/exam_progress')return reply({error:'unexpected'},404);
+    const id=request.headers().authorization.split('fake-')[1];
+    const q=url.searchParams;
+    if(!id)return reply({},403);
+    const row=rows.get(id);
+    if(method!=='POST'){
+      assert.equal(q.get('user_id'),'eq.'+id);
+      assert.equal(q.get('course_id'),'eq.paper-writing-2026-autumn');
+    }
+    if(method==='GET')return reply(row?[row]:[]);
+    const data=request.postDataJSON();
+    if(method==='POST'){
+      assert.equal(data.user_id,id);
+      if(row)return reply({code:'23505'},409);
+    }else{
+      assert.equal(method,'PATCH');
+      if(q.get('version')!=='eq.'+row.version)return reply([]);
+    }
+    assert.doesNotMatch(JSON.stringify(data),/password|access_token|stem|options|why|@example/);
+    rows.set(id,{progress:data.progress,version:data.version});
+    return reply([{version:data.version}]);
+  });
+  await page.goto(site);
+  await page.getByText('登录同步',{exact:true}).waitFor();
+  return page;
+}
+
+async function login(page,id='alice'){
+  await page.click('#account');
+  await page.fill('[name=email]',id+'@example.org');
+  await page.fill('[name=password]','test-only');
+  await page.click('#auth [type=submit]');
+  await synced(page);
+}
+async function logout(page){
+  await page.click('#account');
+  await page.click('#logout');
+  await page.getByText('登录同步',{exact:true}).waitFor();
+}
+async function refresh(page){
+  await page.click('#account');
+  await page.click('#sync');
+  await synced(page);
+}
+
+test('账号同步：访客迁移、两台设备接力、离线重载、并发提交、错题移出、退出和换号',async t=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const rows=new Map();
+  const pc=await device(t,browser,rows,1366);
+  const phone=await device(t,browser,rows,375);
+  await pc.click('[data-unit=FW]');
+  await pc.locator('.option').first().click();
+  await action(pc,'submit');
+  await action(pc,'next');
+  await action(pc,'flag');
+  const guest=await pc.evaluate(key=>localStorage.getItem(key),saveKey);
+  await login(pc);
+  await action(pc,'confirm');
+  await synced(pc);
+  assert.equal(rows.get('alice').progress.mistakes['FW-01'].count,1);
+  await login(phone);
+  assert.equal(await phone.locator('.flagged').count(),1);
+  assert.equal(await phone.evaluate(()=>runs.FW.index),1);
+  assert.ok(await phone.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  await phone.context().setOffline(true);
+  await action(phone,'next');
+  await phone.locator('.option').first().click();
+  await phone.locator('#account:has-text("离线保存")').waitFor();
+  await phone.reload();
+  await phone.locator('#account:has-text("离线保存")').waitFor();
+  assert.equal(await phone.evaluate(()=>runs.FW.index),2);
+  await pc.locator('.option').first().click();
+  await synced(pc);
+  await phone.context().setOffline(false);
+  await synced(phone);
+  await refresh(pc);
+  const fw=rows.get('alice').progress.runs.FW;
+  assert.deepEqual(fw.picks,{'FW-01':'A','FW-02':'A','FW-03':'A'});
+  assert.equal(await pc.evaluate(()=>runs.FW.index),2);
+  await action(pc,'review');
+  await action(pc,'remove');
+  await action(pc,'confirm');
+  await synced(pc);
+  await refresh(phone);
+  assert.equal(await phone.locator('#tabs .count').count(),0);
+  await action(phone,'exam');
+  await phone.locator('.option').first().click();
+  await action(phone,'next');
+  await synced(phone);
+  await refresh(pc);
+  await action(pc,'exam');
+  assert.deepEqual(await pc.evaluate(()=>runs.exam),await phone.evaluate(()=>runs.exam));
+  await logout(pc);
+  assert.equal(await pc.evaluate(key=>localStorage.getItem(key),saveKey),guest);
+  await login(pc,'bob');
+  await action(pc,'close');
+  assert.equal(await pc.locator('#tabs .count').count(),0);
+  assert.equal(rows.has('bob'),false);
+  await action(pc,'paper');
+  await synced(pc);
+  assert.equal(rows.get('bob').progress.runs.FW.index,0);
+  assert.equal(rows.get('alice').progress.runs.FW.index,2);
+});
+
+test('注册等待确认，不把游客进度发送给未登录账号',async t=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const rows=new Map(), page=await device(t,browser,rows,320);
+  await page.click('#account');
+  await page.click('#auth [type=button]');
+  await page.fill('[name=email]','new@example.org');
+  await page.fill('[name=password]','test-only');
+  await page.click('#auth [type=submit]');
+  await page.getByText('请到邮箱查收',{exact:false}).waitFor();
+  assert.equal(rows.size,0);
+});
