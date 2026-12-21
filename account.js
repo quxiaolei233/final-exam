@@ -82,7 +82,7 @@ export function createAccount(app) {
     const guest=getGuest();
     const detail=s.error || (dirty(s)?'有本机记录等待同步。':s.synced?'上次同步 '+s.synced:'正在检查云端进度。');
     popup('账号与同步',`<p><b>${esc(s.user.email||'已登录')}</b></p><p>${esc(detail)}</p>
-      <p class="small">仅同步答题和错题记录。退出后返回游客模式，不影响其他设备。</p>`,
+      <p class="small">仅同步本门课的作答内容和错题记录。退出后返回游客模式，不影响其他设备。</p>`,
       '<button id="logout" class="quiet">退出登录</button>'+
       (guest?'<button id="merge" class="btn">合并游客记录</button>':'')+
       '<button id="sync" class="primary">立即同步</button>');
@@ -98,10 +98,10 @@ export function createAccount(app) {
   }
   function choose(s) {
     const {remote,conflicts}=s.conflict;
-    const label={exam:'模拟卷',chapter:'章节',review:'重练',FW:'写作卷',FE:'伦理卷'};
+    const label=app.runLabel;
     const info=r=>r?(r.finished?'已交卷':'第 '+(r.index+1)+' 题')+' · 已提交 '+r.submitted.length+' 题':'已移除';
     popup('两台设备的进度不同',`<p>请选择以下冲突练习要保留的版本。其他练习和错题会自动合并。</p>`+
-      conflicts.map(k=>`<p><b>${label[k]}</b><br>本机　${info(s.progress.runs[k])}<br>云端　${info(remote.progress.runs[k])}</p>`).join(''),
+      conflicts.map(k=>`<p><b>${esc(label(k))}</b><br>本机　${info(s.progress.runs[k])}<br>云端　${info(remote.progress.runs[k])}</p>`).join(''),
       '<button id="keepRemote" class="btn">保留云端</button><button id="keepLocal" class="primary">保留本机</button>');
     for(const side of ['Local','Remote'])document.getElementById('keep'+side).onclick=()=>{
       if(current!==s)return;

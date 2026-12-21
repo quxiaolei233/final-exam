@@ -32,6 +32,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
+<!-- 由 src/course.html 和课程数据生成，请运行 npm run build 更新。 -->
 <style>
 :root{
   --paper:#faf9f5;--panel:#fffefa;--ink:#292721;--muted:#706d63;--dim:#625f56;
@@ -314,19 +315,26 @@ dialog .quiet{padding:5px}
   .user-tools .save .icon:last-child{display:none}
 }
 @media(max-width:540px){#account{font-size:13px;padding:7px 9px}}
+.home{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;justify-self:start}
+.home small{font-size:13px;font-family:var(--sans);font-weight:500;color:var(--clay);white-space:nowrap}
+.home:hover small{text-decoration:underline}
+@media(max-width:1110px){.bar{grid-template-columns:auto 1fr auto}nav{justify-content:center}}
+@media(max-width:940px) and (min-width:801px){nav .icon{display:none}}
+@media(max-width:540px){.home{gap:6px}.home small{font-size:12px}}
+@media(max-width:370px){.home .brand svg{display:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap bar">
-    <div class="brand">
+    <a href="../index.html" class="home"><span class="brand">
       <svg width="40" height="38" viewBox="0 0 44 40" aria-hidden="true">
         <path d="M1 9Q12 6 21 14Q27 6 42 6L41 32Q31 31 22 36Q13 31 3 34Z" fill="#d97757"/>
         <path d="M5 5Q15 4 21 12L22 33Q15 27 6 29ZM22 33Q30 26 39 27L38 3Q26 4 21 12Z" fill="#fcf7ee" stroke="#33291f" stroke-width="1.8" stroke-linejoin="round"/>
         <path d="M10 12l7 3m-6 3 6 2m10-3 3 2 5-9" fill="none" stroke="#c46242" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
       期末自测
-    </div>
+    </span><small>切换课程 ↗</small></a>
     <nav aria-label="复习方式" id="tabs"></nav>
     <div class="user-tools">
       <button class="quiet save" data-action="backup" id="save" aria-label="学习记录备份" title="学习记录备份"></button>
@@ -343,6 +351,18 @@ dialog .quiet{padding:5px}
 <noscript>请在支持 JavaScript 的浏览器中打开这份离线练习。</noscript>
 <script>
 'use strict';
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const course='paper-writing-2026-autumn';
+const tabs=[['finals','paper','期末原卷'],['exam','shuffle','模拟考试'],['chapter','book','章节练习'],['review','archive','错题集']];
+const home=()=>show('finals','papers');
+const sectionFor=key=>isPaper(key)?'finals':key;
+const richText=esc;
+const stemFor=q=>esc(q.stem);
+const sourceFor=q=>units[unitOf(q.id)]||[paperNames[unitOf(q.id)],'2026 期末原卷','第 '+Number(q.id.slice(-2))+' 题'];
+const afterSubmit=q=>q.basis?'期末原卷 · 参考答案计分':'雨课堂阅卷答案 · 解析仅供参考';
+const keyLabel=q=>q.basis?'参考答案':'正确答案';
+const scoreKinds=['单选','多选','判断'];
 // 题库内容开始。以下 units、bank 和 papers 不适用网站代码的 MIT 许可证。
 const units = {
  "W1": [
@@ -644,19 +664,103 @@ const papers = [
 ];
 // 题库内容结束。
 
-// 题库始终按原选项顺序判分。模拟卷按历年结构计分，其余练习按来源分值计分。
-const byId = new Map([...bank,...papers].map(q => [q.id, q]));
 // 原卷保留原题号和题序。模拟卷只加入与课后题及卷内其他题不重复的题。
 const mockPool = bank.concat(papers.filter(q => q.fresh));
 const blueprint = [['单选',15,2], ['多选',10,2], ['判断',10,1]];
-const $ = id => document.getElementById(id);
-const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const unitOf = id => id.split('-')[0];
-const idsOf = unit => (isPaper(unit)?papers:bank).filter(q => unitOf(q.id) === unit).map(q => q.id);
-const letters = q => 'ABCDE'.slice(0,q.options.length);
+// 两门课的原卷单独存放。同卷中重复出现的题仍按各自题号和选项判分。
+const paperNames={FW:'如何写好科研论文',FE:'科研伦理与学术规范'};
+
+
+function paperList(){
+  const n=papers.filter(q=>q.pending).length;
+  return heading('期末原卷','论文写作与学术规范　/　2026 秋',btn('about',icon('book')+'评分说明','quiet'))+
+    `<div class="columns">${Object.entries(paperNames).map(([k,name],i)=>{
+      const qs=papers.filter(q=>unitOf(q.id)===k),r=runs[k],finished=r?.finished;
+      const pts=qs.reduce((s,q)=>s+q.score,0),answered=r?Object.values(r.picks).filter(Boolean).length:0;
+      const kinds=blueprint.map(([kind])=>[kind,qs.filter(q=>q.kind===kind)]).filter(([,a])=>a.length);
+      return `<section class="panel original">
+        <div class="between"><span class="pill">原卷 0${i+1}</span><span class="small muted">${qs.length} 题 · 满分 ${pts} 分</span></div>
+        <h2>${name}</h2><div class="spec">${kinds.map(([kind,a])=>`<span>${kind} ${a.length} × ${a[0].score} 分</span>`).join('')}</div>
+        <div class="meter"><span style="width:${100*answered/qs.length}%"></span></div>
+        <div class="between"><span class="muted small">${finished?'参考成绩 '+tally(r).earned+' / '+pts+' 分':r?'已作答 '+answered+' / '+qs.length+' 题':'尚未开始'}</span>
+          ${btn('paper',(finished?'查看成绩':r?'继续答题':'开始答题')+icon('arrow'),'primary',`data-unit="${k}"`)}</div>
+      </section>`
+    }).join('')}</div>
+    <div class="annotations">
+      <p>原题号、选项顺序和分值均保留。两卷进度独立保存，可随时切换。</p>
+      <p>答案依据郑老师课件、课后题和题意整理，未取得官方逐题判分。<b>${n} 题待核</b>，提交后可查看判断依据。${papers.some(q=>q.review)?'展开“独立作答与复核”可对照初答和附件。':''}</p>
+      ${n?`<details><summary>按题号查看待核题</summary>${Object.keys(paperNames).map(k=>`<div class="links"><b>${k==='FW'?'写作':'伦理'}</b>${papers.filter(q=>q.pending&&unitOf(q.id)===k).map(q=>btn('locate',q.id.slice(3),'btn',`data-id="${q.id}" aria-label="查看 ${q.id}"`)).join('')}</div>`).join('')}</details>`:''}
+    </div>`;
+}
+function comparison(q){
+  const c=q.review;
+  if(!c)return '';
+  const fields=[['独立初答',c.first],['附件表',c.attached],['旧版网站',c.prior],['复核建议',q.kind==='判断'?labelFor(q,q.answer):q.answer]];
+  return `<details class="comparison"><summary>独立作答与复核</summary>
+    <div>${fields.map(([name,value])=>`<span>${name} <b>${esc(value)}</b></span>`).join('')}</div>
+    <p>初答理由　${esc(c.reason)}</p>
+    <p class="small">初答依据　${esc(c.basis)}　·　把握${esc(c.confidence)}</p>
+    ${q.previousAnswer?'<p class="accent">该题参考答案已调整，历史成绩按最新答案显示。</p>':''}
+  </details>`;
+}
+function evidence(q){
+  if(!q.basis)return '';
+  const note=[q.pending?'待核，暂按建议答案计分':'',q.alternate?'附件原答案为 '+q.alternate:'',
+    q.match?'对应课后题 '+q.match+'，已按本卷换序':q.variant?'由 '+q.variant+' 改写':'',
+    q.repeat?'同卷第 '+Number(q.repeat.slice(-2))+' 题也考了这道题':''].filter(Boolean).join('。');
+  return `<p class="evidence">依据　${esc(q.basis)}</p>${note?`<p class="evidence accent">${esc(note)}。</p>`:''}${comparison(q)}`;
+}
+function resultNote(run){
+  const examItems=run.ids.map(id=>byId.get(id)).filter(q=>q.basis);
+  if(!examItems.length)return '';
+  const pending=examItems.filter(q=>q.pending);
+  return `<div class="resultNote">期末题按参考答案计分。${pending.length?`以下 ${pending.length} 题待核，点击题号查看依据。<div class="links">${pending.map(q=>btn('jump',q.id,'btn',`data-index="${run.ids.indexOf(q.id)}"`)).join('')}</div>`:''}</div>`;
+}
+
+
+function about(){
+  popup('题库、评分与版权说明',`<p>2026 秋 12 份课后作业共 141 题，答案取自雨课堂阅卷记录。内置两份期末原卷，保留题号、选项和重复题。原卷答案供复习参考，未取得官方逐题判分。</p>
+    <p>写作卷 50 题，单选 2 分、多选 3 分、判断 1 分，共 100 分。伦理卷 52 题，单选 1 分、多选 2 分，共 68 分。待核题暂按建议答案判分，可在交卷后查看依据。</p>
+    <p>模拟卷从 ${mockPool.length} 道题中随机抽取。原选项顺序不变，同套卷内去除已识别的重复题，换卷可再次抽到。题型和分值参照 2024、2025 年回忆，单选 15 × 2 分、多选 10 × 2 分、判断 10 × 1 分，合计 60 分。</p>
+    <p>章节练习的单选和判断每题 1 分，多选每题 2 分。错题按来源题号记录，重练按原卷或章节的分值计分。答对后标为已订正，手动移出前仍可重练。</p>
+    <p>多选须全部选对。提交后不能改选。交卷时会判完已选但未提交的题，空题计零分，不记入错题集。解析为复习整理。</p>
+    <p>网站代码采用 MIT 许可证，许可全文见本页源代码。题目、答案和解析等题库内容不在 MIT 授权范围内，相关著作权归各自权利人所有。详见<a href="https://github.com/quxiaolei233/final-exam/blob/main/docs/QUESTION_BANK_NOTICE.md" target="_blank" rel="noopener noreferrer">题库版权声明</a>（联网查看）。</p>`,btn('close','知道了','fill'));
+}
+function runHeader(run){
+  const exam=run.mode==='exam', chapter=run.mode==='chapter',total=tally(run).total;
+  if(isPaper(run.mode))return heading(paperNames[run.mode],`2026 期末原卷　/　${run.ids.length} 题 · ${total} 分`,
+    btn('finals',icon('prev')+'原卷目录','quiet')+btn('again','重新练习'));
+  const title=exam?'客观题模拟卷':chapter?'章节练习':'错题重练';
+  const label=chapter?units[unitOf(run.ids[0])][1]:'论文写作与学术规范';
+  const back=exam?'':btn(run.mode, icon('prev')+(chapter?'目录':'错题集'),'quiet');
+  return heading(title,`${label}　/　${run.ids.length} 题 · ${total} 分`,back+btn('again',icon('shuffle')+(exam?'重新组卷':chapter?'重新练习':'重新打乱')));
+}
+function chapters(){
+  const titles=[...new Set(Object.values(units).map(a=>a[0]))];
+  return heading('章节练习','12 份作业 · 141 道课后习题',resume(runs.chapter))+
+    `<div class="columns">${titles.map(title=>{
+      const keys=Object.keys(units).filter(k=>units[k][0]===title);
+      return `<section class="panel course"><div class="between"><h2>${title}</h2><span class="muted">${keys.flatMap(idsOf).length} 题</span></div>
+      ${keys.map((k,i)=>btn('unit',`<span class="num">${String(i+1).padStart(2,'0')}</span>${units[k][1].replace(/^第.章 /,'')} <small>${idsOf(k).length} 题</small>${icon('right')}`,'chapter',`data-unit="${k}"`)).join('')}</section>`;
+    }).join('')}</div>
+    <p class="note">往届疑题已按本学期阅卷记录核对　${bank.filter(q=>q.stamp).map(q=>btn('locate',q.id,'',`data-id="${q.id}"`)).join('')}</p>`;
+}
+
+const byId = new Map([...bank,...papers].map(q => [q.id, q]));
+const isPaper=m=>Object.hasOwn(paperNames,m);
+const unitOf = id => byId.get(id)?.unit||id.split('-')[0];
+const idsOf = unit => [...byId.values()].filter(q => unitOf(q.id) === unit).map(q => q.id);
+const letters = q => 'ABCDEFGHI'.slice(0,q.options.length);
 const labelFor = (q,a) => !a ? '未作答' : q.kind==='判断' ? q.options[letters(q).indexOf(a)] : a.split('').join('、');
 const canonical = (q,value) => [...letters(q)].filter(c => value.includes(c)).join('');
-const validPick = (q,v) => typeof v==='string' && (q.kind==='多选'||v.length<=1) && v===canonical(q,v);
+const written=q=>q.options.length===0;
+const textLimit=q=>q.kind==='问答'?1200:320;
+const validPick = (q,v) => written(q) ?
+  isObject(v)&&Object.keys(v).length===2&&typeof v.text==='string'&&v.text.length<=textLimit(q)&&
+    ['draft','check','hit','miss'].includes(v.mark) :
+  typeof v==='string' && (q.kind==='多选'||v.length<=1) && v===canonical(q,v);
+const marked=v=>v?.mark==='hit'||v?.mark==='miss';
+const correctPick=(q,v)=>written(q)?v.mark==='hit':q.answer===v;
 const validId = id => typeof id==='string' && byId.has(id);
 const isObject = o => o!==null && typeof o==='object' && !Array.isArray(o);
 const points = (run,q) => run.mode==='exam' ? blueprint.find(x=>x[0]===q.kind)[2] : q.score ?? (q.kind==='多选' ? 2 : 1);
@@ -688,11 +792,12 @@ function validRun(run,mode) {
   if(isPaper(mode)&&run.ids.join()!==idsOf(mode).join())return false;
   if(mode==='exam'&&run.ids.map(id=>byId.get(id).kind).join()!==blueprint.flatMap(([k,n])=>Array(n).fill(k)).join())return false;
   if(![run.submitted,run.flags].every(a=>Array.isArray(a)&&a.every(id=>run.ids.includes(id))&&new Set(a).size===a.length))return false;
-  return Object.entries(run.picks).every(([id,v])=>run.ids.includes(id)&&validPick(byId.get(id),v))
+  return Object.entries(run.picks).every(([id,v])=>run.ids.includes(id)&&validPick(byId.get(id),v)
+    &&(!written(byId.get(id))||marked(v)===run.submitted.includes(id)))
     &&run.submitted.every(id=>run.picks[id])&&(!run.finished||run.ids.every(id=>!run.picks[id]||run.submitted.includes(id)));
 }
 function state(run,id) {
-  if(run.submitted.includes(id))return run.picks[id]===byId.get(id).answer?'hit':'miss';
+  if(run.submitted.includes(id))return correctPick(byId.get(id),run.picks[id])?'hit':'miss';
   return run.picks[id]?'draft':'empty';
 }
 function tally(run,ids=run.ids) {
@@ -702,10 +807,12 @@ function tally(run,ids=run.ids) {
     t.total+=value; t[s]++;
     if(s==='hit') t.earned+=value;
   }
+  t.total=Number(t.total.toFixed(2));
+  t.earned=Number(t.earned.toFixed(2));
   return t;
 }
 // 保留原来的游客存储键。账号记录按项目和用户单独保存。
-const course='paper-writing-2026-autumn';
+
 const storeKey=course+'.selftest.v1';
 const backupType=course+'.mistakes';
 let mistakes={}, runs={}, mode='exam', screen='run', filter='all', persistent=true;
@@ -716,7 +823,8 @@ function parseRecords(data) {
   const dateOK=t=>Number.isSafeInteger(t)&&t>0&&t<8640000000000000;
   for(const [id,r] of Object.entries(data)) {
     if(!validId(id)||!isObject(r)||!Number.isSafeInteger(r.count)||r.count<1||
-      !r.chosen||!validPick(byId.get(id),r.chosen)||(r.chosen===byId.get(id).answer&&!byId.get(id).previousAnswer)||
+      !r.chosen||!validPick(byId.get(id),r.chosen)||(written(byId.get(id))?r.chosen.mark!=='miss':
+        r.chosen===byId.get(id).answer&&!byId.get(id).previousAnswer)||
       !dateOK(r.wrongAt)||!(r.fixedAt===0||dateOK(r.fixedAt))) throw Error('题号或答题记录不匹配');
     // A past mistake may now match a revised key. Preserve its history as resolved.
     const updated=r.chosen===byId.get(id).answer;
@@ -738,7 +846,7 @@ function storageWarning() {
   persistent=false;
   $('status').textContent='无法写入本地存储，或原有数据无法读取。新记录仅在本页保留，请在离开前导出错题备份。';
 }
-const modes=['exam','chapter','review','FW','FE'];
+const modes=['exam','review',...Object.keys(paperNames),...(Object.keys(units).length?['chapter']:[])];
 const emptyProgress=()=>({mistakes:{},runs:{},last:null});
 let last=null, account=null;
 function readProgress(data) {
@@ -764,9 +872,9 @@ function displayProgress(data,resume=false){
   ({mistakes,runs,last}=structuredClone(data));
   if(resume){
     filter='all';
-    if(last)show(last);else show('finals','papers');
+    if(last)show(last);else home();
   }else if(['run','result'].includes(screen)&&!runs[mode]){
-    show('finals','papers');
+    home();
   }else{
     if(screen==='result'&&!runs[mode]?.finished)screen='run';
     if(screen==='run'&&runs[mode]?.finished)screen='result';
@@ -786,10 +894,11 @@ function save(active=mode){
 }
 const corrected = r => r.fixedAt>r.wrongAt;
 function grade(run,id) {
-  if(!run.picks[id]||run.finished||run.submitted.includes(id))return;
+  if(!run.picks[id]||run.finished||run.submitted.includes(id)||
+    (written(byId.get(id))&&!marked(run.picks[id])))return;
   run.submitted.push(id);
   const prev=mistakes[id], now=Math.max(Date.now(),(prev?.wrongAt||0)+1,(prev?.fixedAt||0)+1);
-  if(run.picks[id]!==byId.get(id).answer) {
+  if(!correctPick(byId.get(id),run.picks[id])) {
     mistakes[id]={count:(prev?.count||0)+1,chosen:run.picks[id],wrongAt:now,fixedAt:0};
   } else if(prev) prev.fixedAt=now;
 }
@@ -826,67 +935,16 @@ const btn=(action,text,cls='btn',attr='')=>`<button class="${cls}" data-action="
 function heading(title,subtitle,buttons=''){
   return `<div class="heading"><div class="lead">${art}<div><div class="eyebrow">${subtitle}</div><h1>${title}</h1></div></div><div class="tools">${buttons}</div></div>`;
 }
-// 两门课的原卷单独存放。同卷中重复出现的题仍按各自题号和选项判分。
-const paperNames={FW:'如何写好科研论文',FE:'科研伦理与学术规范'};
-const isPaper=m=>Object.hasOwn(paperNames,m);
-
-function paperList(){
-  const n=papers.filter(q=>q.pending).length;
-  return heading('期末原卷','论文写作与学术规范　/　2026 秋',btn('about',icon('book')+'评分说明','quiet'))+
-    `<div class="columns">${Object.entries(paperNames).map(([k,name],i)=>{
-      const qs=papers.filter(q=>unitOf(q.id)===k),r=runs[k],finished=r?.finished;
-      const pts=qs.reduce((s,q)=>s+q.score,0),answered=r?Object.values(r.picks).filter(Boolean).length:0;
-      const kinds=blueprint.map(([kind])=>[kind,qs.filter(q=>q.kind===kind)]).filter(([,a])=>a.length);
-      return `<section class="panel original">
-        <div class="between"><span class="pill">原卷 0${i+1}</span><span class="small muted">${qs.length} 题 · 满分 ${pts} 分</span></div>
-        <h2>${name}</h2><div class="spec">${kinds.map(([kind,a])=>`<span>${kind} ${a.length} × ${a[0].score} 分</span>`).join('')}</div>
-        <div class="meter"><span style="width:${100*answered/qs.length}%"></span></div>
-        <div class="between"><span class="muted small">${finished?'参考成绩 '+tally(r).earned+' / '+pts+' 分':r?'已作答 '+answered+' / '+qs.length+' 题':'尚未开始'}</span>
-          ${btn('paper',(finished?'查看成绩':r?'继续答题':'开始答题')+icon('arrow'),'primary',`data-unit="${k}"`)}</div>
-      </section>`
-    }).join('')}</div>
-    <div class="annotations">
-      <p>原题号、选项顺序和分值均保留。两卷进度独立保存，可随时切换。</p>
-      <p>答案依据郑老师课件、课后题和题意整理，未取得官方逐题判分。<b>${n} 题待核</b>，提交后可查看判断依据。${papers.some(q=>q.review)?'展开“独立作答与复核”可对照初答和附件。':''}</p>
-      ${n?`<details><summary>按题号查看待核题</summary>${Object.keys(paperNames).map(k=>`<div class="links"><b>${k==='FW'?'写作':'伦理'}</b>${papers.filter(q=>q.pending&&unitOf(q.id)===k).map(q=>btn('locate',q.id.slice(3),'btn',`data-id="${q.id}" aria-label="查看 ${q.id}"`)).join('')}</div>`).join('')}</details>`:''}
-    </div>`;
-}
 function openPaper(k,id){
   if(!isPaper(k))return;
   if(!runs[k])runs[k]=newRun(k,idsOf(k));
   if(id&&runs[k].ids.includes(id))runs[k].index=runs[k].ids.indexOf(id);
   save(k);show(k,id?'run':undefined);
 }
-function comparison(q){
-  const c=q.review;
-  if(!c)return '';
-  const fields=[['独立初答',c.first],['附件表',c.attached],['旧版网站',c.prior],['复核建议',q.kind==='判断'?labelFor(q,q.answer):q.answer]];
-  return `<details class="comparison"><summary>独立作答与复核</summary>
-    <div>${fields.map(([name,value])=>`<span>${name} <b>${esc(value)}</b></span>`).join('')}</div>
-    <p>初答理由　${esc(c.reason)}</p>
-    <p class="small">初答依据　${esc(c.basis)}　·　把握${esc(c.confidence)}</p>
-    ${q.previousAnswer?'<p class="accent">该题参考答案已调整，历史成绩按最新答案显示。</p>':''}
-  </details>`;
-}
-function evidence(q){
-  if(!q.basis)return '';
-  const note=[q.pending?'待核，暂按建议答案计分':'',q.alternate?'附件原答案为 '+q.alternate:'',
-    q.match?'对应课后题 '+q.match+'，已按本卷换序':q.variant?'由 '+q.variant+' 改写':'',
-    q.repeat?'同卷第 '+Number(q.repeat.slice(-2))+' 题也考了这道题':''].filter(Boolean).join('。');
-  return `<p class="evidence">依据　${esc(q.basis)}</p>${note?`<p class="evidence accent">${esc(note)}。</p>`:''}${comparison(q)}`;
-}
-function resultNote(run){
-  const examItems=run.ids.map(id=>byId.get(id)).filter(q=>q.basis);
-  if(!examItems.length)return '';
-  const pending=examItems.filter(q=>q.pending);
-  return `<div class="resultNote">期末题按参考答案计分。${pending.length?`以下 ${pending.length} 题待核，点击题号查看依据。<div class="links">${pending.map(q=>btn('jump',q.id,'btn',`data-index="${run.ids.indexOf(q.id)}"`)).join('')}</div>`:''}</div>`;
-}
-
-
 function topBar(){
   const n=Object.keys(mistakes).length;
-  $('tabs').innerHTML=[['finals','paper','期末原卷'],['exam','shuffle','模拟考试'],['chapter','book','章节练习'],['review','archive','错题集']].map(([m,k,name])=>
-    btn(m,icon(k)+name+(m==='review'&&n?`<span class="count">${n}</span>`:''),'',(m===mode||m==='finals'&&isPaper(mode))?'aria-current="page"':'')).join('');
+  $('tabs').innerHTML=tabs.map(([m,k,name])=>
+    btn(m,icon(k)+name+(m==='review'&&n?`<span class="count">${n}</span>`:''),'',m===sectionFor(mode)?'aria-current="page"':'')).join('');
   $('save').innerHTML=icon('disk')+(account?.user?'备份':persistent?'本地保存':'临时保存')+icon('down');
 }
 function toast(text){
@@ -916,14 +974,14 @@ function exportFile(full=false){
   a.href=url; a.download='论文写作与学术规范-'+(full?'学习进度':'错题集')+'-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
+const runLabel=k=>paperNames[k]||{chapter:'章节练习',exam:'模拟考试',review:'错题重练'}[k];
 function offerMerge(data,fromGuest=false){
   const keys=Object.keys(data.runs);
   const conflicts=keys.filter(k=>runs[k]);
-  const label=k=>paperNames[k]||{chapter:'章节练习',exam:'模拟考试',review:'错题重练'}[k];
   const source=fromGuest?'本机游客记录':'备份';
   const message=`<p>${source}有 ${Object.keys(data.mistakes).length} 道错题、${keys.length} 份练习。重复错题保留较大错次和最新订正状态。${fromGuest?'原游客记录仍保留在本机。':''}</p>`+
     (conflicts.length?`<p>以下练习两边都有进度，请选要保留的版本。其他练习都会保留。</p>`+
-      conflicts.map(k=>`<label class="replace"><input type="checkbox" value="${k}"> 用${source}中的${label(k)}（已提交 ${data.runs[k].submitted.length} 题）替换当前进度（已提交 ${runs[k].submitted.length} 题）</label>`).join(''):'');
+      conflicts.map(k=>`<label class="replace"><input type="checkbox" value="${k}"> 用${source}中的${runLabel(k)}（已提交 ${data.runs[k].submitted.length} 题）替换当前进度（已提交 ${runs[k].submitted.length} 题）</label>`).join(''):'');
   onConfirm=()=>{
     const selected=[...$('dialog').querySelectorAll('input:checked')].map(el=>el.value);
     mistakes=mergeRecords(mistakes,data.mistakes);
@@ -951,23 +1009,6 @@ $('file').addEventListener('change',async e=>{
     popup('无法导入','<p>请选择本课程导出的有效进度或错题 JSON 文件。原有记录未改变。</p>',btn('close','知道了','fill'));
   }
 });
-function about(){
-  popup('题库、评分与版权说明',`<p>2026 秋 12 份课后作业共 141 题，答案取自雨课堂阅卷记录。内置两份期末原卷，保留题号、选项和重复题。原卷答案供复习参考，未取得官方逐题判分。</p>
-    <p>写作卷 50 题，单选 2 分、多选 3 分、判断 1 分，共 100 分。伦理卷 52 题，单选 1 分、多选 2 分，共 68 分。待核题暂按建议答案判分，可在交卷后查看依据。</p>
-    <p>模拟卷从 ${mockPool.length} 道题中随机抽取。原选项顺序不变，同套卷内去除已识别的重复题，换卷可再次抽到。题型和分值参照 2024、2025 年回忆，单选 15 × 2 分、多选 10 × 2 分、判断 10 × 1 分，合计 60 分。</p>
-    <p>章节练习的单选和判断每题 1 分，多选每题 2 分。错题按来源题号记录，重练按原卷或章节的分值计分。答对后标为已订正，手动移出前仍可重练。</p>
-    <p>多选须全部选对。提交后不能改选。交卷时会判完已选但未提交的题，空题计零分，不记入错题集。解析为复习整理。</p>
-    <p>网站代码采用 MIT 许可证，许可全文见本页源代码。题目、答案和解析等题库内容不在 MIT 授权范围内，相关著作权归各自权利人所有。详见<a href="https://github.com/quxiaolei233/final-exam/blob/main/docs/QUESTION_BANK_NOTICE.md" target="_blank" rel="noopener noreferrer">题库版权声明</a>（联网查看）。</p>`,btn('close','知道了','fill'));
-}
-function runHeader(run){
-  const exam=run.mode==='exam', chapter=run.mode==='chapter',total=tally(run).total;
-  if(isPaper(run.mode))return heading(paperNames[run.mode],`2026 期末原卷　/　${run.ids.length} 题 · ${total} 分`,
-    btn('finals',icon('prev')+'原卷目录','quiet')+btn('again','重新练习'));
-  const title=exam?'客观题模拟卷':chapter?'章节练习':'错题重练';
-  const label=chapter?units[unitOf(run.ids[0])][1]:'论文写作与学术规范';
-  const back=exam?'':btn(run.mode, icon('prev')+(chapter?'目录':'错题集'),'quiet');
-  return heading(title,`${label}　/　${run.ids.length} 题 · ${total} 分`,back+btn('again',icon('shuffle')+(exam?'重新组卷':chapter?'重新练习':'重新打乱')));
-}
 function sheetContents(run,compact=false){
   const t=tally(run),n=run.ids.length;
   const groups=run.mode==='exam'?blueprint.map(([kind,count,value])=>[kind+'题',count+' 题 × '+value+' 分',run.ids.filter(id=>byId.get(id).kind===kind),mockPool.filter(q=>q.kind===kind).length]):[['题目',n+' 题',run.ids]];
@@ -985,16 +1026,30 @@ function sheetContents(run,compact=false){
 function finishButton(run,cls='btn'){
   return btn('finish',run.finished?'查看成绩':(run.mode==='exam'||isPaper(run.mode))?'交卷查看成绩':'结束练习',cls);
 }
+function writtenAnswer(q,pick,done){
+  if(done||pick?.mark==='check'){
+    return pick?`<p class="response explain"><b>你的答案　</b>${esc(pick.text||'纸上作答')}</p>`:'';
+  }
+  return `<div class="written">
+    <textarea id="response" aria-label="你的答案" rows="${q.kind==='填空'?3:5}" maxlength="${textLimit(q)}"
+      placeholder="在这里输入答案，也可以在纸上作答">${esc(pick?.text||'')}</textarea>
+    <p class="muted">核对后自行判断对错。${account?.user?'作答文字会随进度同步。':''}</p></div>`;
+}
+function selfAssessment(q){
+  return `<div id="feedback" class="feedback" tabindex="-1">
+    ${evidence(q)}<p><b>参考解析　</b>${esc(q.why)}</p>
+    <div class="tools">${btn('miss','我答错了')}${btn('hit',icon('ok')+'我答对了','primary')}</div></div>`;
+}
 function feedback(run,q){
   const status=state(run,q.id), correct=status==='hit', blank=status==='empty', chosen=run.picks[q.id];
   const cls=blank?'':correct?'good':'bad';
   const diff=(a,b)=>[...a].filter(c=>!b.includes(c)).join('');
   const more=q.kind==='多选'&&status==='miss'?[['漏选',diff(q.answer,chosen)],['错选',diff(chosen,q.answer)]].filter(a=>a[1]).map(([a,b])=>a+' '+labelFor(q,b)).join('　'):'';
-  const text=blank?'未作答':q.pending?(correct?'与建议一致':'与建议不符'):correct?'回答正确':'回答错误';
+  const text=blank?'未作答':q.pending||q.issue?(correct?'与建议一致':'与建议不符'):correct?'回答正确':'回答错误';
   const note=blank?'本题计 0 分，不记入错题集。':correct?(mistakes[q.id]&&corrected(mistakes[q.id])?'已订正，仍保留在错题集。':''):(mistakes[q.id]?'已记录到错题集':'此题目前不在错题集');
   const why=`<p><b>参考解析　</b>${esc(q.why)}</p>`;
   return `<div class="feedback ${cls}" tabindex="-1" id="feedback" role="status">
-    <div class="info"><b>${text} · ${correct?points(run,q):0} 分</b>${!blank&&!correct?`<span>你选了 ${labelFor(q,chosen)}</span>`:''}<span>${q.basis?'参考答案':'正确答案'} <b>${labelFor(q,q.answer)}</b></span></div>
+    <div class="info"><b>${written(q)&&!blank?'自评 · ':''}${text} · ${correct?points(run,q):0} 分</b>${!written(q)&&!blank&&!correct?`<span>你选了 ${labelFor(q,chosen)}</span>`:''}${written(q)?'':`<span>${keyLabel(q)} <b>${labelFor(q,q.answer)}</b></span>`}</div>
     ${more||note?`<div class="trouble">${[more,note].filter(Boolean).join('　')}</div>`:''}
     ${correct?`<details><summary>参考解析</summary><p>${esc(q.why)}</p></details>`:why}${evidence(q)}</div>`;
 }
@@ -1010,28 +1065,30 @@ function question(run){
     const cls=done?(right?' good':selected?' bad':''):'';
     return `<label class="option${multi?' multi':''}${cls}">
       <input type="${multi?'checkbox':'radio'}" name="answer" value="${key}" ${selected?'checked':''} ${done?'disabled':''}>
-      <span class="key">${key}</span><span>${esc(option)}</span>${cls?icon(right?'ok':'x'):''}</label>`;
+      <span class="key">${key}</span><span class="choice">${richText(option)}</span>${cls?icon(right?'ok':'x'):''}</label>`;
   }).join('');
-  const source=units[unitOf(id)]||[paperNames[unitOf(id)],'2026 期末原卷','第 '+Number(id.slice(-2))+' 题'];
+  const source=sourceFor(q);
+  const checking=pick?.mark==='check';
+  const submitButton=written(q)?checking?'':btn('check','核对答案','primary'):btn('submit','提交答案'+icon('enter'),'primary',pick?'':'disabled');
   return `<article class="paper panel">
     <div class="kicker"><div class="meta"><span class="pill">${q.kind}题</span><span>${points(run,q)} 分</span><span class="rule"></span><span>第 ${i+1} / ${run.ids.length} 题</span>${q.pending?'<span class="accent">待核</span>':''}</div>
       ${btn('flag',icon('flag')+(flag?'已标记':'标记'),'quiet'+(flag?' flagged':''),`aria-pressed="${flag}"`)}</div>
-    <div id="stem" class="stem"><span class="${q.stem.length>100?'long':''}">${esc(q.stem)}</span></div>
+    <div id="stem" class="stem"><div class="${q.stem.length>100?'long':''}">${stemFor(q)}</div></div>
     ${q.notice?`<p class="caution">${esc(q.notice)}</p>`:''}
-    <div class="options" role="group" aria-labelledby="stem">${options}</div>
-    ${done?feedback(run,q):''}
-    <div class="source"><span>${done?(q.basis?'期末原卷 · 参考答案计分':'雨课堂阅卷答案 · 解析仅供参考'):multi?'多选须全部选对，少选不得分':q.kind==='判断'?(q.basis?'请选择对或错':'判断句子的表达是否正确'):'请选择一个答案'}</span>
+    ${written(q)?writtenAnswer(q,pick,done):`<div class="options" role="group" aria-labelledby="stem">${options}</div>`}
+    ${done?feedback(run,q):checking?selfAssessment(q):''}
+    <div class="source"><span>${done||written(q)?afterSubmit(q):multi?'多选须全部选对，少选不得分':q.kind==='判断'?(q.basis?'请选择对或错':'判断句子的表达是否正确'):'请选择一个答案'}</span>
       <details><summary>${q.id} · 题目来源 ${icon('down')}</summary>
       <p>${source.join(' · ')}${q.stamp?' · '+q.stamp:''}</p>${q.edits?`<p>文字校订　${esc(q.edits)}</p>`:''}</details></div>
     <div class="actions"><div>${btn('prev',icon('prev')+'上一题','quiet',i===0?'disabled':'')}${done?'':next}</div>
-      ${done?forward:btn('submit','提交答案'+icon('enter'),'primary',pick?'':'disabled')}</div>
+      ${done?forward:submitButton}</div>
   </article>`;
 }
 
 
 function results(run) {
   const total=tally(run),n=run.ids.length;
-  const rows=blueprint.map(([kind])=>{
+  const rows=scoreKinds.map(kind=>{
     const ids=run.ids.filter(id=>byId.get(id).kind===kind);
     const t=tally(run,ids);
     return ids.length?`<tr><td>${kind}题</td><td>${t.hit}</td><td>${t.miss}</td><td>${t.empty}</td><td>${t.earned} / ${t.total}</td></tr>`:'';
@@ -1055,16 +1112,6 @@ function resume(run){
   if(!run)return '';
   return btn('resume',run.finished?'上次成绩':'继续练习 · '+run.submitted.length+'/'+run.ids.length,'btn');
 }
-function chapters(){
-  const titles=[...new Set(Object.values(units).map(a=>a[0]))];
-  return heading('章节练习','12 份作业 · 141 道课后习题',resume(runs.chapter))+
-    `<div class="columns">${titles.map(title=>{
-      const keys=Object.keys(units).filter(k=>units[k][0]===title);
-      return `<section class="panel course"><div class="between"><h2>${title}</h2><span class="muted">${keys.flatMap(idsOf).length} 题</span></div>
-      ${keys.map((k,i)=>btn('unit',`<span class="num">${String(i+1).padStart(2,'0')}</span>${units[k][1].replace(/^第.章 /,'')} <small>${idsOf(k).length} 题</small>${icon('right')}`,'chapter',`data-unit="${k}"`)).join('')}</section>`;
-    }).join('')}</div>
-    <p class="note">往届疑题已按本学期阅卷记录核对　${bank.filter(q=>q.stamp).map(q=>btn('locate',q.id,'',`data-id="${q.id}"`)).join('')}</p>`;
-}
 function errorIds(){
   return Object.keys(mistakes).filter(id=>filter==='all'||corrected(mistakes[id])===(filter==='fixed'))
     .sort((a,b)=>mistakes[b].wrongAt-mistakes[a].wrongAt);
@@ -1074,10 +1121,11 @@ function entry(id){
   return `<article class="panel entry">
     <div class="meta"><b class="${fixed?'win':'loss'}">${fixed?'已订正':'待订正'}</b><span>${q.id} · ${q.kind}题</span>
     <span>错 ${r.count} 次 · ${new Date(r.wrongAt).toLocaleDateString('zh-CN')}</span>${btn('remove','移出','quiet',`data-id="${id}" aria-label="移出 ${id}"`)}</div>
-    <div class="question">${esc(q.stem)}</div>
-    <div class="bottom"><details><summary>查看选项与解析 ${icon('down')}</summary>
-      <ul>${q.options.map((o,i)=>`<li><b>${letters(q)[i]}.</b> ${esc(o)}</li>`).join('')}</ul>
-      <p class="explain">${r.chosen===q.answer?'原错选已符合新答案':'上次错选'} <b class="${r.chosen===q.answer?'win':'loss'}">${labelFor(q,r.chosen)}</b>　${q.basis?'参考答案':'正确答案'} <b class="win">${labelFor(q,q.answer)}</b></p>
+    <div class="question">${stemFor(q)}</div>
+    <div class="bottom"><details><summary>查看答案与解析 ${icon('down')}</summary>
+      <ul>${q.options.map((o,i)=>`<li><b>${letters(q)[i]}.</b> ${richText(o)}</li>`).join('')}</ul>
+      ${written(q)?`<p class="explain response">上次作答　${esc(r.chosen.text||'纸上作答')}</p>`:
+        `<p class="explain">${r.chosen===q.answer?'原错选已符合新答案':'上次错选'} <b class="${r.chosen===q.answer?'win':'loss'}">${labelFor(q,r.chosen)}</b>　${keyLabel(q)} <b class="win">${labelFor(q,q.answer)}</b></p>`}
       <p class="explain"><b>参考解析　</b>${esc(q.why)}</p>${evidence(q)}
     </details>${btn('one','重做'+icon('right'),'quiet',`data-id="${id}"`)}</div></article>`;
 }
@@ -1124,7 +1172,7 @@ function start(next,ids,index=0){
     save(next);show(next,'run');
   };
   if(run&&!run.finished&&(Object.values(run.picks).some(Boolean)||run.flags.length)){
-    const name=paperNames[next]||{exam:'模拟卷',chapter:'章节练习',review:'错题重练'}[next];
+    const name=runLabel(next);
     confirmAction('重新开始'+name+'？','当前'+name+'尚未结束，新练习会替换本次进度。已收录的错题会保留。','重新开始',swap);
   }else swap();
 }
@@ -1149,15 +1197,24 @@ function openChapter(unit,id){
 }
 function submit(){
   const run=runs[mode],id=run.ids[run.index];
-  if(run.finished||!run.picks[id]||run.submitted.includes(id))return;
+  if(run.finished||!run.picks[id]||run.submitted.includes(id)||written(byId.get(id))&&!marked(run.picks[id]))return;
   grade(run,id);save();render();
+  focusFeedback();
+}
+function focusFeedback(){
   const box=$('feedback');
   box.focus({preventScroll:true});
-  if(box.getBoundingClientRect().bottom>window.innerHeight-120)box.scrollIntoView({block:'center'});
+  if(box.getBoundingClientRect().bottom>window.innerHeight-120)box.scrollIntoView({block:box.offsetHeight>innerHeight*.7?'start':'center'});
 }
 function finish(){
   const run=runs[mode];
   if(run.finished){show(mode);return}
+  const pending=run.ids.findIndex(id=>written(byId.get(id))&&state(run,id)==='draft');
+  if(pending>=0){
+    jump(pending);
+    toast('还有作答尚未自评，请先核对答案。');
+    return;
+  }
   const t=tally(run);
   const complete=()=>{
     for(const id of run.ids)grade(run,id);
@@ -1167,6 +1224,13 @@ function finish(){
   const warning=[t.draft?`有 ${t.draft} 题已选，交卷时一并判分。`:'',t.empty?`还有 ${t.empty} 题未作答，计 0 分，不收录到错题集。`:''].join('');
   confirmAction((mode==='exam'||isPaper(mode))?'确认交卷？':'结束本次练习？',warning+'提交后不能修改答案。','提交并查看成绩',complete);
 }
+$('main').addEventListener('input',e=>{
+  if(e.target.id!=='response')return;
+  const run=runs[mode],id=run.ids[run.index];
+  if(e.target.value)run.picks[id]={text:e.target.value,mark:'draft'};
+  else delete run.picks[id];
+  save();refreshSheet();
+});
 $('main').addEventListener('change',e=>{
   if(!e.target.matches('input[name=answer]'))return;
   const run=runs[mode],id=run.ids[run.index];
@@ -1224,6 +1288,16 @@ document.addEventListener('click',event=>{
     case 'prev':jump(run.index-1);break;
     case 'next':jump(run.index+1);break;
     case 'submit':submit();break;
+    case 'check':{
+      const current=run.ids[run.index];
+      run.picks[current]={text:run.picks[current]?.text||'',mark:'check'};
+      save();render();focusFeedback();break;
+    }
+    case 'hit':case 'miss':{
+      const pick=run.picks[run.ids[run.index]];
+      if(pick?.mark==='check'){pick.mark=action;submit()}
+      break;
+    }
     case 'finish':finish();break;
     case 'flag':{
       const key=run.ids[run.index];
@@ -1251,9 +1325,13 @@ window.addEventListener('hashchange',openLink);
 loadGuest();
 openLink();
 // 本地下载的 HTML 无需其他文件，不加载网络资源。
-if(location.protocol!=='file:'&&window.isSecureContext){
+if(location.protocol==='file:'){
+  const link=document.querySelector('.home');
+  link.removeAttribute('href');
+  link.querySelector('small').hidden=true;
+}else if(window.isSecureContext){
   import('../account.js').then(({createAccount})=>{
-    account=createAccount({course,storeKey,readProgress,emptyProgress,guestProgress,displayProgress,
+    account=createAccount({course,runLabel,storeKey,readProgress,emptyProgress,guestProgress,displayProgress,
       loadGuest,offerMerge,toast,popup,btn,icon,esc,storageWarning});
     account.start();
   }).catch(()=>{

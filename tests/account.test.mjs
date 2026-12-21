@@ -22,7 +22,8 @@ async function device(t,browser,rows,width) {
     const request=route.request(), url=new URL(request.url()), method=request.method();
     if(request.url().startsWith(site)){
       const file=decodeURIComponent(request.url().slice(site.length));
-      if(!file)return route.fulfill({path:'index.html'});
+      if(!file||file==='index.html')return route.fulfill({path:'index.html'});
+      if(file==='微电子器件物理/')return route.fulfill({path:'微电子器件物理/index.html'});
       if(file==='论文写作与学术规范/')return route.fulfill({path:course});
       if(['config.js','account.js','sync.js','vendor/supabase-2.120.0.js'].includes(file))return route.fulfill({path:file});
       return route.fulfill({status:404});
@@ -45,10 +46,13 @@ async function device(t,browser,rows,width) {
     const id=request.headers().authorization.split('fake-')[1];
     const q=url.searchParams;
     if(!id)return reply({},403);
-    const row=rows.get(id);
+    const courseId=method==='POST'?request.postDataJSON().course_id:q.get('course_id').slice(3);
+    assert.ok(['paper-writing-2026-autumn','microelectronic-devices-2026-autumn'].includes(courseId));
+    const key=courseId==='paper-writing-2026-autumn'?id:id+'/devices';
+    const row=rows.get(key);
     if(method!=='POST'){
       assert.equal(q.get('user_id'),'eq.'+id);
-      assert.equal(q.get('course_id'),'eq.paper-writing-2026-autumn');
+      assert.equal(q.get('course_id'),'eq.'+courseId);
     }
     if(method==='GET')return reply(row?[row]:[]);
     const data=request.postDataJSON();
@@ -60,10 +64,11 @@ async function device(t,browser,rows,width) {
       if(q.get('version')!=='eq.'+row.version)return reply([]);
     }
     assert.doesNotMatch(JSON.stringify(data),/password|access_token|stem|options|why|@example/);
-    rows.set(id,{progress:data.progress,version:data.version});
+    rows.set(key,{progress:data.progress,version:data.version});
     return reply([{version:data.version}]);
   });
   await page.goto(site);
+  await page.click('.writing');
   await page.getByText('登录同步',{exact:true}).waitFor();
   return page;
 }
@@ -157,4 +162,38 @@ test('注册等待确认，不把游客进度发送给未登录账号',async t=>
   await page.click('#auth [type=submit]');
   await page.getByText('请到邮箱查收',{exact:false}).waitFor();
   assert.equal(rows.size,0);
+});
+
+test('同一账号切换两门课，在另一台设备续做填空题，错题与原卷分别同步',async t=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const rows=new Map(), pc=await device(t,browser,rows,1200), phone=await device(t,browser,rows,375);
+  const change=async (page,key)=>{
+    await page.click('.home');
+    await page.click('.'+key);
+    await synced(page);
+  };
+  await login(pc);
+  await pc.click('[data-unit=FW]');
+  await action(pc,'flag');
+  await synced(pc);
+  await change(pc,'devices');
+  await pc.click('[data-unit=C2]');
+  await pc.fill('#response','6*10^21');
+  await synced(pc);
+  assert.equal(rows.get('alice/devices').progress.runs.C2.picks['M72-1'].text,'6*10^21');
+  await login(phone);
+  assert.equal(await phone.locator('.flagged').count(),1);
+  await change(phone,'devices');
+  assert.equal(await phone.inputValue('#response'),'6*10^21');
+  await action(phone,'check');
+  await action(phone,'miss');
+  await synced(phone);
+  await refresh(pc);
+  assert.equal(await pc.locator('#tabs .count').innerText(),'1');
+  await change(pc,'writing');
+  assert.equal(await pc.locator('#tabs .count').count(),0);
+  assert.equal(await pc.locator('.flagged').count(),1);
+  assert.deepEqual(Object.keys(rows.get('alice').progress.runs),['FW']);
+  assert.deepEqual(Object.keys(rows.get('alice/devices').progress.runs),['C2']);
 });
