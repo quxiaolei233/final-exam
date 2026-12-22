@@ -476,11 +476,17 @@ function guestProgress(){
 function progress(){
   return {mistakes,runs,last:runs[last]?last:null};
 }
+function paperLink(){
+  const key=location.hash.slice(1).toUpperCase();
+  return isPaper(key)||(byId.has(key)&&isPaper(unitOf(key)));
+}
 function displayProgress(data,resume=false){
   ({mistakes,runs,last}=structuredClone(data));
   if(resume){
     filter='all';
-    if(last)show(last);else home();
+    // 访客、账号缓存和首轮同步都应定位到链接目标，单纯打开链接不写入进度。
+    if(paperLink())openLink();
+    else if(last)show(last);else home();
   }else if(['run','result'].includes(screen)&&!runs[mode]){
     home();
   }else{
@@ -494,6 +500,8 @@ function loadGuest(){
   catch{displayProgress(emptyProgress(),true);storageWarning()}
 }
 function save(active=mode){
+  // 用户已开始操作，之后刷新应续做当前进度，避免被先前的题号覆盖。
+  if(paperLink())history.replaceState(history.state,'',location.href.split('#')[0]);
   if(runs[active])last=active;
   if(account?.user){account.save(progress());return}
   if(!persistent)return;
@@ -543,11 +551,12 @@ const btn=(action,text,cls='btn',attr='')=>`<button class="${cls}" data-action="
 function heading(title,subtitle,buttons=''){
   return `<div class="heading"><div class="lead">${art}<div><div class="eyebrow">${subtitle}</div><h1>${title}</h1></div></div><div class="tools">${buttons}</div></div>`;
 }
-function openPaper(k,id){
+function openPaper(k,id,fromLink=false){
   if(!isPaper(k))return;
   if(!runs[k])runs[k]=newRun(k,idsOf(k));
   if(id&&runs[k].ids.includes(id))runs[k].index=runs[k].ids.indexOf(id);
-  save(k);show(k,id?'run':undefined);
+  if(!fromLink)save(k);
+  show(k,id?'run':undefined);
 }
 function topBar(){
   const n=Object.keys(mistakes).length;
@@ -922,16 +931,17 @@ document.addEventListener('keydown',event=>{
 });
 function openLink(){
   const key=location.hash.slice(1).toUpperCase();
-  if(key==='FINALS')show('finals','papers');
+  if(paperLink())openPaper(unitOf(key),byId.has(key)?key:undefined,true);
+  else if(key==='FINALS')show('finals','papers');
   else if(key==='EXAM')show('exam');
-  else if(byId.has(key)||Object.hasOwn(units,key)||isPaper(key)){
+  else if(byId.has(key)||Object.hasOwn(units,key)){
     const unit=unitOf(key);
     openChapter(unit,byId.has(key)?key:undefined);
   }else if(key==='TOP')show('chapter','list');
 }
 window.addEventListener('hashchange',openLink);
 loadGuest();
-openLink();
+if(!paperLink())openLink();
 // 本地下载的 HTML 无需其他文件，不加载网络资源。
 if(location.protocol==='file:'){
   const link=document.querySelector('.home');

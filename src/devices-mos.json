@@ -1,0 +1,94 @@
+[
+  {
+    "id": "MOS-1",
+    "unit": "MOS",
+    "title": "耗尽层电容与栅端总电容",
+    "kind": "多选",
+    "score": 2,
+    "stem": "<p>A metal-gate MOS capacitor on p-type Si is biased in depletion. Initially V<sub>G</sub> − V<sub>FB</sub> = 0.50 V. Keep V<sub>G</sub> fixed and make each change separately at 300 K. Assume ideal oxide and depletion before and after each change.</p><p>Which statements about the silicon depletion capacitance C<sub>D</sub> and the total gate capacitance C<sub>G</sub> are correct?</p>",
+    "options": [
+      "Doubling the oxide thickness increases C<sub>D</sub>.",
+      "Doubling the acceptor density decreases C<sub>D</sub>.",
+      "Increasing the gate work function by 0.10 eV increases C<sub>D</sub>.",
+      "Doubling the oxide thickness increases C<sub>G</sub>."
+    ],
+    "answer": "AC",
+    "solution": "A、C。三种变化都使耗尽层电容增大。单独加厚栅氧时，栅端总电容反而减小。",
+    "why": "单位面积耗尽层电容 CD = εSi/Wd。栅氧加厚时，更多电压落在氧化层，耗尽宽度 Wd 变小。受主浓度翻倍时，平带电压约降低 18 mV，有效偏压只从 0.50 V 增至约 0.518 V，同一宽度所需的耗尽压降却要翻倍，故 Wd 也变小。栅功函数提高使平带电压上移，有效偏压降至 0.40 V，Wd 同样变小。栅端还要串联 Cox，耗尽近似下 1/CG² = 1/Cox² + 2(VG − VFB)/(qεSiNA)。只加厚栅氧时 Cox 减小，CG 也减小。",
+    "source": "雨课堂 MOS and MOSFET（2025.11）第 1–5 页，按考点改编。对照 M27-1～3 的第 d 问，注意区分两种电容。"
+  },
+  {
+    "id": "MOS-2",
+    "unit": "MOS",
+    "title": "经典夹断模型与源漏两端的电荷、速率",
+    "kind": "多选",
+    "score": 2,
+    "stem": "<p>A long-channel NMOS has V<sub>GS</sub> = 4 V and WC<sub>ox</sub> = 1 F/cm. The output curve first saturates at V<sub>DS</sub> = 2.5 V. At X, V<sub>DS</sub> = 1.5 V and I<sub>D</sub> = 4 A.</p><p>Use the classical pinch-off model. Which statements hold at X? Let λ denote the magnitude of the mobile charge per unit channel length.</p>",
+    "options": [
+      "The threshold voltage is 1.5 V.",
+      "The source and drain ends have equal λ because the current is the same.",
+      "λ is 2.5 C/cm at the source end and 1.0 C/cm at the drain end.",
+      "The carrier speeds are 1.6 cm/s at the source end and 4.0 cm/s at the drain end.",
+      "The channel is pinched off at X."
+    ],
+    "answer": "ACD",
+    "solution": "A、C、D。阈值为 1.5 V。由源端到漏端，线电荷量从 2.5 降至 1.0 C/cm，速率从 1.6 升至 4.0 cm/s。",
+    "why": "经典夹断条件给出 VT = 4 − 2.5 = 1.5 V。X 点的 VDS 只有 1.5 V，低于饱和起点，沟道尚未夹断。以源端为电势零点，λ(y) = WCox[VGS − VT − V(y)]。源端代入 0 V，漏端代入 1.5 V，分别得到 2.5 和 1.0 C/cm。稳态电流处处相同，因此局部速率 v = ID/λ，分别为 4/2.5 和 4/1.0 cm/s。",
+    "source": "雨课堂 MOS and MOSFET（2025.11）第 5–8 页，按考点改编。电流按图中标注值计算，数值用于模型练习。"
+  },
+  {
+    "id": "MOS-3",
+    "unit": "MOS",
+    "title": "速度饱和后的漏端电荷",
+    "kind": "多选",
+    "score": 2,
+    "stem": "<p>For an NMOS, V<sub>GS</sub> − V<sub>T</sub> = 4 V and WC<sub>ox</sub> = 1 F/cm. The drain-end speed first reaches its limit at A (1.5 V, 5.0 A) and stays at that value up to B (2.5 V, 5.2 A). The pairs give (V<sub>DS</sub>, I<sub>D</sub>).</p><p>Which statements about the drain-end speed and mobile charge magnitude per unit length λ are correct?</p>",
+    "options": [
+      "At A, λ is zero because saturation has begun.",
+      "At A, λ is 2.5 C/cm and the carrier speed is 2.0 cm/s.",
+      "At B, the carrier speed has increased to 2.08 cm/s.",
+      "At B, λ is 2.6 C/cm.",
+      "At B, λ is 1.5 C/cm because the full 2.5 V must be subtracted from the overdrive."
+    ],
+    "answer": "BD",
+    "solution": "B、D。A、B 两点的漏端速率均为 2.0 cm/s，线电荷量分别为 2.5、2.6 C/cm。",
+    "why": "在速度刚饱和的 A 点，λA = WCox(VGS − VT − VDS,sat) = 1 × (4 − 1.5) = 2.5 C/cm，故 vsat = 5.0/2.5 = 2.0 cm/s。到 B 点，题设规定速率不再增大。由 ID = λv 反推 λB = 5.2/2.0 = 2.6 C/cm。不能把外加的全部 VDS 当作渐变沟道末端电势，也不能把 A 点的电荷固定不变。",
+    "source": "雨课堂 MOS and MOSFET（2025.11）第 9–11 页，按考点改编。与 M16-5 的定性比较配套，使用题设的恒定饱和速率。"
+  },
+  {
+    "id": "MOS-4",
+    "unit": "MOS",
+    "title": "降低阈值后的强反型电流",
+    "kind": "单选",
+    "score": 1,
+    "stem": "<p>A long-channel NMOS carries 8.0 mA at V<sub>GS</sub> = V<sub>DS</sub> = 2.0 V with V<sub>T</sub> = 0.60 V. Only V<sub>T</sub> changes, to 0.20 V.</p><p>Using the classical square-law model and neglecting channel-length modulation, what is the new drain current at the same bias?</p>",
+    "options": [
+      "8.00 mA",
+      "10.29 mA",
+      "13.22 mA",
+      "16.00 mA"
+    ],
+    "answer": "C",
+    "solution": "C。新电流约为 13.22 mA。",
+    "why": "过驱动电压从 2.0 − 0.60 = 1.40 V 增至 2.0 − 0.20 = 1.80 V。两者均小于 VDS = 2.0 V，故前后都在饱和区。按长沟道平方律，I新 = 8.0 × (1.80/1.40)² ≈ 13.22 mA。若只乘一次过驱动电压之比，会误选 10.29 mA。",
+    "source": "雨课堂 MOS and MOSFET（2025.11）第 12–13 页，按考点改编。M8-2 的开态电流采用极短沟道速度饱和模型，计算方法不同。"
+  },
+  {
+    "id": "MOS-5",
+    "unit": "MOS",
+    "title": "栅氧厚度翻倍后的亚阈值摆幅",
+    "kind": "单选",
+    "score": 1,
+    "stem": "<p>At 300 K an NMOS has a subthreshold swing of 90 mV/dec with a 20 nm gate oxide. The oxide thickness is increased to 40 nm without changing its permittivity. Assume the same depletion capacitance, negligible interface traps and an ideal swing of 60 mV/dec.</p><p>What is the new subthreshold swing?</p>",
+    "options": [
+      "75 mV/dec",
+      "120 mV/dec",
+      "150 mV/dec",
+      "180 mV/dec"
+    ],
+    "answer": "B",
+    "solution": "B。新摆幅为 120 mV/dec。",
+    "why": "由 S = S₀(1 + CD/Cox) 得初始 CD/Cox = 90/60 − 1 = 0.5。栅氧厚度翻倍，Cox 减半，题设的 CD 不变，所以新比值为 1。新摆幅为 60 × (1 + 1) = 120 mV/dec。翻倍的只有高于理想值的 30 mV/dec 那一部分。",
+    "source": "雨课堂 MOS and MOSFET（2025.11）第 13–14 页，按考点改编。M17-1 和 M1-2 考变化方向，本题要求估算数值。"
+  }
+]

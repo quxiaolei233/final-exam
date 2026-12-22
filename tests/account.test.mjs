@@ -197,3 +197,29 @@ test('同一账号切换两门课，在另一台设备续做填空题，错题�
   assert.deepEqual(Object.keys(rows.get('alice').progress.runs),['FW']);
   assert.deepEqual(Object.keys(rows.get('alice/devices').progress.runs),['C2']);
 });
+
+test('已登录时直达 MOS 专练，首轮同步不跳回原测验，也不创建游客答卷',async t=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const rows=new Map(), page=await device(t,browser,rows,375);
+  await login(page);
+  const url=site+'微电子器件物理/';
+  await page.goto(url);
+  await synced(page);
+  await page.click('[data-unit=C2]');
+  await page.fill('#response','草稿');
+  await synced(page);
+  await page.goto(site);
+  await page.goto(url+'#MOS');
+  await synced(page);
+  assert.equal(await page.evaluate(()=>mode),'MOS');
+  assert.equal(await page.evaluate(()=>guestProgress().runs.MOS),undefined);
+  assert.equal(await page.locator('dialog[open]').count(),0);
+  await action(page,'next');
+  await synced(page);
+  assert.equal(rows.get('alice/devices').progress.runs.MOS.index,1);
+  await page.reload();
+  await synced(page);
+  assert.equal(await page.locator('#stem .iv').count(),1);
+  assert.equal(await page.evaluate(()=>runs.C2.picks['M72-1'].text),'草稿');
+});

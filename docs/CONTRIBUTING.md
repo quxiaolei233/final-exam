@@ -12,6 +12,7 @@
 
 - 课程页面由 [公共模板](../src/course.html) 和 `src/` 中的课程配置及题库生成。修改源文件后运行 `npm run build`，提交源文件和生成的课程页面。`npm test` 会先核对生成结果。
 - 论文写作的题库位于 [writing.js](../src/writing.js)。微电子器件物理的题库位于 [devices.json](../src/devices.json)，可通过 `node scripts/import-devices.mjs "在线测试目录"` 从同一校对版的 `题目.json` 和 `index.html` 重新生成。该命令会覆盖该课程数据。重新导入时请核对 [导入脚本](../scripts/import-devices.mjs) 中手工指定的判分选项、原卷顺序、分值和共用题干。题号 `M76-1` 表示归档第 76 卷的第 1 题。
+- 微电子的 [MOS 专练](../src/devices-mos.json) 独立存放，构建时合并到题库，重新导入 196 道原题不会覆盖专练。保留独立分组 `MOS` 和稳定题号 `MOS-1` 至 `MOS-5`。两道读图题的曲线由 [devices.js](../src/devices.js) 的 `outputCurve` 绘制。
 - 新课程应在 [构建脚本](../scripts/build.mjs) 中登记课程全名和源文件，在 [首页](../index.html) 添加入口，并为每门课指定唯一的 `course` 值。每题的 `id` 在课程内唯一，选项顺序固定，多选答案按顺序填写，如 `AC`。无选项的题使用自评流程。
 - 核对 `blueprint` 中每种题型的抽题数和分值，确保题库数量充足。同步更新页内说明、[课程目录](../README.md)和[题库来源](QUESTION_BANK_NOTICE.md)。
 
