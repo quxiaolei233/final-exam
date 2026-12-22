@@ -17,3 +17,11 @@
 在仓库根目录使用 Node.js 22 或更新版本。执行 `npm ci` 和 `npx playwright install chromium`，然后运行 `npm test`。若系统已有 Chromium，可用 `CHROMIUM_PATH=/usr/bin/chromium npm test`。测试用内存 PostgreSQL 验证 SQL 和 RLS，用官方浏览器 SDK 配合模拟接口验证跨设备操作，不访问真实账号。
 
 客户端文件来自锁定版本的 `@supabase/supabase-js/dist/umd/supabase.js`。升级时同步更新 vendor 文件、许可证、加载路径、SHA-384 校验值和浏览器测试中的文件名。无需打包即可部署，生产站点不需要 node_modules。
+
+## 可选的 AI 答疑
+
+1. 在同一个 Supabase 项目启用 Vault，运行 [tutor.sql](../supabase/tutor.sql)。它新增一个私有表、密钥清理触发器和仅供服务端调用的函数，不修改学习进度表。不要将 `study_private` 或 `vault` 加入 Data API 的公开 schema。私有表启用了 RLS，刻意不设置面向客户端的访问策略。
+2. 把 [study-tutor](../supabase/functions/study-tutor) 文件夹下的两个文件一起部署为同名 Edge Function，入口为 `index.ts`，开启 JWT 验证。函数使用运行环境中的 `SUPABASE_URL`、`SUPABASE_ANON_KEY` 和 `SUPABASE_SERVICE_ROLE_KEY`。将函数环境变量 `STUDY_ORIGIN` 设为你的 HTTPS 站点来源，只含协议、主机和可选端口，末尾不带斜线或仓库路径。默认值是本仓库的 Pages 域名。
+3. 登录后从伙伴的「AI 答疑」进入，检查首次绑定、换设备读取绑定状态和删除。保存时仅检查格式，首次提问才访问供应商并可能计费。用另一个账号验证看不到前一个账号的配置。自托管请单独使用可信域名，同域下的其他站点会共享浏览器存储和来源权限。
+4. 浏览器只在保存密钥时提交一次明文给 HTTPS 后端，服务端验证当前会话，根据 Auth 返回的 ID 选择账户，使用 [Vault](https://supabase.com/docs/guides/database/vault) 加密存储。状态查询只返回模型、版本号和选项。换钥、解绑或删除账号会清理旧密钥的活动记录，历史备份仍受项目保留策略约束。服务端可在调用时解密，管理员有相应权限，登录凭据泄露也可能导致盗用额度。用户应设置专用低额度密钥并在供应商处撤销不再使用的密钥。
+5. 函数只向固定模型对应的 HTTPS 地址发请求，拒绝重定向，单次输出最多 900 tokens。每个绑定的账号限制每分钟 6 次、每天 60 次调用尝试，解绑后重绑会重置计数。限制用于减少误触，费用仍以供应商为准。服务端代码不记录请求体、密钥、原始错误或聊天内容，部署时也不要在网关、日志或监控中采集请求体及认证头。用户主动发送的内容受相应服务商的数据政策约束。

@@ -6,6 +6,10 @@
 #pet svg{display:block;width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 4px 5px #243c6920);transform-origin:50% 90%;animation:breathing 3.6s ease-in-out infinite}
 #pet .sitting,#companion.awake .sleeping,#pet.dragging .sleeping{display:none}
 #companion.awake .sitting,#pet.dragging .sitting{display:inline}
+#companion.typing .sleeping{display:none}
+#companion.typing .sitting{display:inline}
+#companion.typing #pet svg{animation:typing .32s ease-in-out infinite alternate}
+@keyframes typing{to{transform:translateY(-3px) rotate(4deg)}}
 #companion.awake #pet svg{animation:hop .44s ease-out}
 #pet.dragging svg{animation:none;transform:rotate(9deg)}
 #companion.quiet #pet svg{animation:none}

@@ -23,6 +23,25 @@ export function createAccount(app) {
   const cacheKey=id=>storeKey+'.'+project+'.'+id;
   let client, current=null, timer;
 
+  // 账号切换时撤销旧对话。密钥只在保存那次提交，不进入学习记录、备份或 SDK 缓存。
+  function bindTutor(user){
+    app.tutor?.bind(user?async (payload,signal)=>{
+      const {data:{session}}=await client.auth.getSession();
+      if(!session||session.user.id!==user.id)throw Error('auth');
+      const response=await fetch(projectUrl+'/functions/v1/study-tutor',{
+        method:'POST',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',
+        headers:{apikey:publishableKey,authorization:'Bearer '+session.access_token,'content-type':'application/json'},
+        signal:AbortSignal.any?AbortSignal.any([signal,AbortSignal.timeout(60000)]):signal,
+        body:JSON.stringify(payload)
+      });
+      if(response.status===404)throw Error('missing');
+      if(response.status===401)throw Error('auth');
+      const result=await response.json();
+      if(!response.ok)throw Error(result.error||'unavailable');
+      return result;
+    }:null);
+  }
+
   function status(label,state='') {
     button.hidden=false;
     button.dataset.state=state;
@@ -131,6 +150,7 @@ export function createAccount(app) {
   }
   function switchUser(user) {
     if(current?.user.id===user?.id)return;
+    bindTutor(user);
     clearTimeout(timer);
     dialog.close();
     const previous=current;
@@ -266,6 +286,7 @@ export function createAccount(app) {
           const next=session?.user||null;
           if(next?.id===user?.id)return;
           user=next;
+          bindTutor(user);
           dialog.close();
           status(user?'我的账号':'登录同步');
           app.onSession(user);

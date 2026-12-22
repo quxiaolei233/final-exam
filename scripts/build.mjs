@@ -1,5 +1,6 @@
 // 首页与两门课共用导航、弹窗和宠物。课程页可单独下载，在线时按需加载账号模块。
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 const file=path=>new URL('../'+path,import.meta.url);
 const read=path=>readFileSync(file(path),'utf8');
 const logo=read('assets/logo.svg').trim();
@@ -9,16 +10,19 @@ const shared={
   symbol:symbol('mascot',logo)+symbol('nailong',read('assets/nailong.svg')),
   base:read('src/base.css'),
   ui:read('src/ui.js'),
-  pet:read('src/pet.html'),
-  petStyle:read('src/pet.css'),
-  petScript:read('src/pet.js')
+  pet:read('src/pet.html')+read('src/tutor.html'),
+  petStyle:read('src/pet.css')+read('src/tutor.css'),
+  petScript:read('src/tutor.js')+read('src/pet.js')
 };
 function build(template,path,values){
   const fields={...shared,...values};
-  const html=read('src/'+template).replace(/{{(\w+)}}/g,(_,name)=>{
+  const page=read('src/'+template).replace(/{{(\w+)}}/g,(_,name)=>{
     if(!Object.hasOwn(fields,name))throw Error('未定义的模板变量 '+name);
     return fields[name];
   });
+  const script=page.match(/<script>([\s\S]+?)<\/script>/)[1].replace(/\r\n?/g,'\n');
+  const hash=createHash('sha256').update(script).digest('base64');
+  const html=page.replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'sha256-"+hash+"'");
   if(process.argv.includes('--check')){
     if(html!==read(path))throw Error(path+' 需要运行 npm run build 更新');
   }else writeFileSync(file(path),html);

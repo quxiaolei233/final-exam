@@ -75,7 +75,7 @@ nav button[aria-current]::after{content:"";position:absolute;bottom:-1px;backgro
 .bad,.option.bad,.loss{color:var(--red)}
 .option .icon{margin:5px 0 0 auto}
 @media(hover:hover){.option:has(:enabled):not(:has(:checked)):hover{border-color:#8cc1ff;background:#f8faff}}
-.source{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;flex-wrap:wrap;margin-top:16px}
+.source{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;flex-wrap:wrap;margin-top:16px}
 .source summary{list-style:none}
 .source summary::-webkit-details-marker{display:none}
 .source summary:hover{text-decoration:underline}
@@ -617,7 +617,8 @@ function question(run){
     ${q.notice?`<p class="caution">${esc(q.notice)}</p>`:''}
     ${written(q)?writtenAnswer(q,pick,done):`<div class="options" role="group" aria-labelledby="stem">${options}</div>`}
     ${done?feedback(run,q):checking?selfAssessment(q):''}
-    <div class="source"><span>${done||written(q)?afterSubmit(q):multi?'多选须全部选对，少选不得分':q.kind==='判断'?(q.basis?'请选择对或错':'判断句子的表达是否正确'):'请选择一个答案'}</span>
+    <div class="source"><button id="ai-quick" title="发送本题和选项给已绑定的模型，按服务商标准计费">${icon('spark')}一键讲题</button>
+      <span>${done||written(q)?afterSubmit(q):multi?'多选须全部选对，少选不得分':q.kind==='判断'?(q.basis?'请选择对或错':'判断句子的表达是否正确'):'请选择一个答案'}</span>
       <details><summary>${q.id} · 题目来源 ${icon('down')}</summary>
       <p>${source.join(' · ')}${q.stamp?' · '+q.stamp:''}</p>${q.edits?`<p>文字校订　${esc(q.edits)}</p>`:''}</details></div>
     <div class="actions"><div>${btn('prev',icon('prev')+'上一题','quiet',i===0?'disabled':'')}${done?'':next}</div>
@@ -912,7 +913,7 @@ if(location.protocol==='file:'){
   link.querySelector('small').hidden=true;
 }else if(window.isSecureContext){
   import('../account.js').then(({createAccount})=>{
-    account=createAccount({course,runLabel,storeKey,readProgress,emptyProgress,guestProgress,displayProgress,
+    account=createAccount({course,tutor,runLabel,storeKey,readProgress,emptyProgress,guestProgress,displayProgress,
       loadGuest,offerMerge,toast,popup,btn,icon,esc,storageWarning});
     account.start();
   }).catch(()=>{

@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const paths={
+  spark:'M10 3c1 7 2 8 8 9-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-9ZM19 2v6m-3-3h6',
   search:'M19 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16.5 16 22 21.5',
   user:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM15.5 9a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM5.5 19.4C7 13 17 13 18.5 19.4',
   calendar:'M3 7c0-2 1-3 3-3h12q3 0 3 3v12q0 2-2 2H5q-2 0-2-2V7ZM7 2v4m10-4v4M3 10h18M7 14h.1m5 0h.1m5 0h.1M7 17h.1m5 0h.1',

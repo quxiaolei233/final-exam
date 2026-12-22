@@ -83,6 +83,7 @@ const companion=(()=>{
   menu.addEventListener('click',e=>{
     const action=e.target.closest('button')?.dataset.pet;
     if(!action)return;
+    if(action==='ask'){close();tutor.open();return}
     if(action==='pat'){
       treat(action);
       say(pick(['好舒服，再摸一下吧！','蹭蹭你，今天也辛苦啦。','呼噜呼噜……差点又睡着了。']),true);
@@ -134,6 +135,16 @@ const companion=(()=>{
     move(r.left+step[0]*20,r.top+step[1]*20);display();savePrefs();
   });
   document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))close()});
+  // 只响应作答、搜索和提问的输入事件，不读取按键或文本。
+  let typeTimer;
+  document.addEventListener('input',e=>{
+    if(!e.target.matches('#main #response,#lookup,#ai-input')||mini||quiet||drag)return;
+    const panel=$('tutor');
+    box.classList.toggle('typing',!panel.open);
+    panel.classList.toggle('typing',panel.open);
+    clearTimeout(typeTimer);
+    typeTimer=setTimeout(()=>{box.classList.remove('typing');panel.classList.remove('typing')},650);
+  });
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!menu.hidden){close();pet.focus({preventScroll:true})}
   });
