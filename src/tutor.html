@@ -18,10 +18,18 @@
     <button class="btn" id="ai-login" hidden>登录后提问</button>
     <button class="btn" id="ai-retry" hidden>重新连接</button>
     <div id="ai-settings" hidden>
-      <p class="small">提问费用由所选服务商从你的 API 账户扣除。密钥加密保存在本站，其他设备登录后可用，页面不会回显密钥。本站后端在调用时能解密它。</p>
-      <label>服务商与模型<select id="ai-model"></select></label>
+      <details id="ai-custom">
+        <summary><span><strong id="ai-label"></strong><small id="ai-host"></small></span><span>更换模型</span></summary>
+        <label>服务商<select id="ai-provider"></select></label>
+        <label>模型 ID<input id="ai-model" type="text" list="ai-presets" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="填写服务商提供的模型 ID"></label>
+        <datalist id="ai-presets"></datalist>
+        <div class="row">
+          <label class="ai-check"><input id="ai-vision" type="checkbox"> 支持读图</label>
+          <button class="quiet" id="ai-default">恢复默认配置</button>
+        </div>
+      </details>
       <label>API 密钥<input id="ai-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="粘贴专用于刷题的密钥"></label>
-      <p class="small">建议使用单独的小额密钥。保存后点「一键讲题」将直接发送题面，支持读图时会附带压缩题图。先预览可从伙伴菜单进入。</p>
+      <p class="small">提问由所选服务商计费。密钥随账号加密保存，后端调用时可解密。建议使用专用小额密钥。「一键讲题」会直接发送题面，读图开启时附压缩题图。</p>
       <div class="row">
         <button class="primary" id="ai-save">加密保存</button>
         <button class="quiet" id="ai-remove">删除密钥</button>

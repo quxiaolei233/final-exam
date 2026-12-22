@@ -1,7 +1,8 @@
 <img hidden alt="" id="firefly-atlas" src="{{atlas}}">
+<img hidden alt="" id="firefly-glasses" src="{{glasses}}">
 <div id="companion" role="group" aria-label="学习伙伴流萤">
-  <button id="pet" aria-label="流萤，点按互动，拖动或用方向键移动" aria-expanded="false" aria-controls="pet-menu" title="流萤 · 点按互动，拖动换位置">
-    <canvas class="firefly" aria-hidden="true"></canvas>
+  <button id="pet" draggable="false" aria-label="流萤，点按互动，拖动或用方向键移动" aria-expanded="false" aria-controls="pet-menu">
+    <canvas class="firefly" draggable="false" aria-hidden="true"></canvas>
     <svg class="paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <ellipse cx="4" cy="10" rx="2.4" ry="3.3" transform="rotate(-24 4 10)"/>
       <ellipse cx="9" cy="5.5" rx="2.4" ry="3.3"/><ellipse cx="15" cy="5.5" rx="2.4" ry="3.3"/>
@@ -16,7 +17,7 @@
       <button data-pet="pat">摸摸头</button>
       <button data-pet="feed">喂汉堡</button>
       <button data-pet="fire">喷个火</button>
-      <button data-pet="cool">戴墨镜</button>
+      <button data-pet="cool" aria-pressed="false">戴墨镜</button>
       <button data-pet="quiet"></button>
       <button data-pet="hide">收起流萤</button>
       <button data-pet="reset">回到角落</button>

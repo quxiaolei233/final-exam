@@ -42,6 +42,19 @@ async function device(t,browser,rows,width) {
     }
     if(url.pathname==='/auth/v1/signup')return reply({id:'pending'});
     if(url.pathname==='/auth/v1/logout')return route.fulfill({status:204,headers});
+    if(url.pathname==='/rest/v1/companion_preferences'){
+      const id=request.headers().authorization.split('fake-')[1];
+      const key='glasses/'+id;
+      if(method==='GET'){
+        assert.equal(url.searchParams.get('user_id'),'eq.'+id);
+        return reply(rows.has(key)?[{sunglasses:rows.get(key)}]:[]);
+      }
+      const body=request.postDataJSON();
+      assert.equal(body.user_id,id);
+      assert.equal(typeof body.sunglasses,'boolean');
+      rows.set(key,body.sunglasses);
+      return route.fulfill({headers,status:204});
+    }
     if(url.pathname!=='/rest/v1/exam_progress')return reply({error:'unexpected'},404);
     const id=request.headers().authorization.split('fake-')[1];
     const q=url.searchParams;
@@ -256,8 +269,10 @@ test('手机答疑只在主动提交时请求模型，题面不夹带账号、�
   t.after(()=>browser.close());
   const rows=new Map();
   const p=await device(t,browser,rows,375);
-  const calls=[],credential='demo-test-only-credential',model='gpt-4.1-mini';
-  const choices=[{model,label:'GPT-4.1 mini',vision:true}];
+  const calls=[],credential='demo-test-only-credential',model='deepseek-flash';
+  const services=[{id:'deepseek',name:'DeepSeek 官方',host:'api.deepseek.com'},{id:'openrouter',name:'OpenRouter',host:'openrouter.ai'}];
+  const choices=[{provider:'deepseek',model,label:'DeepSeek V4.1 Flash 1214',vision:true}];
+  let bound=null;
   let revision=null;
   await p.route(projectUrl+'/functions/v1/study-tutor',async route=>{
     const request=route.request();
@@ -267,11 +282,12 @@ test('手机答疑只在主动提交时请求模型，题面不夹带账号、�
     const body=request.postDataJSON();
     calls.push(body);
     if(body.action==='save'){
-      assert.equal(body.secret,credential);
+      if(bound?.provider!==body.provider)assert.equal(body.secret,credential);
+      bound={provider:body.provider,model:body.model,vision:body.vision};
       revision='70000000-0000-4000-8000-000000000001';
     }else assert.ok(!JSON.stringify(body).includes(credential));
     if(body.action==='remove')revision=null;
-    const json=body.action==='ask'?{answer:'提示 <img src=x onerror="throw 1">'}:{model:revision?model:null,choices,revision};
+    const json=body.action==='ask'?{answer:'提示 <img src=x onerror="throw 1">'}:{...(revision?bound:{model:null,provider:null,vision:false}),choices,services,revision};
     return route.fulfill({headers,json});
   });
   await login(p);
@@ -280,6 +296,16 @@ test('手机答疑只在主动提交时请求模型，题面不夹带账号、�
   await p.click('[data-pet=pat]');
   assert.equal(calls.length,0);
   await p.click('[data-pet=ask]');
+  await p.locator('#ai-key').waitFor();
+  assert.equal(await p.inputValue('#ai-provider'),'deepseek');
+  assert.equal(await p.inputValue('#ai-model'),model);
+  assert.equal(await p.isChecked('#ai-vision'),true);
+  await p.click('#ai-custom summary');
+  await p.selectOption('#ai-provider','openrouter');
+  assert.match(await p.innerText('#ai-info'),/OpenRouter/);
+  await p.click('#ai-default');
+  await p.click('#ai-custom summary');
+  assert.match(await p.innerText('#ai-info'),/DeepSeek/);
   await p.fill('#ai-key',credential);
   assert.equal(await p.locator('#ai-buddy[data-motion=type]').count(),0);
   assert.deepEqual(calls.map(c=>c.action),['status']);
@@ -335,10 +361,80 @@ test('手机答疑只在主动提交时请求模型，题面不夹带账号、�
   assert.equal(calls.at(-1).images,undefined);
   assert.equal(await p.isChecked('#ai-images'),false);
   await p.click('#ai-config');
+  await p.click('#ai-custom summary');
+  await p.fill('#ai-model','deepseek-v4-pro');
+  assert.equal(await p.isChecked('#ai-vision'),false);
+  await p.click('#ai-save');
+  await p.locator('#ai-input').waitFor();
+  assert.equal(calls.at(-1).model,'deepseek-v4-pro');
+  assert.equal(calls.at(-1).secret,undefined);
+  await p.click('#ai-config');
+  await p.click('#ai-custom summary');
+  await p.fill('#ai-key',credential);
+  await p.selectOption('#ai-provider','openrouter');
+  assert.equal(await p.inputValue('#ai-key'),'');
+  await p.fill('#ai-model','vendor/model:free');
+  await p.click('#ai-save');
+  assert.match(await p.innerText('#ai-state'),/密钥/);
+  await p.fill('#ai-key',credential);
+  assert.equal(await p.innerText('#ai-state'),'');
+  await p.click('#ai-save');
+  await p.locator('#ai-input').waitFor();
+  assert.equal(calls.at(-1).model,'vendor/model:free');
+  await p.click('#ai-config');
+  await p.click('#ai-custom summary');
+  await p.click('#ai-default');
+  assert.equal(await p.inputValue('#ai-provider'),'deepseek');
+  assert.equal(await p.inputValue('#ai-model'),model);
   await p.click('#ai-remove');
   await p.click('#ai-delete');
   await p.locator('#ai-key').waitFor();
   assert.equal(revision,null);
   assert.equal(await p.locator('.ai-msg').count(),0);
   assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+});
+
+test('墨镜在首页与课程之间、不同设备和离线重连后同步，退出和换号隔离',async t=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const rows=new Map();
+  const first=await device(t,browser,rows,390);
+  const second=await device(t,browser,rows,1280);
+  const wait=(p,on)=>p.waitForFunction(value=>document.querySelector('[data-pet=cool]').getAttribute('aria-pressed')===value,String(on));
+  async function toggle(p){
+    await p.click('#pet');
+    await p.click('[data-pet=cool]');
+    await p.click('#pet');
+  }
+  await login(first);
+  await toggle(first);
+  await wait(first,true);
+  await first.waitForFunction(()=>Object.keys(localStorage).some(k=>k.endsWith('.alice')&&k.includes('glasses')&&!JSON.parse(localStorage[k]).pending));
+  assert.equal(rows.get('glasses/alice'),true);
+  await login(second);
+  await wait(second,true);
+  await second.goto(site);
+  await wait(second,true);
+  const tab=await second.context().newPage();
+  tab.setDefaultTimeout(6000);
+  await tab.goto(site+'微电子器件物理/');
+  await synced(tab);
+  await wait(tab,true);
+  await logout(first);
+  await wait(first,false);
+  await login(first,'bob');
+  await wait(first,false);
+  await second.context().setOffline(true);
+  await toggle(second);
+  await wait(second,false);
+  await wait(tab,false);
+  await tab.close();
+  assert.equal(rows.get('glasses/alice'),true);
+  await second.context().setOffline(false);
+  await second.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await second.waitForFunction(()=>Object.keys(localStorage).some(k=>k.endsWith('.alice')&&k.includes('glasses')&&!JSON.parse(localStorage[k]).pending));
+  assert.equal(rows.get('glasses/alice'),false);
+  await logout(first);
+  await login(first);
+  await wait(first,false);
 });

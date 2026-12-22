@@ -20,17 +20,28 @@ test('SQL 可重复执行，匿名用户不能读写，两个账号的同一门�
     grant usage on schema auth to authenticated;
   `);
   await db.exec(setup);
+  const prefs=await readFile(new URL('../supabase/companion.sql',import.meta.url),'utf8');
+  await db.exec(prefs);
+  await db.exec(prefs);
+  const glasses=async id=>db.query('insert into companion_preferences values ($1,true) on conflict(user_id) do update set sunglasses=true',[id]);
   const login = id => db.exec(`set role authenticated; set request.jwt.claim.sub = '${id}'`);
   const insert = id => db.query(`insert into exam_progress values ($1,'course',1,'{"mistakes":{},"runs":{}}')`,[id]);
   const select = async () => (await db.query('select * from exam_progress')).rows;
   await db.exec('set role anon');
+  await assert.rejects(glasses(first),/permission denied/);
   await assert.rejects(select,/permission denied/);
   await assert.rejects(insert(first),/permission denied/);
   await login(first);
+  await glasses(first);
+  await glasses(first);
   await insert(first);
   await db.exec('reset role');
   await db.exec(setup);
   await login(second);
+  assert.equal((await db.query('select * from companion_preferences')).rows.length,0);
+  await assert.rejects(glasses(first),/row-level security/);
+  await glasses(second);
+  await assert.rejects(db.query("update companion_preferences set user_id=$1",[first]),/row-level security/);
   assert.deepEqual(await select(),[]);
   await assert.rejects(insert(first),/row-level security/);
   assert.equal((await db.query('update exam_progress set version=2')).affectedRows,0);
@@ -71,21 +82,29 @@ test('答疑密钥只有服务端能调用，换钥、解绑与删除账号会�
   await db.exec(setup);
   const rpc=async(action,rev=null,key=null,id=uid)=>(await db.query(
     'select public.study_tutor($1,$2,$3,$4,$5) as data',[id,action,rev,'gpt-4.1-mini',key])).rows[0].data;
+  const custom=async(rev,provider,model='openai/gpt-4.1-mini',secret=null)=>(await db.query(
+    "select public.study_tutor($1,'save',$2,$3,$4,$5,true) as data",[uid,rev,model,secret,provider])).rows[0].data;
   for (const role of ['anon','authenticated']){
     await db.exec('set role '+role);
     await assert.rejects(rpc('status'),/permission denied/);
+    await assert.rejects(custom(null,'openai'),/permission denied/);
     await assert.rejects(db.query('select * from study_private.tutors'),/permission denied/);
     await assert.rejects(db.query('select * from vault.decrypted_secrets'),/permission denied/);
   }
   await db.exec('set role service_role');
   const a=await rpc('save',null,'sample-key-alice');
-  assert.deepEqual(await rpc('status'),{model:'gpt-4.1-mini',revision:a.revision});
+  assert.deepEqual(await rpc('status'),{model:'gpt-4.1-mini',revision:a.revision,provider:'openai',vision:true});
   assert.equal((await rpc('ask',a.revision,null,other)).error,'changed');
   assert.equal((await rpc('ask',a.revision)).secret,'sample-key-alice');
-  const b=await rpc('save',a.revision,'replacement-key');
+  assert.equal((await custom(a.revision,'openrouter')).error,'invalid');
+  assert.equal((await custom(a.revision,'openai','https://bad.test')).error,'invalid');
+  const same=await custom(a.revision,'openai','gpt-4.1');
+  assert.equal((await rpc('ask',same.revision)).secret,'sample-key-alice');
+  const b=await custom(same.revision,'openrouter','openai/gpt-4.1-mini','replacement-key');
+  assert.equal((await rpc('status')).provider,'openrouter');
   assert.equal((await rpc('ask',a.revision)).error,'changed');
   assert.equal((await rpc('remove',a.revision)).error,'changed');
-  for(let i=0;i<5;i++)assert.equal((await rpc('ask',b.revision)).secret,'replacement-key');
+  for(let i=0;i<4;i++)assert.equal((await rpc('ask',b.revision)).secret,'replacement-key');
   assert.equal((await rpc('ask',b.revision)).error,'limited');
   await rpc('save',null,'sample-key-bob',other);
   await rpc('remove',b.revision);

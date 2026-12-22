@@ -913,7 +913,7 @@ if(location.protocol==='file:'){
   link.querySelector('small').hidden=true;
 }else if(window.isSecureContext){
   import('../account.js').then(({createAccount})=>{
-    account=createAccount({course,tutor,runLabel,storeKey,readProgress,emptyProgress,guestProgress,displayProgress,
+    account=createAccount({course,tutor,companion,runLabel,storeKey,readProgress,emptyProgress,guestProgress,displayProgress,
       loadGuest,offerMerge,toast,popup,btn,icon,esc,storageWarning});
     account.start();
   }).catch(()=>{

@@ -71,6 +71,10 @@ test('流萤可以拖动、记住位置、键盘移动和收起，互动不请�
   await page.mouse.down();
   await page.mouse.move(230,260,{steps:6});
   assert.equal(await motion(),'drag');
+  assert.ok(await pet.evaluate(el=>[el,el.querySelector('canvas')].every(node=>{
+    const s=getComputedStyle(node);
+    return s.outlineStyle==='none'&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.boxShadow==='none'&&s.filter==='none';
+  })));
   assert.ok(await pixels()!==initial);
   await page.mouse.up();
   assert.ok(await menu.isHidden());
@@ -152,7 +156,8 @@ test('流萤用原模型按键、表情和菜单动作，文本输入不显示�
   await pet.tap();
   for(const action of ['pat','cool','fire','feed']){
     await page.tap('[data-pet='+action+']');
-    await wait(action);
+    if(action==='cool')assert.equal(await page.locator('[data-pet=cool]').getAttribute('aria-pressed'),'true');
+    else await wait(action);
   }
   await pet.tap();
   await page.click('.writing');
@@ -176,4 +181,35 @@ test('流萤用原模型按键、表情和菜单动作，文本输入不显示�
   await page.locator('.option').first().click();
   await action(page,'submit');
   await wait('wrong');
+});
+
+test('墨镜保持到手动摘下，覆盖拖动、敲键、答题与交卷，不会自行重戴',async t=>{
+  const page=await localSite(t,390);
+  const button=page.locator('[data-pet=cool]');
+  const pixel=()=>page.locator('#pet canvas').evaluate(c=>c.toDataURL());
+  await page.locator('#firefly-glasses').evaluate(i=>i.decode());
+  const original=await pixel();
+  await page.click('#pet');
+  await button.click();
+  assert.equal(await button.innerText(),'摘墨镜');
+  await page.click('#pet');
+  const worn=await pixel();
+  assert.ok(original!==worn);
+  await page.keyboard.press('KeyD');
+  await page.reload();
+  await page.locator('#firefly-glasses').evaluate(i=>i.decode());
+  assert.ok(await pixel()===worn);
+  await page.click('.writing');
+  await page.click('[data-unit=FW]');
+  await page.locator('.option').first().click();
+  await action(page,'submit');
+  await action(page,'finish');
+  await action(page,'confirm');
+  assert.equal(await button.getAttribute('aria-pressed'),'true');
+  await page.click('#pet');
+  await button.click();
+  await page.click('#pet');
+  assert.ok(await pixel()===original);
+  await page.reload();
+  assert.equal(await button.getAttribute('aria-pressed'),'false');
 });

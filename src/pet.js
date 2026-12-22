@@ -1,4 +1,4 @@
-// 只记住设备上的显示偏好。伙伴只接收答题结果，不读取题目、作答或账号信息。
+// 墨镜随登录账号同步，其他偏好保留在本设备。互动不读取用户作答。
 const companion=(()=>{
   const box=$('companion'),pet=$('pet'),pop=$('pet-pop'),menu=$('pet-menu');
   const key='final-exam.companion.v1';
@@ -13,6 +13,23 @@ const companion=(()=>{
     }
   }catch{}
   const avatar=createFirefly(()=>mini||quiet);
+  const guestKey=key+'.guest.glasses';
+  let glasses=false,saveGlasses=null;
+  function wear(value){
+    glasses=value;
+    avatar.wear(value);
+    control('cool').setAttribute('aria-pressed',String(value));
+    control('cool').textContent=value?'摘墨镜':'戴墨镜';
+  }
+  function bindGlasses(value,save){
+    saveGlasses=save;
+    if(!save){
+      value=false;
+      try{value=localStorage.getItem(guestKey)==='true'}catch{}
+    }
+    wear(value);
+  }
+  bindGlasses();
   function savePrefs(){
     try{localStorage.setItem(key,JSON.stringify({mini,quiet,...pos}))}catch{}
   }
@@ -92,9 +109,15 @@ const companion=(()=>{
       avatar.act(action);
       say(pick(['好吃！谢谢你的汉堡。','吃饱了，换我给你加油！']),true);
     }
-    if(action==='fire'||action==='cool'){
-      avatar.act(action);
-      say(action==='fire'?'小心，恐龙要喷火啦！':'下一题也能轻松拿下。',true);
+    if(action==='fire'){
+      avatar.act('fire');
+      say('小心，恐龙要喷火啦！',true);
+    }
+    if(action==='cool'){
+      wear(!glasses);
+      if(saveGlasses)saveGlasses(glasses);
+      else try{localStorage.setItem(guestKey,String(glasses))}catch{}
+      say(glasses?'墨镜戴好啦！':'摘下墨镜啦。',true);
     }
     if(action==='quiet'){
       quiet=!quiet;avatar.idle();
@@ -108,8 +131,10 @@ const companion=(()=>{
     savePrefs();
   });
   let dragged=false;
+  pet.addEventListener('dragstart',e=>e.preventDefault());
   pet.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
+    if(e.pointerType==='mouse')e.preventDefault();
     const r=box.getBoundingClientRect();
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top};
     dragged=false;
@@ -165,7 +190,7 @@ const companion=(()=>{
   document.addEventListener('scroll',()=>{if(slot&&!pos)place()},true);
   display();
   return {
-    layout,showInSearch:avatar.showInSearch,
+    layout,showInSearch:avatar.showInSearch,bindGlasses,wear,
     answer(correct){
       burgers++;
       if(!mini&&!quiet&&!drag)avatar.act(correct?'correct':'wrong');
@@ -176,7 +201,7 @@ const companion=(()=>{
     },
     finish(){
       streak=0;
-      if(!mini&&!quiet&&!drag)avatar.act('cool');
+      if(!mini&&!quiet&&!drag)avatar.act('correct');
       say('完成啦，伸个懒腰吧！');
     }
   };

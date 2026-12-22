@@ -2,9 +2,13 @@
 .pet-slot{display:none}
 #pet{position:relative;display:block;width:108px;aspect-ratio:6/7;padding:0;cursor:grab;touch-action:none;-webkit-touch-callout:none;border-radius:0}
 .catalog #pet{width:124px}
-#pet:active,#pet.dragging{cursor:grabbing;transform:none}
+#pet,#pet .firefly{appearance:none;-webkit-appearance:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+#companion:not(.mini) #pet{background:transparent;border:0;box-shadow:none;transition:none}
+#companion #pet:active,#companion #pet.dragging{cursor:grabbing;transform:none;outline:none;box-shadow:none}
+#pet:focus:not(:focus-visible){outline:none}
 .firefly{display:block;width:100%;height:auto;aspect-ratio:6/7;pointer-events:none}
-#pet .firefly{filter:drop-shadow(0 3px 3px #21273518)}
+#pet .firefly{background:transparent;outline:none;box-shadow:none}
+#pet-menu [aria-pressed=true]{color:var(--blue);background:var(--tint)}
 #pet .paw,#companion.mini .firefly{display:none}
 #companion.mini #pet{width:40px;height:40px;min-height:40px;background:#fff;border-radius:50%;box-shadow:0 2px 14px #1214281c}
 #companion.mini .paw{display:block;width:21px;height:21px;margin:auto;color:#477cb5;pointer-events:none}

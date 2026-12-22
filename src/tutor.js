@@ -69,6 +69,7 @@ const tutor=(()=>{
   const dialog=$('tutor'),secret=$('ai-key'),input=$('ai-input'),picker=$('ai-model');
   const errors={
     auth:'请重新登录后再试。',key:'服务商拒绝了密钥，请在模型设置里更换。',
+    model:'请核对模型 ID、接口兼容性和读图能力，或关闭附图后重试。',
     invalid:'请检查模型、密钥或输入长度。',quota:'模型账户余额不足或超出服务商限额。',
     limited:'已达到提问上限，每分钟 6 次，每天 60 次。',provider:'模型暂时无法回答，请稍后再试。',
     changed:'账号的密钥已变更，请重新连接。',picture:'题图压缩失败，可以取消附图后再试。',
@@ -101,18 +102,60 @@ const tutor=(()=>{
     $('ai-config').textContent=view==='settings'?'返回提问':'模型设置';
     $('ai-confirm').hidden=true;
     $('ai-remove').hidden=!config?.model;
-    $('ai-save').textContent=config?.model?'替换密钥':'加密保存';
+    $('ai-info').hidden=view==='settings'&&!!config?.model;
     $('ai-thread').hidden=view==='settings';
     if(view!=='settings')secret.value='';
   }
+  const service=$('ai-provider'),vision=$('ai-vision'),custom=$('ai-custom');
+  const validModel=id=>/^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,79}$/.test(id)&&
+    !/^(sk-|AIza)|\/\/|\.\./i.test(id);
+  function preset(){
+    return config.choices.find(c=>c.provider===service.value&&c.model===picker.value.trim());
+  }
+  function updateLabel(){
+    const host=config.services.find(s=>s.id===service.value);
+    const model=picker.value.trim();
+    if(!config.model)$('ai-info').textContent=service.value==='deepseek'&&model==='deepseek-flash'?
+      '默认使用 DeepSeek 官方服务，只需填写密钥。':'请填写'+host.name+'提供的模型 ID 和密钥。';
+    $('ai-label').textContent=preset()?.label||(validModel(model)?model:'填写模型 ID');
+    $('ai-host').textContent=host.host+(vision.checked?' · 可读图':' · 文字');
+    const reuse=config.provider===service.value&&config.model;
+    secret.placeholder=reuse?'留空沿用当前密钥':'粘贴'+host.name+'的 API 密钥';
+    $('ai-save').textContent=config.model?'保存设置':'加密保存';
+  }
+  function configure(provider,model,images){
+    if(service.value!==provider)secret.value='';
+    service.value=provider;
+    const suggestions=config.choices.filter(c=>c.provider===provider);
+    $('ai-presets').replaceChildren(...suggestions.map(c=>new Option(c.label,c.model)));
+    picker.value=model??suggestions[0]?.model??'';
+    vision.checked=images??preset()?.vision??false;
+    updateLabel();
+  }
+  service.onchange=()=>{
+    state('');
+    secret.value='';
+    const same=service.value===config.provider;
+    configure(service.value,same?config.model:null,same?config.vision:null);
+  };
+  picker.oninput=()=>{
+    state('');
+    vision.checked=preset()?.vision??false;
+    updateLabel();
+  };
+  vision.onchange=updateLabel;
+  secret.oninput=()=>state('');
+  $('ai-default').onclick=()=>{state('');configure('deepseek','deepseek-flash',true)};
+  custom.ontoggle=()=>custom.querySelector('summary span:last-child').textContent=custom.open?'收起':'更换模型';
   function display(){
-    const active=config.choices.find(c=>c.model===config.model);
-    picker.replaceChildren(...config.choices.map(c=>new Option(c.label+(c.vision?' · 可读图':' · 文字'),c.model)));
-    if(active)picker.value=active.model;
+    service.replaceChildren(...config.services.map(s=>new Option(s.name,s.id)));
+    configure(config.provider??'deepseek',config.model,config.vision??undefined);
+    custom.open=false;
+    const active=!!config.model;
     const count=context.pictures.length;
-    $('ai-image-choice').hidden=!count||!active?.vision;
-    if(!turns.length)$('ai-images').checked=!!(count&&active?.vision);
-    $('ai-info').textContent=active?'使用 '+active.label+' · '+(count&&active.vision?'最多附上 3 张压缩题图。':count?'此模型仅发送文字，题图不会上传。':'只发送文字。'):'还未绑定模型，请先保存自己的 API 密钥。';
+    $('ai-image-choice').hidden=!count||!active||!config.vision;
+    if(!turns.length)$('ai-images').checked=!!(count&&active&&config.vision);
+    if(active)$('ai-info').textContent='使用 '+$('ai-label').textContent+' · '+(count&&config.vision?'最多附上 3 张压缩题图。':count?'只发送文字，题图不会上传。':'只发送文字。');
     $('ai-send').textContent=context.hasQuestion?'讲解本题':'讲解当前页';
     $('ai-hint').hidden=!context.hasQuestion;
     $('ai-clear').hidden=!turns.length;
@@ -147,9 +190,9 @@ const tutor=(()=>{
         $('ai-thread').lastElementChild.scrollIntoView({block:'nearest'});
       }else{
         if(result.revision!==config?.revision)clearHistory();
-        config=result;
+        config={...result,vision:result.model?result.vision:undefined};
         display();
-        if(action==='save')state('已绑定。此账号在其他设备上也可以直接使用。');
+        if(action==='save')state('设置已同步。首次提问时将连接服务商。');
         if(action==='remove')state('已从账号删除。');
       }
     }catch(err){
@@ -166,7 +209,7 @@ const tutor=(()=>{
   function ask(hint=false){
     const question=hint?'只给一个解题提示，先不要说答案。':input.value.trim()||
       (context.hasQuestion?'请讲解这道题的思路和步骤。':'请简要说明这个页面的学习内容和复习建议。');
-    run('ask',{question,context:context.text,turns,model:config.model});
+    run('ask',{question,context:context.text,turns,provider:config.provider,model:config.model});
   }
   function open(quick=false){
     if(dialog.open)return;
@@ -196,9 +239,15 @@ const tutor=(()=>{
     if($('ai-settings').hidden)show('settings');else display();
   };
   $('ai-save').onclick=()=>{
-    const key=secret.value.trim();
-    if(!/^[\x21-\x7e]{12,512}$/.test(key))return state('请填写有效的 API 密钥。');
-    run('save',{model:picker.value,secret:key});
+    const key=secret.value.trim(),model=picker.value.trim();
+    if(!validModel(model)||model===key){
+      custom.open=true;
+      picker.focus();
+      return state('请填写有效的模型 ID，请勿填写网址或密钥。');
+    }
+    if(!key&&config.provider!==service.value)return state('请填写所选服务商的 API 密钥。');
+    if(key&&!/^[\x21-\x7e]{12,512}$/.test(key))return state('请填写有效的 API 密钥。');
+    run('save',{provider:service.value,model,vision:vision.checked,...(key?{secret:key}:{})});
   };
   $('ai-remove').onclick=()=>$('ai-confirm').hidden=false;
   $('ai-cancel').onclick=()=>$('ai-confirm').hidden=true;

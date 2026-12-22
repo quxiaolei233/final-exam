@@ -14,6 +14,76 @@ function loadClient() {
   });
 }
 
+// 同一账号在首页与各课程共享一条偏好。串行写入，避免慢请求覆盖新点击。
+function companionSync(client,companion,project){
+  let active;
+  function cache(s){
+    try{localStorage.setItem(s.key,JSON.stringify({value:s.value,pending:s.pending}))}catch{}
+  }
+  async function sync(s=active){
+    if(!s||s!==active||s.busy||!navigator.onLine)return;
+    s.busy=true;
+    try{
+      if(!s.pending){
+        const version=s.version;
+        const {data,error}=await client.from('companion_preferences')
+          .select('sunglasses').eq('user_id',s.id).maybeSingle();
+        if(s!==active)return;
+        if(!error&&!s.pending&&version===s.version){
+          s.value=data?.sunglasses===true;
+          cache(s);
+          companion.wear(s.value);
+        }
+      }
+      while(s===active&&s.pending){
+        const value=s.value;
+        const {error}=await client.from('companion_preferences')
+          .upsert({user_id:s.id,sunglasses:value});
+        if(error||s!==active)return;
+        if(value===s.value){
+          s.pending=false;
+          cache(s);
+        }
+      }
+    }catch{
+      // 离线时保留待同步的选择，重新联网或再次打开时重试。
+    }finally{s.busy=false}
+  }
+  const refresh=()=>{if(!document.hidden)sync()};
+  // 另一标签页刚切换过墨镜时，立即显示最新选择，忽略切换前发出的读取请求。
+  window.addEventListener('storage',event=>{
+    const s=active;
+    if(!s||event.key!==s.key)return;
+    let latest;
+    try{latest=JSON.parse(localStorage.getItem(s.key))}catch{return}
+    if(typeof latest?.value!=='boolean')return;
+    s.version++;
+    s.value=latest.value;
+    s.pending=latest.pending===true;
+    companion.wear(s.value);
+  });
+  for(const event of ['online','focus','pageshow'])window.addEventListener(event,refresh);
+  document.addEventListener('visibilitychange',refresh);
+  setInterval(refresh,60000);
+  return user=>{
+    active=null;
+    if(!user)return companion.bindGlasses();
+    const key='final-exam.glasses.v1.'+project+'.'+user.id;
+    let cached;
+    try{cached=JSON.parse(localStorage.getItem(key))}catch{}
+    const s=active={key,id:user.id,version:0,value:cached?.value===true,pending:cached?.pending===true};
+    companion.bindGlasses(s.value,value=>{
+      if(s!==active)return;
+      s.version++;
+      s.value=value;
+      s.pending=true;
+      cache(s);
+      sync(s);
+    });
+    setTimeout(()=>sync(s),0);
+  };
+}
+
 export function createAccount(app) {
   const {course,storeKey,readProgress,emptyProgress,guestProgress,displayProgress,
     loadGuest,offerMerge,toast,popup,btn,icon,esc,storageWarning}=app;
@@ -21,10 +91,11 @@ export function createAccount(app) {
   const dialog=document.getElementById('dialog');
   const project=new URL(projectUrl || location.origin).hostname;
   const cacheKey=id=>storeKey+'.'+project+'.'+id;
-  let client, current=null, timer;
+  let client, current=null, timer, bindCompanion;
 
   // 账号切换时撤销旧对话。密钥只在保存那次提交，不进入学习记录、备份或 SDK 缓存。
-  function bindTutor(user){
+  function bindAccountTools(user){
+    bindCompanion?.(user);
     app.tutor?.bind(user?async (payload,signal)=>{
       const {data:{session}}=await client.auth.getSession();
       if(!session||session.user.id!==user.id)throw Error('auth');
@@ -150,7 +221,7 @@ export function createAccount(app) {
   }
   function switchUser(user) {
     if(current?.user.id===user?.id)return;
-    bindTutor(user);
+    bindAccountTools(user);
     clearTimeout(timer);
     dialog.close();
     const previous=current;
@@ -272,6 +343,7 @@ export function createAccount(app) {
           return fetch(url,{...options,signal});
         }}
       });
+      if(app.companion)bindCompanion=companionSync(client,app.companion,project);
       status('登录同步');
       // 首页只管理身份。进度校验、合并与同步由课程页负责。
       if(!course){
@@ -286,7 +358,7 @@ export function createAccount(app) {
           const next=session?.user||null;
           if(next?.id===user?.id)return;
           user=next;
-          bindTutor(user);
+          bindAccountTools(user);
           dialog.close();
           status(user?'我的账号':'登录同步');
           app.onSession(user);

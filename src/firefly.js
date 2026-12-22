@@ -2,7 +2,8 @@
 // 每个动作只需一个计时器。页面不可见时停止，兼容系统的减少动态效果设置。
 function createFirefly(isQuiet){
   const {cols,rows,frames:f}={{frames}};
-  const atlas=$('firefly-atlas'),primary=$('pet').querySelector('canvas');
+  const atlas=$('firefly-atlas'),glasses=$('firefly-glasses'),primary=$('pet').querySelector('canvas');
+  let worn=false;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const rest=f.idle[0];
   let timer,frame=rest,motion='idle',typed=0,gaze=0;
@@ -16,6 +17,11 @@ function createFirefly(isQuiet){
     const ctx=canvas.getContext('2d');
     ctx.clearRect(0,0,w,h);
     ctx.drawImage(atlas,frame%cols*w,Math.floor(frame/cols)*h,w,h,0,0,w,h);
+    // 与原模型逐帧对齐的眼镜图层，包围盒左上角在画布的 (71,98)。
+    if(worn&&glasses.naturalWidth){
+      const gw=glasses.naturalWidth/cols,gh=glasses.naturalHeight/rows;
+      ctx.drawImage(glasses,frame%cols*gw,Math.floor(frame/cols)*gh,gw,gh,71,98,gw,gh);
+    }
   }
   function show(name,index){
     motion=name;frame=index;
@@ -57,7 +63,7 @@ function createFirefly(isQuiet){
         ...timed([up,down,up,down,up],150),[smile,370]]);
     }
     const ms=name==='click'?62:55;
-    const hold={click:80,correct:1500,wrong:1450,cool:2000,pat:1000,greet:850}[name];
+    const hold={click:80,correct:1500,wrong:1450,pat:1000,greet:850}[name];
     play(name,[...timed(poses,ms),[poses.at(-1),hold],...timed(back(poses),ms)]);
   }
   function type(code){
@@ -91,9 +97,13 @@ function createFirefly(isQuiet){
     $('dialog-title').after(canvas);
     paint(canvas);
   }
-  atlas.addEventListener('load',()=>show(motion,frame));
+  function wear(value){
+    worn=value;
+    show(motion,frame);
+  }
+  for(const image of [atlas,glasses])image.addEventListener('load',()=>show(motion,frame));
   document.addEventListener('visibilitychange',idle);
   reduced.addEventListener('change',idle);
   idle();
-  return {act,type,idle,drag,look,showInSearch};
+  return {act,type,idle,drag,look,showInSearch,wear};
 }

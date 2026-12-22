@@ -10,8 +10,8 @@ const shared={
   symbol:symbol('mascot',logo),
   base:read('src/base.css'),
   ui:read('src/ui.js'),
-  pet:read('src/pet.html').replace('{{atlas}}','data:image/webp;base64,'+
-    readFileSync(file('assets/firefly.webp')).toString('base64'))+read('src/tutor.html'),
+  pet:read('src/pet.html').replace(/{{(atlas|glasses)}}/g,(_,part)=>'data:image/webp;base64,'+
+    readFileSync(file(part==='atlas'?'assets/firefly.webp':'assets/firefly-glasses.webp')).toString('base64'))+read('src/tutor.html'),
   petStyle:read('src/pet.css')+read('src/tutor.css'),
   petScript:read('src/tutor.js')+read('src/firefly.js').replace('{{frames}}',
     JSON.stringify(JSON.parse(read('assets/firefly.json'))))+read('src/pet.js')

@@ -207,7 +207,7 @@ if(location.protocol!=='file:'&&window.isSecureContext){
     const onSession=user=>{
       $('sync-note').textContent=user?'进入课程后，学习进度会自动同步。':'登录后，可在多台设备间同步学习进度。';
     };
-    createAccount({popup,btn,icon,esc,onSession,tutor}).start();
+    createAccount({popup,btn,icon,esc,onSession,tutor,companion}).start();
   }).catch(()=>{});
 }
 </script>
