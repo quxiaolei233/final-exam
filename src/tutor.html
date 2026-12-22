@@ -2,7 +2,7 @@
   <div class="tutor-top">
     <button class="quiet" id="ai-back" aria-label="返回互动菜单" title="返回互动菜单"></button>
     <canvas class="firefly" id="ai-buddy" aria-hidden="true"></canvas>
-    <h2 id="tutor-title" tabindex="-1">AI 答疑</h2>
+    <h2 id="tutor-title" tabindex="-1">流萤</h2>
     <button class="quiet" id="ai-config" hidden>模型设置</button>
     <button class="quiet" id="ai-minimize" aria-label="收起答疑，保留对话" title="收起并保留对话">−</button>
     <button class="quiet" id="ai-close" aria-label="关闭答疑" title="关闭并清空对话"></button>
@@ -31,7 +31,7 @@
         </div>
       </details>
       <label>API 密钥<input id="ai-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="粘贴专用于刷题的密钥"></label>
-      <p class="small">提问由所选服务商计费。密钥随账号加密保存，后端调用时可解密。建议使用专用小额密钥。「一键讲题」会直接发送题面，读图开启时附压缩题图。</p>
+      <p class="small">消息由服务商计费。密钥随账号加密保存，后端调用时可解密。建议使用专用小额密钥。聊天可带桌宠近况，讲题会发送题面和已勾选的题图。</p>
       <div class="row">
         <button class="primary" id="ai-save">加密保存</button>
         <button class="quiet" id="ai-remove">删除密钥</button>
@@ -44,11 +44,12 @@
     <button id="ai-stop" class="btn" hidden>停止等待</button>
   </div>
   <div id="ai-chat" hidden>
-    <label id="ai-image-choice" hidden><input type="checkbox" id="ai-images"> 附上压缩题图</label>
-    <textarea id="ai-input" rows="1" maxlength="1000" placeholder="哪里没看懂？" aria-label="向模型提问"></textarea>
+    <label id="ai-image-choice" hidden><input type="checkbox" id="ai-images"> 仅讲题时附图</label>
+    <textarea id="ai-input" rows="1" maxlength="1000" placeholder="聊聊近况，或输入问题…" aria-label="和流萤聊天或提问"></textarea>
     <div class="row">
       <button class="primary" id="ai-send">讲解本题</button>
       <button class="btn" id="ai-hint">只给提示</button>
+      <button class="btn" id="ai-related" hidden>问本题</button>
       <button class="quiet" id="ai-clear">清空对话</button>
     </div>
   </div>

@@ -15,13 +15,29 @@ const companion=(()=>{
   const avatar=createFirefly(()=>mini||quiet);
   const guestKey=key+'.guest.glasses';
   let glasses=false,saveGlasses=null;
+  let burgers=1,streak=0,recent,practice={};
+  function note(event){
+    recent={event,at:Date.now()};
+  }
+  // 仅手动聊天时读取快照。动作两分钟后过期，按键、坐标、题号和作答均不记录。
+  function snapshot(message){
+    const pet={glasses,quiet,burgers,streak};
+    if(recent&&Date.now()-recent.at<120000)pet.recent=recent.event;
+    if(/进度|多少道?题|几道?题|做了几|答了几|哪一?门|什么课|什么科|刷了几|课程|科目|战绩/.test(message))Object.assign(pet,practice);
+    return pet;
+  }
   function wear(value){
+    if(glasses!==value&&['wear','remove'].includes(recent?.event))recent=undefined;
     glasses=value;
     avatar.wear(value);
     control('cool').setAttribute('aria-pressed',String(value));
     control('cool').textContent=value?'摘墨镜':'戴墨镜';
   }
   function bindGlasses(value,save){
+    burgers=1;
+    streak=0;
+    recent=undefined;
+    control('feed').textContent='喂汉堡 · '+burgers;
     saveGlasses=save;
     if(!save){
       value=false;
@@ -98,13 +114,13 @@ const companion=(()=>{
   }
   function display(){
     box.classList.toggle('mini',mini);
-    box.classList.toggle('quiet',quiet);
+    control('quiet').setAttribute('aria-pressed',String(quiet));
     pet.setAttribute('aria-label',mini?'唤醒流萤':'流萤，点按互动，拖动或用方向键移动');
     control('quiet').textContent=quiet?'恢复鼓励':'安静陪伴';
     control('reset').hidden=!pos;
     place();
   }
-  let timer,drag=null,burgers=1,streak=0,hovered=false,leaveTimer;
+  let timer,drag=null,hovered=false,leaveTimer;
   function close(){
     clearTimeout(leaveTimer);
     clearTimeout(timer);
@@ -124,7 +140,7 @@ const companion=(()=>{
     pop.hidden=false;
     menu.hidden=!interactive;
     pet.setAttribute('aria-expanded',String(interactive));
-    control('ask').textContent=tutor.active?'继续答疑':'AI 答疑';
+    control('ask').textContent=tutor.active?'继续答疑':'AI 聊天与答疑';
     control('feed').textContent='喂汉堡 · '+burgers;
     display();
     if(!interactive)timer=setTimeout(close,2900);
@@ -182,27 +198,32 @@ const companion=(()=>{
     if(action==='ask'){tutor.open();return}
     hovered=false;
     if(action==='pat'){
+      note('pat');
       avatar.act(action);
       say(pick(['好舒服，再摸一下吧！','蹭蹭你，今天也辛苦啦。','呼噜呼噜……差点又睡着了。']),true);
     }
     if(action==='feed'){
       if(!burgers)return say('汉堡吃完啦，提交一题就有新汉堡。',true);
       burgers--;
+      note('feed');
       avatar.act(action);
       say(pick(['好吃！谢谢你的汉堡。','吃饱了，换我给你加油！']),true);
     }
     if(action==='fire'){
+      note('fire');
       avatar.act('fire');
       say('小心，恐龙要喷火啦！',true);
     }
     if(action==='cool'){
       wear(!glasses);
+      note(glasses?'wear':'remove');
       if(saveGlasses)saveGlasses(glasses);
       else try{localStorage.setItem(guestKey,String(glasses))}catch{}
       say(glasses?'墨镜戴好啦！':'摘下墨镜啦。',true);
     }
     if(action==='quiet'){
       quiet=!quiet;avatar.idle();
+      note(quiet?'quiet':'resume');
       say(quiet?'我会静静陪着你。':'答题时我会给你加油！',true);
     }
     if(action==='hide'||action==='reset'){
@@ -234,7 +255,7 @@ const companion=(()=>{
     if(e.pointerId!==drag?.id)return;
     drag=null;
     pet.classList.remove('dragging');
-    if(dragged){avatar.idle();savePrefs()}
+    if(dragged){note('drag');avatar.idle();savePrefs()}
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])pet.addEventListener(type,drop);
   pet.addEventListener('keydown',e=>{
@@ -278,9 +299,11 @@ const companion=(()=>{
   document.addEventListener('scroll',()=>{if(slot&&!pos)place()});
   display();
   return {
-    layout,showTutor,hideTutor,showInSearch:avatar.showInSearch,bindGlasses,wear,
+    layout,showTutor,hideTutor,showInSearch:avatar.showInSearch,bindGlasses,wear,snapshot,
+    progress(course,done){practice={course,done}},
     answer(correct){
       burgers++;
+      note(correct?'right':'wrong');
       if(!mini&&!quiet&&!drag)avatar.act(correct?'correct':'wrong');
       streak=correct?streak+1:0;
       if(!correct)say(pick(['咱们看看解析再试试。','这题先收好，晚点再练！']));
@@ -289,6 +312,7 @@ const companion=(()=>{
     },
     finish(){
       streak=0;
+      note('finish');
       if(!mini&&!quiet&&!drag)avatar.act('correct');
       say('完成啦，伸个懒腰吧！');
     }

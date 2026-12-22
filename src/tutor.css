@@ -17,7 +17,7 @@
 #tutor .row button,#ai-stop,#ai-login,#ai-retry{padding:6px 12px;font-size:13px;min-height:34px}
 #tutor .row .quiet{padding-inline:6px}
 #tutor p.small{line-height:1.55;margin:9px 0 12px;font-size:12px;color:var(--muted)}
-#tutor #ai-info{margin-bottom:0}
+#tutor #ai-info{margin-bottom:0;white-space:pre-line}
 #tutor #ai-info:empty{display:none}
 #ai-preview{border:0;background:var(--soft);padding:9px 12px;border-radius:12px;font-size:13px}
 #ai-preview summary{font-weight:550}
@@ -46,6 +46,7 @@
 #ai-clear{color:var(--muted);margin-left:auto}
 .ai-msg{margin-top:13px;line-height:1.75}
 .ai-msg.mine{padding:7px 12px;white-space:pre-wrap;border-radius:16px 16px 4px 16px;background:var(--tint);width:fit-content;max-width:92%;margin-left:auto}
+.ai-msg.mine small{color:var(--blue);margin-right:6px;font-weight:600}
 .ai-msg.answer{font-size:14px;line-height:1.8}
 .answer :is(h1,h2,h3,h4,h5,h6){font-size:15px;line-height:1.5;letter-spacing:normal;margin:14px 0 6px}
 .answer :is(p,ul,ol,blockquote,pre,table){margin:0 0 10px}

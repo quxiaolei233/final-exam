@@ -316,14 +316,18 @@ test('手机答疑只在主动提交时请求模型，题面不夹带账号、�
   assert.equal(await p.locator('#ai-buddy[data-motion=type]').count(),1);
   assert.equal(await p.inputValue('#ai-key'),'');
   assert.equal(calls.length,2);
+  await p.fill('#ai-input','');
   await p.click('#ai-hint');
   await p.locator('.ai-msg.answer').waitFor();
   assert.match(calls.at(-1).question,/提示/);
+  assert.equal(calls.at(-1).intent,'hint');
   assert.match(calls.at(-1).context,/A\. /);
   assert.equal(await p.locator('#ai-thread img').count(),0);
   await p.fill('#ai-input','再提示一下');
-  await p.click('#ai-send');
+  await p.click('#ai-related');
   await p.locator('.ai-msg.answer').nth(1).waitFor();
+  assert.equal(calls.at(-1).intent,'follow');
+  assert.match(calls.at(-1).context,/A\. /);
   assert.equal(calls.at(-1).turns.length,1);
   if(process.env.TUTOR_SHOTS)await p.screenshot({path:'../scratch/ai-talk.png'});
   await p.click('#ai-close');
@@ -333,6 +337,7 @@ test('手机答疑只在主动提交时请求模型，题面不夹带账号、�
   await p.click('#ai-quick');
   await p.locator('.ai-msg.answer').waitFor();
   assert.equal(calls.length,6);
+  assert.equal(calls.at(-1).intent,'explain');
   assert.equal(calls.at(-1).context,calls[2].context);
   assert.deepEqual(calls.at(-1).turns,[]);
   assert.doesNotMatch(JSON.stringify(calls.at(-1)),/@example|答案解析|参考答案|fake-alice/);
@@ -559,4 +564,97 @@ $$q_1^2 + q_2^2$$
   assert.deepEqual(calls.at(-1).turns,[]);
   await p.keyboard.press('Escape');
   assert.ok(await bubble.isHidden());
+});
+
+test('带图题与闲聊交替发送，流萤只获得实时状态和该模式历史，动作不调用模型',async t=>{
+  const {createTutor}=await import('../supabase/functions/study-tutor/handler.js');
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const p=await device(t,browser,new Map(),390);
+  const bodies=[],upstream=[];
+  const server={origin:new URL(site).origin,url:'https://db.test',anon:'anon',service:'fake-service'};
+  const row={provider:'deepseek',model:'deepseek-flash',vision:true,revision:'70000000-0000-4000-8000-000000000001'};
+  const handle=createTutor(server,async(url,init)=>{
+    if(url.endsWith('/user'))return Response.json({id:'alice'});
+    if(url.endsWith('/study_tutor'))return Response.json({...row,secret:'dummy-provider-key'});
+    assert.equal(url,'https://api.deepseek.com/chat/completions');
+    const {messages}=JSON.parse(init.body);
+    upstream.push(JSON.stringify(messages));
+    const content=typeof messages.at(-1).content==='string'?'最后一个汉堡刚吃完，你还摸了摸我的头。嗯……墨镜差点滑下来了。':'测试解析，当前题目的质子数为14。';
+    return Response.json({choices:[{message:{content}}]});
+  });
+  await p.route(projectUrl+'/functions/v1/study-tutor',async route=>{
+    const req=route.request(),method=req.method();
+    if(method==='POST')bodies.push(req.postDataJSON());
+    const response=await handle(new Request(req.url(),{method,headers:{...req.headers(),origin:server.origin},body:req.postData()}));
+    await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});
+  });
+  await login(p);
+  await p.goto(site+'微电子器件物理/#M77-1');
+  await synced(p);
+  const interact=name=>p.click('[data-pet='+name+']');
+  await p.click('#pet');
+  for(const action of ['cool','quiet','feed','pat'])await interact(action);
+  assert.equal(bodies.length,0);
+  await interact('ask');
+  const field=p.locator('#ai-input');
+  await field.waitFor();
+  assert.ok(await p.isChecked('#ai-images'));
+  assert.equal(upstream.length,0);
+  async function send(text,button='#ai-send'){
+    await field.fill(text);
+    const count=upstream.length;
+    const visible=await p.locator('.ai-msg.answer').count();
+    await p.click(button);
+    await p.locator('.ai-msg.answer').nth(visible).waitFor();
+    assert.equal(upstream.length,count+1);
+    return bodies.at(-1);
+  }
+  const chat=await send('还剩几个汉堡，刚才我做了什么？');
+  assert.equal(chat.intent,'chat');
+  assert.deepEqual(chat.pet,{glasses:true,quiet:true,burgers:0,streak:0,recent:'pat'});
+  assert.match(upstream[0],/戴墨镜.*安静.*摸头.*剩0个汉堡/);
+  assert.equal(chat.images,undefined);
+  assert.equal(chat.context,undefined);
+  assert.equal(await p.locator('#companion').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+  if(process.env.TUTOR_SHOTS){
+    await field.fill('你和银狼玩游戏时也戴墨镜吗？');
+    await p.screenshot({path:'../scratch/firefly-conversation.png'});
+  }
+  const lecture=await send('');
+  assert.equal(lecture.intent,'explain');
+  assert.equal(lecture.images.length,1);
+  assert.deepEqual(lecture.turns,[]);
+  assert.match(upstream[1],/首行给答案.*易错/);
+  assert.doesNotMatch(upstream[1],/摸头|墨镜|汉堡/);
+  const more=await send('你和银狼平时玩什么游戏？');
+  assert.equal(more.turns.length,1);
+  assert.equal(more.turns[0].q,chat.question);
+  assert.match(upstream[2],/正面突击/);
+  const follow=await send('为什么选这个？','#ai-related');
+  assert.equal(follow.intent,'follow');
+  assert.equal(follow.context,lecture.context);
+  assert.equal(follow.turns.length,1);
+  assert.match(upstream[3],/测试解析/);
+  assert.doesNotMatch(upstream[3],/银狼|摸头/);
+  await p.click('#ai-minimize');
+  await p.locator('.option').first().click();
+  await action(p,'submit');
+  assert.equal(upstream.length,4);
+  await p.click('#pet');
+  await interact('ask');
+  const progress=await send('我现在进度怎么样？');
+  assert.equal(progress.pet.done,1);
+  assert.equal(progress.pet.course,'devices');
+  assert.equal(progress.pet.burgers,1);
+  assert.equal(progress.pet.recent,'right');
+  assert.equal(progress.pet.streak,1);
+  assert.match(upstream[4],/连对1题.*微电子器件物理.*已提交1题/);
+  for(const i of [0,2,4]){
+    assert.doesNotMatch(upstream[i],/base64|测试解析|protons|image_url|A\. increase|题目来源|dummy-provider-key/);
+    assert.doesNotMatch(JSON.stringify(bodies[i+1]),/"context"|"images"|测试解析|protons/);
+  }
+  await p.click('#ai-clear');
+  const after=await send('你好');
+  assert.deepEqual(after.turns,[]);
 });

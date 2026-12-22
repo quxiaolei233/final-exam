@@ -80,9 +80,10 @@ const tutor=(()=>{
     storage:'密钥服务尚未就绪，请联系站点管理员。',timeout:'请求超时，服务商可能已经计费。',
     unavailable:'无法连接答疑服务，请检查网络或联系站点管理员。',missing:'站点尚未部署答疑服务，仍可复制题目。'
   };
-  let request=null,context=null,config=null,turns=[],pending=null;
+  let request=null,context=null,config=null,chatTurns=[],studyTurns=[],pending=null;
   function clearHistory(){
-    turns=[];
+    chatTurns=[];
+    studyTurns=[];
     $('ai-thread').replaceChildren();
     $('ai-clear').hidden=true;
   }
@@ -108,7 +109,7 @@ const tutor=(()=>{
   function close(){
     if(!panel.hidden)fold();
     reset();
-    document.querySelector('[data-pet=ask]').textContent='AI 答疑';
+    document.querySelector('[data-pet=ask]').textContent='AI 聊天与答疑';
   }
   function show(view){
     for(const id of ['settings','chat','login','retry','stop'])$('ai-'+id).hidden=id!==view;
@@ -161,6 +162,15 @@ const tutor=(()=>{
   secret.oninput=()=>state('');
   $('ai-default').onclick=()=>{state('');configure('deepseek','deepseek-flash',true)};
   custom.ontoggle=()=>custom.querySelector('summary span:last-child').textContent=custom.open?'收起':'更换模型';
+  function composer(){
+    const typed=!!input.value.trim();
+    $('ai-send').textContent=typed?'聊天':context.hasQuestion?'讲解本题':'讲解当前页';
+    $('ai-send').title=typed?'只聊消息，不附题面和图片':'附上当前学习资料';
+    $('ai-hint').hidden=typed||!context.hasQuestion;
+    $('ai-related').hidden=!typed;
+    $('ai-related').textContent=context.hasQuestion?'问本题':'问本页';
+    $('ai-related').title='附上当前学习资料并提问';
+  }
   function display(){
     service.replaceChildren(...config.services.map(s=>new Option(s.name,s.id)));
     configure(config.provider??'deepseek',config.model,config.vision??undefined);
@@ -168,11 +178,10 @@ const tutor=(()=>{
     const active=!!config.model;
     const count=context.pictures.length;
     $('ai-image-choice').hidden=!count||!active||!config.vision;
-    if(!turns.length)$('ai-images').checked=!!(count&&active&&config.vision);
-    if(active)$('ai-info').textContent=$('ai-label').textContent+' · 提问计费'+(count&&!config.vision?' · 只发文字':'');
-    $('ai-send').textContent=input.value.trim()?'发送':context.hasQuestion?'讲解本题':'讲解当前页';
-    $('ai-hint').hidden=!context.hasQuestion;
-    $('ai-clear').hidden=!turns.length;
+    if(active)$('ai-info').textContent=$('ai-label').textContent+' · 消息计费'+(count&&!config.vision?' · 仅文字':'')+
+      '\n聊天不附题面，追问请点「'+(context.hasQuestion?'问本题':'问本页')+'」。';
+    composer();
+    $('ai-clear').hidden=!chatTurns.length&&!studyTurns.length;
     show(active?'chat':'settings');
   }
   async function run(action,payload={},quick=false){
@@ -185,7 +194,7 @@ const tutor=(()=>{
     show(action==='ask'?'stop':'loading');
     state(action==='ask'?'正在思考…':'正在连接…');
     try{
-      if(action==='ask'&&$('ai-images').checked){
+      if(action==='ask'&&payload.intent!=='chat'&&config.vision&&context.pictures.length&&$('ai-images').checked){
         payload.images=await Promise.all(context.pictures.slice(0,3).map(s=>tutorImage(s).catch(()=>{throw Error('picture')})));
       }
       if(ctrl.signal.aborted)return;
@@ -196,22 +205,30 @@ const tutor=(()=>{
         const q=payload.question,a=result.answer;
         const format=await renderer;
         if(ctrl!==pending)return;
-        turns.push({q:q.slice(0,500),a:a.slice(0,1200)});
-        turns=turns.slice(-2);
+        // 两种消息同屏展示，发给服务商的上下文严格隔离。
+        const chat=payload.intent==='chat';
+        if(chat)chatTurns=[...chatTurns,{q:q.slice(0,160),a:a.slice(0,180)}].slice(-2);
+        else studyTurns=[{q:q.slice(0,160),a:a.slice(0,450)}];
         for(const [msg,who] of [[q,'mine'],[a,'answer']]){
           const el=document.createElement('div');
           el.className='ai-msg '+who;
           if(who==='answer'&&format){
             try{format.renderAnswer(el,msg)}catch{el.textContent=msg}
           }else el.textContent=msg;
+          if(who==='mine'&&payload.intent==='follow'){
+            const tag=document.createElement('small');
+            tag.textContent=context.hasQuestion?'本题':'本页';
+            el.prepend(tag);
+          }
           $('ai-thread').append(el);
         }
-        if(input.value.trim()===q)input.value='';
+        if(['chat','follow'].includes(payload.intent))input.value='';
         display();
         body.scrollTop=$('ai-thread').lastElementChild.offsetTop-10;
       }else{
         if(result.revision!==config?.revision)clearHistory();
         config={...result,vision:result.model?result.vision:undefined};
+        $('ai-images').checked=!!(context.pictures.length&&config.vision);
         display();
         if(action==='save')state('设置已同步。首次提问时将连接服务商。');
         if(action==='remove')state('已从账号删除。');
@@ -225,15 +242,24 @@ const tutor=(()=>{
     }finally{
       if(ctrl===pending)pending=null;
     }
-    if(quick&&config?.model&&context===requestedContext&&!ctrl.signal.aborted)ask(false,true);
+    if(quick&&config?.model&&context===requestedContext&&!ctrl.signal.aborted)ask('explain');
   }
-  function ask(hint=false,quick=false){
-    const question=hint?'只给一个解题提示，先不要说答案。':(!quick&&input.value.trim())||
-      (context.hasQuestion?'请讲解这道题的思路和步骤。':'请简要说明这个页面的学习内容和复习建议。');
-    run('ask',{question,context:context.text,turns,provider:config.provider,model:config.model});
+  function ask(intent){
+    const question=({hint:'只给提示',explain:'讲解本题',page:'讲解当前页'})[intent]||input.value.trim();
+    if(!question)return;
+    const payload={intent,question,provider:config.provider,model:config.model};
+    if(intent==='chat'){
+      payload.pet=companion.snapshot(question);
+      payload.turns=chatTurns;
+    }else{
+      payload.context=context.text;
+      payload.turns=intent==='follow'?studyTurns:[];
+    }
+    run('ask',payload);
   }
   function preview(next){
     context=next;
+    $('ai-images').checked=!!(context.pictures.length&&config?.vision);
     body.scrollTop=0;
     $('ai-caption').textContent='预览'+context.caption;
     $('ai-context').textContent=context.text;
@@ -270,13 +296,13 @@ const tutor=(()=>{
     companion.showTutor();
     $('tutor-title').focus({preventScroll:true});
     if(resume){
-      if(quick&&!$('ai-chat').hidden)ask(false,true);
+      if(quick&&!$('ai-chat').hidden)ask('explain');
       return;
     }
     if(request)run('status',{},quick);
     else if($('account').hidden||location.protocol==='file:')state('请在联网版登录后使用答疑。');
     else{
-      state('登录后可使用自己的模型账户提问。日常互动免费。');
+      state('登录后可使用自己的模型聊天、讲题。摸头、喂食等互动免费。');
       show('login');
     }
   }
@@ -301,10 +327,11 @@ const tutor=(()=>{
   $('ai-cancel').onclick=()=>$('ai-confirm').hidden=true;
   $('ai-delete').onclick=()=>run('remove');
   $('ai-retry').onclick=()=>run('status');
-  $('ai-send').onclick=()=>ask();
-  $('ai-hint').onclick=()=>ask(true);
+  $('ai-send').onclick=()=>ask(input.value.trim()?'chat':context.hasQuestion?'explain':'page');
+  $('ai-hint').onclick=()=>ask('hint');
+  $('ai-related').onclick=()=>ask('follow');
   $('ai-clear').onclick=clearHistory;
-  input.oninput=()=>$('ai-send').textContent=input.value.trim()?'发送':context.hasQuestion?'讲解本题':'讲解当前页';
+  input.oninput=composer;
   $('ai-stop').onclick=()=>{
     pending?.abort();pending=null;
     state('已停止等待。若服务商已收到请求，仍可能计费。');

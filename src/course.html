@@ -701,6 +701,8 @@ function render(top=false){
   topBar();
   const views={papers:paperList,list:chapters,book,history:records};
   $('main').innerHTML=views[screen]?views[screen]():running(runs[mode]);
+  companion.progress(course.startsWith('microelectronic-')?'devices':'writing',
+    views[screen]?undefined:runs[mode].submitted.length);
   if(top){
     window.scrollTo(0,0);
     $('main').focus({preventScroll:true});

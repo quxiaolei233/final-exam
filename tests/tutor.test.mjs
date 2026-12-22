@@ -5,7 +5,7 @@ import {createTutor} from '../supabase/functions/study-tutor/handler.js';
 const server={origin:'https://study.test',url:'https://db.test',anon:'anon',service:'private-test'};
 const revision='70000000-0000-4000-8000-000000000001';
 const model='gpt-4.1-mini', secret='sample-credential-123';
-const query={action:'ask',model,revision,question:'怎么看？',context:'题目',turns:[]};
+const query={action:'ask',intent:'follow',model,revision,question:'怎么看？',context:'题目',turns:[]};
 function api({row={model,revision,secret,provider:'openai',vision:true},user={id:'owner'},reply='回答',code=200}={}){
   const calls=[];
   const handle=createTutor(server,async(url,init)=>{
@@ -91,4 +91,65 @@ test('官方 Flash 接收题图，自填模型只使用已绑定的服务商，�
   assert.equal((await custom.run({...query,...other,url:'https://bad.test'})).status,200);
   assert.equal(custom.calls.at(-1).url,'https://openrouter.ai/api/v1/chat/completions');
   assert.equal(custom.calls.at(-1).body.model,other.model);
+});
+
+test('提示词按需组合，聊天不带讲题规范，相关设定和桌宠属性只读白名单',async()=>{
+  const {run,calls}=api();
+  const chat={action:'ask',intent:'chat',model,revision,question:'你好',
+    pet:{glasses:false,quiet:false,burgers:1,streak:0}};
+  async function messages(payload){
+    const before=calls.length;
+    assert.equal((await run(payload)).status,200);
+    assert.equal(calls.length-before,3); // 验证身份、读取绑定、一次模型请求
+    return calls.at(-1).body.messages;
+  }
+  const hello=await messages(chat);
+  assert.equal(hello.length,2);
+  assert.equal(hello.at(-1).content,'你好');
+  assert.match(hello[0].content,/流萤.*朋友/);
+  assert.doesNotMatch(hello[0].content,/公式|LaTeX|考点|萨姆|题图|选项|资料|汉堡|只解答学习/);
+  assert.ok(hello[0].content.length<100);
+  const past=await messages({...chat,question:'你的身世呢？'});
+  assert.match(past[0].content,/格拉默.*萨姆.*失熵/);
+  assert.doesNotMatch(past[0].content,/银狼|卡芙卡/);
+  const wolf=await messages({...chat,question:'银狼是怎么玩游戏的？'});
+  assert.match(wolf[0].content,/银狼/);
+  assert.doesNotMatch(wolf[0].content,/格拉默/);
+  const pet={...chat.pet,glasses:true,quiet:true,recent:'pat',burgers:3,streak:4,done:8,course:'devices',other:'无关文字'};
+  const info=(await messages({...chat,pet,question:'看看状态和进度'}))[0].content;
+  assert.match(info,/戴墨镜.*安静.*摸头.*3个汉堡.*连对4题.*微电子器件物理.*提交8题/);
+  assert.doesNotMatch(info,/无关文字/);
+  const math=await messages({...chat,question:'给我讲一下求导公式'});
+  assert.match(math[0].content,/LaTeX/);
+  const turns=Array(2).fill({q:'问'.repeat(500),a:'答'.repeat(900)});
+  const follow=await messages({...chat,turns});
+  assert.equal(follow.length,6);
+  assert.ok(follow[1].content.length<=160&&follow[2].content.length<=180);
+  const explain=await messages({...query,intent:'explain',turns});
+  assert.equal(explain.length,2);
+  assert.match(explain[0].content,/首行给答案.*推导.*逐项.*考点.*易错/);
+  assert.doesNotMatch(explain[0].content,/银狼|恐龙|闲聊/);
+  const hint=await messages({...query,intent:'hint',turns});
+  assert.equal(hint.length,2);
+  assert.match(hint[0].content,/绝不透露答案/);
+  assert.doesNotMatch(hint[0].content,/首行给答案|逐项/);
+  assert.equal((await messages({...query,turns})).length,4);
+  assert.match((await messages({...query,intent:'page'}))[0].content,/复习建议/);
+});
+
+test('拒绝给聊天夹带题目或伪造状态，旧网页手输聊天也不会将题图或历史传给模型',async()=>{
+  const {run,calls}=api();
+  const chat={action:'ask',model,revision,intent:'chat',question:'陪我说会儿话'};
+  const pet={glasses:true,quiet:false,burgers:0,streak:1};
+  const images=['data:image/jpeg;base64,/9j/AAAA'];
+  for(const extra of [{context:'题干'},{images},{intent:'other'},{intent:'follow'},
+    ...[{course:'伪造课程'},{recent:'其他指令'},{done:-4},{burgers:1.4},{glasses:'true'}].map(x=>({pet:{...pet,...x}}))]){
+    assert.equal((await run({...chat,...extra})).status,400);
+  }
+  assert.ok(calls.every(c=>c.url.endsWith('/user')));
+  assert.equal((await run({...query,intent:undefined,question:chat.question,images,turns:[{q:'旧题',a:'旧解析'}]})).status,200);
+  const messages=calls.at(-1).body.messages;
+  assert.equal(messages.length,2);
+  assert.equal(messages.at(-1).content,chat.question);
+  assert.doesNotMatch(JSON.stringify(messages),/旧题|题目|旧解析|base64/);
 });

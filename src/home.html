@@ -199,7 +199,7 @@ $('help').onclick=()=>popup('使用帮助',`
   <details><summary>如何查看错题？</summary><p>提交后答错的题会自动收录到该课程的错题集。重新答对后会标为已订正。</p></details>
   <details><summary>如何跨设备同步和备份？</summary><p>在两台设备上登录同一账号，进入课程，看到「已同步」后再换设备。游客进度只存在本机。可在课程右上角的保存菜单导入或导出备份。</p></details>
   <details><summary>怎么和流萤互动？</summary><p>点一下流萤就能摸摸头、喂汉堡，或看她喷火。打字和点选答案时她也会跟着动。用手指或鼠标拖动她，键盘聚焦后也可以用方向键移动。陪伴和答题反馈都在本机完成。</p></details>
-  <details><summary>怎么请 AI 讲题？</summary><p>登录后点伙伴菜单里的「AI 答疑」，用自己的 API 密钥绑定模型。点「一键讲题」会发送当前题面并由服务商计费。只想要提示或想先查看题面，可以从伙伴菜单提问。</p></details>`);
+  <details><summary>怎么和流萤聊天或请她讲题？</summary><p>登录后点「AI 聊天与答疑」，用自己的 API 密钥绑定模型。输入文字后，点「聊天」不附题面，点「问本题」附上题面。「一键讲题」先给答案再分析，想自己解题可选「只给提示」。发送消息由服务商计费。</p></details>`);
 $('account').innerHTML=icon('user')+'登录同步';
 $('account').onclick=()=>popup('登录同步','<p>请在联网时通过 HTTPS 打开网站并登录。当前仍可在本机练习和保存进度。</p>');
 if(location.protocol!=='file:'&&window.isSecureContext){
