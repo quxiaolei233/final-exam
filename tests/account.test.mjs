@@ -223,3 +223,30 @@ test('已登录时直达 MOS 专练，首轮同步不跳回原测验，也不创
   assert.equal(await page.locator('#stem .iv').count(),1);
   assert.equal(await page.evaluate(()=>runs.C2.picks['M72-1'].text),'草稿');
 });
+
+test('首页登录后从快捷入口打开账号记录，返回首页可退出',async t=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const rows=new Map(),pc=await device(t,browser,rows,1210),phone=await device(t,browser,rows,375);
+  await login(pc);
+  await pc.click('[data-unit=FW]');
+  await action(pc,'flag');
+  await synced(pc);
+  await phone.click('.home');
+  await phone.locator('#account[data-state]').waitFor();
+  await phone.click('#account');
+  await phone.fill('[name=email]','alice@example.org');
+  await phone.fill('[name=password]','test-only');
+  await phone.click('#auth [type=submit]');
+  await phone.locator('#account:has-text("我的账号")').waitFor();
+  await phone.click('[data-open=history]');
+  await phone.locator('.destinations a').nth(1).click();
+  await synced(phone);
+  await action(phone,'record');
+  await phone.locator('.flagged').waitFor();
+  await phone.click('.home');
+  await phone.locator('#account:has-text("我的账号")').waitFor();
+  await logout(phone);
+  await phone.click('.writing');
+  await phone.locator('.original').first().waitFor();
+});

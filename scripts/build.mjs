@@ -1,7 +1,30 @@
-// 一个公共模板，输出各自可以离线打开的单文件。线上继续按需加载账号模块。
+// 首页与两门课共用导航、弹窗和宠物。课程页可单独下载，在线时按需加载账号模块。
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 const file=path=>new URL('../'+path,import.meta.url);
 const read=path=>readFileSync(file(path),'utf8');
+const logo=read('assets/logo.svg').trim();
+const symbol=(id,svg)=>svg.replace('<svg ',`<symbol id="${id}" `).replace('</svg>','</symbol>');
+const shared={
+  favicon:'data:image/svg+xml;base64,'+Buffer.from(logo).toString('base64'),
+  symbol:symbol('mascot',logo)+symbol('nailong',read('assets/nailong.svg')),
+  base:read('src/base.css'),
+  ui:read('src/ui.js'),
+  pet:read('src/pet.html'),
+  petStyle:read('src/pet.css'),
+  petScript:read('src/pet.js')
+};
+function build(template,path,values){
+  const fields={...shared,...values};
+  const html=read('src/'+template).replace(/{{(\w+)}}/g,(_,name)=>{
+    if(!Object.hasOwn(fields,name))throw Error('未定义的模板变量 '+name);
+    return fields[name];
+  });
+  if(process.argv.includes('--check')){
+    if(html!==read(path))throw Error(path+' 需要运行 npm run build 更新');
+  }else writeFileSync(file(path),html);
+}
+const cover=name=>'data:image/svg+xml;base64,'+Buffer.from(read('assets/'+name+'.svg')).toString('base64');
+build('home.html','index.html',{devices:cover('devices'),writing:cover('writing')});
 for(const [key,title,credit] of [
   ['writing','论文写作与学术规范','郑倍雄 · '],
   ['devices','微电子器件物理','']
@@ -10,13 +33,6 @@ for(const [key,title,credit] of [
     const path=part==='bank'?key:'devices-mos';
     return read('src/'+path+'.json').trim().replaceAll('<','\\u003c');
   });
-  const values={title,credit,code,css:key==='devices'?read('src/devices.css'):''};
-  const html=read('src/course.html').replace(/{{(\w+)}}/g,(_,name)=>values[name]);
-  const path=title+'/index.html';
-  if(process.argv.includes('--check')){
-    if(html!==read(path))throw Error(path+' 需要运行 npm run build 更新');
-  }else{
-    mkdirSync(file(title),{recursive:true});
-    writeFileSync(file(path),html);
-  }
+  if(!process.argv.includes('--check'))mkdirSync(file(title),{recursive:true});
+  build('course.html',title+'/index.html',{title,credit,code,css:key==='devices'?read('src/devices.css'):''});
 }

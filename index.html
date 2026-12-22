@@ -3,123 +3,658 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#faf9f5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<meta name="theme-color" content="#f5f5f7">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' https://benvhmxlsaxguwfacjyu.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMyIDEzOCAxMTYwIDk2MyIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InBpbGxvdyIgY3g9Ii40MiIgY3k9Ii4zIiByPSIuODYiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjYTZlMmZmIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iIzhlZDNmOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzcxYzNmNCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZ29sZCIgY3g9Ii40OCIgY3k9Ii41MSIgcj0iLjU3Ij4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmZGE0ZSIvPjxzdG9wIG9mZnNldD0iLjc5IiBzdG9wLWNvbG9yPSIjZmZkNzQ5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZkMTQzIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiYWNrIiB4MT0iLjEiIHgyPSIuOTMiIHkxPSIuNTYiIHkyPSIuNzgiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZjVhMzExIi8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI2ZmYzUzMSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZGE0YiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icGF3cyIgeDE9Ii4wNiIgeDI9Ii45NCIgeTE9Ii4yOCIgeTI9Ii42OSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiNlNzkwMDQiLz48c3RvcCBvZmZzZXQ9Ii4zNCIgc3RvcC1jb2xvcj0iI2ZmYjMxYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZDc0NyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9InNvZnQtZWRnZSIgeD0iLS4zIiB5PSItLjM1IiB3aWR0aD0iMS42IiBoZWlnaHQ9IjEuNyIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KICAgICAgPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTMiLz4KICAgIDwvZmlsdGVyPgogICAgPHBhdGggaWQ9InNub3JlIiBkPSJtODM2IDM1MCA2Mi0xMy00NyA4NyA2MC0xM20zNy0xODQgODctMTctNjkgMTE2IDc5LTE0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2RlZnM+CiAgPHBhdGggZmlsbD0idXJsKCNwaWxsb3cpIiBkPSJNMTc0IDk3NEM3IDg1OCAxOSA2MjIgMTk3IDQ2NyAzMzcgMzQ1IDU5MiAyNjIgNzg3IDQzNGM0MCAzNiA5MCA0MCAxNDUgNzIgMTQ0IDgzIDE5OSAyNTggMTQ3IDM3My02OCAxNTMtMzMyIDE1MS00NjQgMTY4LTE5MyAyNS0zMzAgNy00NDEtNzNaIi8+CiAgPHBhdGggZmlsbD0iIzE4OWVlOSIgb3BhY2l0eT0iLjM1IiBmaWx0ZXI9InVybCgjc29mdC1lZGdlKSIgZD0iTTIxNCA5MjZDMTA4IDczOSAyNDkgNDcyIDQ5NiA0NDJxMjI4LTQ2IDM1MyAxMzBjOTQgMTI5IDIwOSA4NSAyMjggMjcyLTk1IDE2MC0zODIgMTM1LTUwMiAxNjZxLTI0OCA2Mi0zNjEtODRaIi8+CiAgPHBhdGggZmlsbD0idXJsKCNiYWNrKSIgZD0iTTkyNyA4NTVxMjMwLTY3IDIzNSA4MGM3IDExMy0xMTIgMTI2LTI0MCA4NloiLz4KICA8cGF0aCBmaWxsPSIjYTY1NDAzIiBkPSJNMTEyMiA4NzljMTYtMTUgNDEgMTMgMzIgMjlzLTQ4IDEtMzItMjltMjYgNTFjMjctMyAzMCA0NiAyIDQzLTE4LTItMjItNDAtMi00M20tNSA2MWMyMSAxMSAwIDQ1LTIwIDM2LTE5LTkgNy00NCAyMC0zNiIvPgogIDxwYXRoIGZpbGw9InVybCgjZ29sZCkiIGQ9Ik03NzIgNjgyYzEyMy0yNyAyNzMgNDcgMjg2IDE5MyAxMSAxMTktMTA1IDIyMy0yNjYgMTQxWiIvPgogIDxwYXRoIGQ9Ik04MDYgNjc4cTEwMy0xOCA2MSAyMTctNSA3OS02NSAxMjdsLTgxLTM2WiIgZmlsbD0iI2ZmYWUxMyIgZmlsdGVyPSJ1cmwoI3NvZnQtZWRnZSkiLz4KICA8cGF0aCBmaWxsPSJ1cmwoI2dvbGQpIiBkPSJNMTc1IDcyN0MxNzQgNTUxIDM0OCA0MjUgNTIzIDQxNmMxODYtOSAzMjQgMTc1IDMxMCAzMzAtMTggMTk4LTQyNCAzNTEtNTY4IDIxMy02MC01Ny05MC0xNDItOTAtMjMyWiIvPgogIDxwYXRoIGZpbGw9InVybCgjcGF3cykiIGQ9Ik0yMTkgODg1YzEzMyAyMyAxNjAgMTEwIDEwOCAxMjVsLTg3LTIzWiIvPgogIDxwYXRoIGZpbGw9InVybCgjZ29sZCkiIGQ9Ik0yMTYgODg1Yy01OSAzNS03MSAxMzIgMzUgMTQ1IDEwMyAxMyAxMTItNzUgMTAtMTEzLTM5LTE1LTUxLTIxLTQ1LTMyWiIvPgogIDxwYXRoIGZpbGw9IiNhNzU1MDMiIGQ9Ik0zMjEgOTY5YzI1LTIgMzIgMzggNyA0MnMtMzYtNDAtNy00Mm0tNDYgMjZjMjctMTMgNDEgMjcgMTMgMzhzLTM1LTI5LTEzLTM4Ii8+CiAgPHBhdGggZmlsbD0idXJsKCNwYXdzKSIgZD0iTTUyNiA5ODljLTItOTQgMTgwLTEyMiAyMzgtMTQwbC0xMDEgMTEyWiIvPgogIDxwYXRoIGZpbGw9InVybCgjZ29sZCkiIGQ9Ik03NTggODQ5Yy00MCA1NS0yMjUgNjYtMjI2IDE0OS0yIDEwNCAxNzcgOTMgMjYwIDM2IDc4LTU0IDEwNi0xNDUgMTktMjcyWiIvPgogIDxwYXRoIGZpbGw9IiNhNzU1MDMiIGQ9Ik01NTQgOTMzYzI0IDgtNCA0Ni0yMiAzNC0xNi0xMSA2LTM4IDIyLTM0bS0yNCA0NWMyMi0xMCAzNyAzMyAxMSA0MXMtMzItMzMtMTEtNDFtMTcgNDZjMTYtMjIgNTMgOCAzMSAyOC0xNiAxNS00My0xMi0zMS0yOCIvPgogIDxwYXRoIGZpbGw9IiM0MTIxMTYiIGQ9Ik0yODEgODM5Yy02LTE0IDYtMjUgMTktMTkgMzEgMTUgNjQgNyA3OC0zMSA0LTEyIDIzLTEyIDI1IDQgNCAzMC0zMSA2Ni03MSA2Ny0yNiAwLTQ1LTEwLTUxLTIxbTI4NC0xMTFjLTYtMTMgMy0yNSAxNi0yMCA0MCAxOCA3MiA1IDg4LTMxIDctMTYgMzAtOSAyNyAxMC03IDU4LTEwNiA4NS0xMzEgNDEiLz4KICA8cGF0aCBkPSJNNDcwIDgzMWMyNCAxNSA2MCAxIDcwLTI5IiBzdHJva2U9IiNhZDU1MDAiIHN0cm9rZS13aWR0aD0iMTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDx1c2UgaHJlZj0iI3Nub3JlIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOTAiLz4KICA8dXNlIGhyZWY9IiNzbm9yZSIgc3Ryb2tlPSIjMzc3ZmVjIiBzdHJva2Utd2lkdGg9IjMwIi8+CiAgPHBhdGggZD0ibTk0OCAyMjcgODctMTctNjkgMTE2IDc5LTE0IiBzdHJva2U9IiMzNzdmZWMiIHN0cm9rZS13aWR0aD0iNDAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=">
 <title>选择课程 · 期末自测</title>
+<!-- 由 src/home.html 生成，请运行 npm run build 更新。 -->
 <style>
-:root{--paper:#faf9f5;--ink:#292721;--muted:#706d63;--line:#e3dfd5;--clay:#b65030;
-  --serif:Georgia,"Songti SC","Noto Serif CJK SC","SimSun",serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
-header{border-bottom:1px solid var(--line)}
-.wrap{width:min(1000px,91%);margin:auto}
-.bar,.brand,.intro,footer,.enter{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.bar{min-height:76px;font-size:14px;color:var(--muted)}
-.brand{color:var(--ink);font:700 23px var(--serif);letter-spacing:-.04em}
-h1,h2,p{margin:0}
-h1,h2{font-family:var(--serif);letter-spacing:-.03em}
-h1{font-size:clamp(29px,4vw,40px)}
-.intro{margin:clamp(36px,7vh,76px) 0 26px;align-items:baseline}
-.intro p{color:var(--muted);font-size:15px}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:26px}
-a{--accent:#236758;display:flex;flex-direction:column;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fffefa;box-shadow:0 5px 18px #4b3e2206;transition:border-color .16s,box-shadow .16s}
-a:focus-visible,a:hover{border-color:var(--accent);box-shadow:0 6px 20px #4b3e2210}
-.cover{height:clamp(148px,18vw,192px);display:grid;place-items:center;background-color:#e5eee9;background-image:radial-gradient(#92b6a766 1px,transparent 1px);background-size:16px 16px;border-bottom:1px solid #2927210c}
-.cover svg{height:100%;max-width:100%;width:350px}
-.writing{--accent:var(--clay)}
-.writing .cover{background-color:#f7eade;background-image:repeating-linear-gradient(0deg,transparent 0 21px,#cb967e38 21px 22px);background-size:auto}
-.copy{display:flex;flex:1;flex-direction:column;padding:26px 30px 24px}
-h2{font-size:clamp(21px,2.6vw,27px);line-height:1.4}
-.copy p{margin:9px 0 24px;font-size:15px;color:#625f56}
-.enter{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
-.enter b{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600;color:var(--accent)}
-.enter svg{width:21px;height:21px;transition:transform .16s}
-a:hover .enter svg{transform:translateX(3px)}
-footer{justify-content:center;color:var(--muted);font-size:14px;margin:32px auto}
-@media(max-width:740px){
- .wrap{width:min(91%,500px)}.bar{min-height:60px;font-size:13px}.brand{font-size:19px;gap:6px}.brand svg{width:33px}
- .intro{margin:22px 0 18px;display:block}.intro p{font-size:14px}
- nav{grid-template-columns:1fr;gap:16px}.cover{height:110px}.cover svg{width:206px}
- .copy{padding:16px 20px 14px}.copy p{margin:6px 0 14px;font-size:14px}
- .enter{padding-top:12px;font-size:13px}.enter b{font-size:14px}footer{font-size:13px;margin:20px auto}
+:root{
+  --paper:#f5f5f7;--panel:#fff;--ink:#1d1d1f;--muted:#68686d;--dim:#494950;
+  --line:#e5e5ea;--soft:#f5f5f7;--blue:#0066cc;--tint:#eaf3ff;--focus:#0071e3;
+  --red:#b32c29;--rose:#fff0ef;--green:#127444;--mint:#e6f7ed;
+  --shadow:0 2px 5px #00000004,0 5px 20px #18294809;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif
 }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 var(--sans);overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3,.brand{font-weight:680;letter-spacing:-.025em}
+h1{font-size:clamp(30px,3.1vw,40px);line-height:1.3}
+h2{font-size:22px;line-height:1.45}
+h3{font-size:17px}
+button,summary,label{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{font:inherit;font-weight:500;color:inherit;border:none;border-radius:99px;background:none;display:inline-flex;gap:7px;align-items:center;justify-content:center;line-height:1.45;padding:10px 18px;min-height:42px;transition:background .16s,color .16s,border-color .16s}
+button:disabled{opacity:.43;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+.btn{background:var(--panel);border:1px solid #d2d2d7}
+.btn:hover:not(:disabled){border-color:#8d8d91}
+.quiet:hover:not(:disabled){background:#00000008}
+.fill{background:var(--ink);color:white}
+.fill:hover:not(:disabled){background:#38383b}
+.primary{background:#0071e3;color:white}
+.primary:hover:not(:disabled){background:#0066cc}
+.quiet{color:var(--dim);padding:7px 10px;min-height:36px;font-size:14px}
+.active,.accent{color:var(--blue)}
+.small{font-size:13px}
+.muted,small{color:var(--muted)}
+.wide{width:100%}
+.icon{width:18px;height:18px;flex:none;vertical-align:middle}
+:focus-visible,label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
+main:focus,.feedback:focus{outline:none}
+.wrap{width:min(1120px,90%);margin-inline:auto}
+.row,.bar,.between,.tools,.brand,nav,.kicker,.heading,.meta,.info,.legend,.lead{display:flex;align-items:center;gap:10px}
+.between,.bar,.heading,.kicker{justify-content:space-between}
+.tools,.info,.row,.meta{flex-wrap:wrap}
+header{background:rgba(255,255,255,.85);border-bottom:1px solid #00000009}
+.bar{min-height:66px;display:grid;grid-template-columns:1fr auto 1fr}
+.brand{color:var(--ink);font-size:20px;white-space:nowrap;text-decoration:none;justify-self:start;gap:9px}
+.brand svg{width:46px;height:40px}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+dialog{border:0;color:var(--ink);background:var(--panel);border-radius:25px;width:min(92vw,484px);padding:27px 29px;box-shadow:0 24px 100px #11173330;max-height:90dvh}
+dialog::backdrop{background:#16171c55;backdrop-filter:blur(5px)}
+dialog .between{margin-bottom:16px}
+dialog p{margin:10px 0;color:var(--dim)}
+dialog .tools{margin-top:22px;justify-content:flex-end}
+dialog .quiet{padding:6px}
+dialog [data-action=close].quiet{background:var(--soft);min-height:32px;min-width:32px}
+#auth label,.replace{display:block;margin:12px 0;color:var(--dim);font-size:14px}
+#auth input,#lookup{display:block;width:100%;background:var(--panel);margin-top:4px;padding:12px;font:16px var(--sans);color:var(--ink);border-radius:12px;border:1px solid #c5c5ca}
+#auth .primary{margin-top:8px}
+#auth [role=alert]:empty{display:none}
+#auth [role=alert]{color:var(--red);font-size:14px}
+#auth .quiet{margin-top:6px}
+@media(max-width:540px){
+  .brand{gap:6px;font-size:18px}.brand svg{width:38px;height:34px}
+  dialog{padding:21px 19px}dialog h2{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+.bar nav{height:100%;gap:38px}
+.bar nav>*{display:flex;align-items:center;padding:0;font-size:15px;height:100%;text-decoration:none;color:var(--dim);font-weight:500}
+.bar nav>*:hover,.bar nav [aria-current]{color:var(--blue)}
+.bar nav [aria-current]{font-weight:650}
+.utilities{display:flex;align-items:center;justify-self:end;gap:15px}
+.utilities button{font-size:14px;padding:0 3px;min-width:34px}
+.utilities button:hover{color:var(--blue)}
+.utilities .icon{width:21px;height:21px}
+.utilities>span{width:1px;height:18px;background:#d8d8de}
+.intro{display:flex;align-items:center;justify-content:space-between;margin:clamp(44px,6vh,68px) 0 32px;gap:10px}
+h1{font-size:clamp(36px,3.8vw,50px);letter-spacing:-.045em;line-height:1.25}
+h1 span{color:#818186}
+.term{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px;margin-top:14px}
+.courses,.shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.cover,.shortcut{transition:transform .3s cubic-bezier(.2,.65,.35,1),box-shadow .3s;box-shadow:var(--shadow)}
+.cover{position:relative;width:100%;min-width:0;isolation:isolate;display:block;overflow:hidden;border-radius:26px;text-decoration:none;color:var(--ink);padding:6.1%;aspect-ratio:1.4;min-height:295px}
+.devices{background:linear-gradient(152deg,#eff7ff 0%,#d4eaff 95%);--accent:#006ad8}
+.writing{background:linear-gradient(152deg,#f5f1ff 0%,#e6dcff 95%);--accent:#7245ce}
+.cover img{position:absolute;bottom:0;left:0;width:100%;z-index:-1}
+.cover h2{font-size:clamp(23px,2.3vw,31px);letter-spacing:-.026em;line-height:1.3}
+.cover p{font-size:clamp(14px,1.2vw,16px);margin-top:7px;color:#515462}
+.enter{display:flex;align-items:center;gap:2px;font-size:15px;font-weight:550;margin-top:14px;color:var(--accent)}
+.enter .icon{width:16px;height:16px;stroke-width:2;transition:transform .2s}
+@media(hover:hover){
+  .cover:hover,.shortcut:hover{transform:translateY(-4px);box-shadow:0 12px 28px #11264312}
+  .cover:hover .enter .icon{transform:translateX(4px)}
+}
+.quick{margin:39px 0 18px;font-size:26px}
+.shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.shortcut{border-radius:20px;background:white;padding:23px 24px;justify-content:flex-start;gap:16px;text-align:left}
+.shortcut b{display:block;font-size:18px;font-weight:630;line-height:1.4;margin-bottom:4px}
+.shortcut small{display:block;font-size:14px;font-weight:400}
+.shortcut>.icon{margin-left:auto;color:#85858b}
+.tile{display:grid;place-items:center;width:50px;height:50px;border-radius:15px;flex:none}
+.tile .icon{width:27px;height:27px;stroke-width:1.65}
+[data-open=top] .tile{color:#087bf2;background:#e7f3ff}
+[data-open=exam] .tile{color:#8a50e6;background:#f2ebff}
+[data-open=review] .tile{color:#e66719;background:#fff1e5}
+footer{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;font-size:13px;color:var(--muted);margin:40px auto 76px}
+.destinations{display:grid;gap:8px;margin-top:14px}
+.destinations a{display:flex;gap:10px;align-items:center;background:var(--soft);color:var(--ink);font-weight:550;text-decoration:none;border-radius:14px;padding:14px}
+.destinations a:hover{background:var(--tint)}
+.destinations small{display:block;font-size:13px;font-weight:400}
+.destinations a>.icon:first-child{color:var(--blue);width:22px;height:22px}
+.destinations a>.icon:last-child{margin-left:auto}
+details{padding:12px 0;border-top:1px solid var(--line)}
+details summary{font-weight:600}
+details p{font-size:14px}
+@media(max-width:1000px){
+  .wrap{width:93%}.bar nav{gap:24px}
+  .cover{aspect-ratio:1.33;padding:6%}.courses,.shortcuts{gap:15px}
+  .cover img{bottom:-4%}.enter{margin-top:8px}
+  .shortcut{padding:18px 15px;gap:10px}.shortcut small{font-size:13px}
+  .tile{width:43px;height:43px;border-radius:13px}
+}
+@media(max-width:780px){
+  .wrap{width:min(91%,550px)}
+  .bar{display:flex;flex-wrap:wrap;gap:0;padding-top:8px}
+  .bar nav{order:3;width:100%;height:46px;justify-content:space-between}
+  .bar nav>*{font-size:14px}
+  .utilities{gap:10px}
+  .intro{margin:29px 0 21px;display:block}
+  h1{font-size:clamp(27px,7.45vw,39px)}
+  .term{margin-top:8px;font-size:13px;gap:5px}.term .icon{width:15px;height:15px}
+  .courses,.shortcuts{grid-template-columns:1fr}
+  .cover{border-radius:21px;min-height:234px;aspect-ratio:1.38}
+  .cover h2{font-size:clamp(21px,5.9vw,28px)}.cover p{margin-top:4px;font-size:14px}
+  .cover img{bottom:0}.enter{font-size:14px;margin-top:7px}
+  .quick{margin:27px 0 13px;font-size:22px}
+  .shortcuts{gap:10px}.shortcut{border-radius:17px;padding:15px 18px;gap:14px}.shortcut b{font-size:16px;margin-bottom:2px}
+  footer{margin:25px auto 85px;font-size:12px}
+}
+@media(max-width:445px){
+  .cover{aspect-ratio:1.32}.cover p{font-size:13px}
+  .utilities{gap:5px}.utilities>span{margin:0 5px}
+}
+#companion{position:fixed;z-index:5;right:20px;bottom:max(20px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+.pet-slot{display:none}
+#pet{position:relative;display:block;width:86px;aspect-ratio:1.2;padding:0;cursor:grab;touch-action:none;-webkit-touch-callout:none}
+.catalog #pet{width:104px}
+#pet:active,#pet.dragging{cursor:grabbing;transform:none}
+#pet svg{display:block;width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 4px 5px #243c6920);transform-origin:50% 90%;animation:breathing 3.6s ease-in-out infinite}
+#pet .sitting,#companion.awake .sleeping,#pet.dragging .sleeping{display:none}
+#companion.awake .sitting,#pet.dragging .sitting{display:inline}
+#companion.awake #pet svg{animation:hop .44s ease-out}
+#pet.dragging svg{animation:none;transform:rotate(9deg)}
+#companion.quiet #pet svg{animation:none}
+#pet-treat{position:absolute;pointer-events:none;width:24%;left:51%;top:33%;opacity:0}
+#pet-treat .heart,#pet-treat.pat .biscuit{display:none}
+#pet-treat.pat .heart{display:block}
+#pet-treat.pat{left:20%;top:21%;animation:love .95s ease-out}
+#pet-treat.feed{animation:snack .85s ease-in}
+@keyframes love{0%{transform:scale(.3)}25%{opacity:1}75%{opacity:1}100%{transform:translate(-65%,-95%) rotate(-15deg)}}
+@keyframes snack{0%{transform:translate(60%,115%) rotate(-90deg)}20%,72%{opacity:1}100%{transform:scale(.1)}}
+#companion #pet .paw,#companion.mini #pet svg:first-child{display:none}
+#companion.mini #pet{width:40px;height:40px;min-height:40px;background:#fff;box-shadow:0 2px 14px #1214281c}
+#companion.mini #pet .paw{display:block;width:21px;height:21px;margin:auto;animation:none;filter:none;color:#477cb5}
+#pet-pop{position:fixed;width:max-content;max-width:min(230px,90vw);border-radius:19px;background:#fff;box-shadow:0 5px 28px #1618371c;border:1px solid #0000000a;padding:10px 15px;font-size:14px;color:var(--ink);line-height:1.55}
+#pet-pop:has(#pet-menu[hidden]){pointer-events:none}
+#pet-menu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px}
+#pet-menu button{background:var(--soft);font-size:13px;min-height:34px;padding:6px 10px}
+#pet-menu button:hover{background:var(--tint);color:var(--blue)}
+[data-pet=reset]{grid-column:span 2}
+@keyframes breathing{50%{transform:translateY(-2px) scale(1.012,1.04)}}
+@keyframes hop{35%{transform:translateY(-12%) rotate(-5deg)}70%{transform:scale(1.05,.95)}}
+@media(max-width:1280px){
+  #companion{right:10px;bottom:12px}
+  #pet{width:66px}.catalog #pet{width:82px}
+  .pet-slot{display:block;width:48px;height:40px;flex:none}
+  #companion.docked #pet{width:48px}
+  #sheet .sheetTitle{position:sticky;top:-18px;background:white;z-index:1}
+}
+@media(max-width:800px){
+  #companion{right:6px;bottom:max(8px,env(safe-area-inset-bottom))}
+  #pet{width:52px}.catalog #pet{width:64px}
+  .mobileBar .muted{white-space:nowrap}
+}
+
 </style>
 </head>
-<body>
-<header><div class="wrap bar">
-  <div class="brand">
-    <svg width="40" height="38" viewBox="0 0 44 40" aria-hidden="true">
-      <path d="M1 9Q12 6 21 14Q27 6 42 6L41 32Q31 31 22 36Q13 31 3 34Z" fill="#d97757"/>
-      <path d="M5 5Q15 4 21 12L22 33Q15 27 6 29ZM22 33Q30 26 39 27L38 3Q26 4 21 12Z" fill="#fcf7ee" stroke="#33291f" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M10 12l7 3m-6 3 6 2m10-3 3 2 5-9" fill="none" stroke="#c46242" stroke-width="2.2" stroke-linecap="round"/>
-    </svg>期末自测
+<body class="catalog">
+<svg class="symbols" aria-hidden="true"><symbol id="mascot" xmlns="http://www.w3.org/2000/svg" viewBox="32 138 1160 963" fill="none">
+  <defs>
+    <radialGradient id="pillow" cx=".42" cy=".3" r=".86">
+      <stop stop-color="#a6e2ff"/><stop offset=".7" stop-color="#8ed3f8"/><stop offset="1" stop-color="#71c3f4"/>
+    </radialGradient>
+    <radialGradient id="gold" cx=".48" cy=".51" r=".57">
+      <stop stop-color="#ffda4e"/><stop offset=".79" stop-color="#ffd749"/><stop offset="1" stop-color="#ffd143"/>
+    </radialGradient>
+    <linearGradient id="back" x1=".1" x2=".93" y1=".56" y2=".78">
+      <stop stop-color="#f5a311"/><stop offset=".6" stop-color="#ffc531"/><stop offset="1" stop-color="#ffda4b"/>
+    </linearGradient>
+    <linearGradient id="paws" x1=".06" x2=".94" y1=".28" y2=".69">
+      <stop stop-color="#e79004"/><stop offset=".34" stop-color="#ffb31c"/><stop offset="1" stop-color="#ffd747"/>
+    </linearGradient>
+    <filter id="soft-edge" x="-.3" y="-.35" width="1.6" height="1.7" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <path id="snore" d="m836 350 62-13-47 87 60-13m37-184 87-17-69 116 79-14" stroke-linejoin="round" stroke-linecap="round"/>
+  </defs>
+  <path fill="url(#pillow)" d="M174 974C7 858 19 622 197 467 337 345 592 262 787 434c40 36 90 40 145 72 144 83 199 258 147 373-68 153-332 151-464 168-193 25-330 7-441-73Z"/>
+  <path fill="#189ee9" opacity=".35" filter="url(#soft-edge)" d="M214 926C108 739 249 472 496 442q228-46 353 130c94 129 209 85 228 272-95 160-382 135-502 166q-248 62-361-84Z"/>
+  <path fill="url(#back)" d="M927 855q230-67 235 80c7 113-112 126-240 86Z"/>
+  <path fill="#a65403" d="M1122 879c16-15 41 13 32 29s-48 1-32-29m26 51c27-3 30 46 2 43-18-2-22-40-2-43m-5 61c21 11 0 45-20 36-19-9 7-44 20-36"/>
+  <path fill="url(#gold)" d="M772 682c123-27 273 47 286 193 11 119-105 223-266 141Z"/>
+  <path d="M806 678q103-18 61 217-5 79-65 127l-81-36Z" fill="#ffae13" filter="url(#soft-edge)"/>
+  <path fill="url(#gold)" d="M175 727C174 551 348 425 523 416c186-9 324 175 310 330-18 198-424 351-568 213-60-57-90-142-90-232Z"/>
+  <path fill="url(#paws)" d="M219 885c133 23 160 110 108 125l-87-23Z"/>
+  <path fill="url(#gold)" d="M216 885c-59 35-71 132 35 145 103 13 112-75 10-113-39-15-51-21-45-32Z"/>
+  <path fill="#a75503" d="M321 969c25-2 32 38 7 42s-36-40-7-42m-46 26c27-13 41 27 13 38s-35-29-13-38"/>
+  <path fill="url(#paws)" d="M526 989c-2-94 180-122 238-140l-101 112Z"/>
+  <path fill="url(#gold)" d="M758 849c-40 55-225 66-226 149-2 104 177 93 260 36 78-54 106-145 19-272Z"/>
+  <path fill="#a75503" d="M554 933c24 8-4 46-22 34-16-11 6-38 22-34m-24 45c22-10 37 33 11 41s-32-33-11-41m17 46c16-22 53 8 31 28-16 15-43-12-31-28"/>
+  <path fill="#412116" d="M281 839c-6-14 6-25 19-19 31 15 64 7 78-31 4-12 23-12 25 4 4 30-31 66-71 67-26 0-45-10-51-21m284-111c-6-13 3-25 16-20 40 18 72 5 88-31 7-16 30-9 27 10-7 58-106 85-131 41"/>
+  <path d="M470 831c24 15 60 1 70-29" stroke="#ad5500" stroke-width="15" stroke-linecap="round"/>
+  <use href="#snore" stroke="#fff" stroke-width="90"/>
+  <use href="#snore" stroke="#377fec" stroke-width="30"/>
+  <path d="m948 227 87-17-69 116 79-14" stroke="#377fec" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>
+</symbol><symbol id="nailong" xmlns="http://www.w3.org/2000/svg" viewBox="10 23 126 111" fill="none">
+  <defs>
+    <radialGradient id="nl-seat" cx=".67" cy=".18" r=".84">
+      <stop stop-color="#c3ffff"/><stop offset=".46" stop-color="#b5f5ff"/>
+      <stop offset=".79" stop-color="#a4dafe"/><stop offset="1" stop-color="#b7eaff"/>
+    </radialGradient>
+    <radialGradient id="nl-skin" cx=".67" cy=".26" r=".89">
+      <stop stop-color="#fff880"/><stop offset=".45" stop-color="#ffe74b"/>
+      <stop offset=".7" stop-color="#ffcf33"/><stop offset=".93" stop-color="#ffb723"/>
+      <stop offset="1" stop-color="#ffc446"/>
+    </radialGradient>
+    <radialGradient id="nl-cheek" cx=".73" cy=".42" r=".69">
+      <stop stop-color="#fff276"/><stop offset=".6" stop-color="#ffdf3e"/>
+      <stop offset="1" stop-color="#ffbe2c"/>
+    </radialGradient>
+    <radialGradient id="nl-body" cx=".68" cy=".3" r=".79">
+      <stop stop-color="#ffed57"/><stop offset=".53" stop-color="#ffd430"/>
+      <stop offset=".92" stop-color="#ffa517"/><stop offset="1" stop-color="#ffca4f"/>
+    </radialGradient>
+    <radialGradient id="nl-cream" cx=".65" cy=".28" r=".76">
+      <stop stop-color="#fffef3"/><stop offset=".7" stop-color="#fffbd9"/><stop offset="1" stop-color="#ffefaf"/>
+    </radialGradient>
+    <radialGradient id="nl-arm" cx=".38" cy=".78" r=".8">
+      <stop stop-color="#ffda5c"/><stop offset=".65" stop-color="#ffbf27"/><stop offset="1" stop-color="#f49412"/>
+    </radialGradient>
+    <radialGradient id="nl-sole" cx=".62" cy=".36" r=".8">
+      <stop stop-color="#ffde75"/><stop offset=".57" stop-color="#ffc845"/><stop offset="1" stop-color="#ffb22f"/>
+    </radialGradient>
+    <linearGradient id="nl-iris" x1=".3" y1="0" x2=".55" y2="1">
+      <stop stop-color="#633c30"/><stop offset=".5" stop-color="#764735"/><stop offset="1" stop-color="#a4623e"/>
+    </linearGradient>
+    <filter id="nl-blur" x="-.45" y="-.65" width="1.9" height="2.3" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+    <filter id="nl-blend" x="-.3" y="-.5" width="1.6" height="2" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation=".9"/>
+    </filter>
+    <path id="nl-head" d="M60 83C53 78 48 70 48 59 47 42 61 29 79 29 94 29 106 40 110 52 112 57 116 60 116 67 117 76 107 81 96 82 82 84 73 90 60 83Z"/>
+    <g id="nl-foot">
+      <path fill="url(#nl-sole)" d="M-10 3C-9-6-4-13 3-14 10-15 12-8 10-1 8 8 2 14-4 14-9 14-11 9-10 3Z"/>
+      <path fill="#ffb391" d="M-7 6C-6 0-2-4 2-4 6-4 7 0 5 5 3 10-2 13-5 12-7 11-8 9-7 6Z"/>
+      <g fill="#bd711e">
+        <ellipse cx="-5.8" cy="-9" rx="1.8" ry="2.1"/>
+        <ellipse cx="1" cy="-13" rx="1.85" ry="2.1"/>
+        <ellipse cx="8" cy="-12" rx="1.7" ry="2"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- 靠垫和身体的接触阴影 -->
+  <path fill="url(#nl-seat)" d="M12 73C11 44 34 25 64 25 92 23 111 37 122 59 132 79 134 97 118 105 102 115 72 126 45 119 23 114 12 96 12 73Z"/>
+  <path fill="#5e8eab" opacity=".45" filter="url(#nl-blur)" d="M52 43C27 56 45 83 50 90 44 106 52 119 63 119 74 120 98 112 105 105Z"/>
+  <path fill="#726040" opacity=".63" filter="url(#nl-blur)" d="M53 45C41 56 47 75 56 84 62 91 49 108 56 115 60 120 74 119 83 114L73 49Z"/>
+
+  <!-- 仰靠着的身体、肚皮和垂下的手 -->
+  <path fill="url(#nl-arm)" d="M103 78C115 80 123 90 124 100L111 104 99 83Z"/>
+  <path fill="url(#nl-body)" d="M61 80C60 88 57 101 66 114 76 128 94 135 112 121 125 111 121 90 106 81 95 74 77 74 61 80Z"/>
+  <path fill="#e78a0c" opacity=".55" filter="url(#nl-blur)" d="M61 81C62 93 80 94 95 85L106 79Z"/>
+  <path fill="url(#nl-cream)" d="M85 94C83 90 92 86 100 84 110 81 115 86 119 94 122 100 113 101 106 102 95 104 87 101 85 94Z"/>
+  <path fill="#da8114" opacity=".46" filter="url(#nl-blend)" d="M65 90C71 94 77 103 76 112L63 118Z"/>
+  <path fill="url(#nl-arm)" d="M69 90C62 85 56 97 56 108 56 114 58 119 62 118 68 118 72 113 73 107 74 101 72 94 69 90Z"/>
+  <g fill="#c17729">
+    <ellipse cx="62.5" cy="117" rx="1.65" ry="1.45"/>
+    <circle cx="68.4" cy="115" r="1.6"/><circle cx="72" cy="111.4" r="1.55"/>
+  </g>
+
+  <!-- 脚掌朝前 -->
+  <path fill="url(#nl-body)" d="M107 112C109 100 122 95 130 102L119 124C111 123 105 119 107 112Z"/>
+  <use href="#nl-foot" transform="translate(124.4 113) rotate(16) scale(.79 .89)"/>
+  <path fill="url(#nl-skin)" d="M79 114C82 106 96 103 105 107L99 131.8C89 131 76 125 79 114Z"/>
+  <use href="#nl-foot" transform="translate(103 119) rotate(9) scale(.95 .97)"/>
+
+  <!-- 头部与微微鼓起的脸颊 -->
+  <use href="#nl-head" fill="url(#nl-skin)"/>
+  <path fill="url(#nl-cheek)" filter="url(#nl-blur)" d="M71 70C69 64 81 62 89 57 100 52 110 55 114 64 118 75 103 80 92 80 81 81 73 78 71 70Z"/>
+  <path d="M54 46Q65 29 84 31" stroke="#fff89c" stroke-width="2" opacity=".36" filter="url(#nl-blur)"/>
+  <path d="M76 67C82 60 97 56 106 59" stroke="#fff8a9" stroke-width="2.5" opacity=".46" filter="url(#nl-blur)"/>
+  <path d="M84 70.8c3.2 3 9.4 2.1 11-2.5" stroke="#ad5500" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- 双眼跟随头部的透视，眼睑下缘贴着脸颊 -->
+  <path d="M65 57C61 49 75 42 79 54M94 47C94 39 102 38 105 48" stroke="#e8a92a" stroke-width="2" opacity=".6" filter="url(#nl-blend)"/>
+  <path fill="#fffef8" d="M65.9 60.1C61 54.5 65.3 47.8 71.5 47.6 76 47.4 79.5 51.2 79.3 55.4 79.1 57 76.3 56.9 72.4 58.7 69.5 60 67.2 61.5 65.9 60.1Z"/>
+  <path fill="url(#nl-iris)" d="M67.1 60.4C63.4 56.1 66.4 50.1 71.3 49.7 75.4 49.3 78.9 52.5 78.6 56.3 75 56.6 69 60.7 67.1 60.4Z"/>
+  <path fill="#fffef8" d="M94.4 48.9C92.9 45.7 94.3 41.2 98.3 41.1 102.5 41 106.1 46.7 105 50.3 104.4 52.4 102.9 51.7 100.4 51 97.3 50.3 95.1 50.7 94.4 48.9Z"/>
+  <path fill="url(#nl-iris)" d="M95.3 49.8C93.8 45.8 96 42.4 99.2 43.1 102.7 43.9 105.1 48 104 51.3 101.8 51.6 99.4 50.1 95.3 49.8Z"/>
+  <g fill="white">
+    <circle cx="68.6" cy="53.5" r="1.52"/><circle cx="97.8" cy="46.1" r="1.18"/>
+  </g>
+</symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="./index.html"><svg aria-hidden="true"><use href="#mascot"/></svg>期末自测</a>
+    <nav aria-label="主导航">
+      <a aria-current="page" href="./index.html">课程首页</a>
+      <button data-open="history">学习记录</button>
+      <button id="help">使用帮助</button>
+    </nav>
+    <div class="utilities">
+      <button id="search" aria-label="搜索课程和练习" title="搜索课程和练习"></button>
+      <span></span>
+      <button id="account">登录同步</button>
+    </div>
   </div>
-  <span>2026 秋季学期</span>
-</div></header>
+</header>
 <main class="wrap">
-  <div class="intro"><h1>选择课程</h1><p>每门课单独保存答题进度和错题。</p></div>
-  <nav aria-label="课程列表">
-    <a href="./微电子器件物理/" class="devices">
-      <div class="cover">
-        <svg viewBox="0 0 340 190" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
-          <g stroke="#78a698" stroke-width="1.8">
-            <path d="M10 94h49l19-19h47M63 32h23l29 29h33M40 138h31l18-18h30M210 72h39l19-19h30M219 101h65l18 18h26M221 121h25l31 31h17"/>
-            <g fill="#fffefa"><circle cx="10" cy="94" r="4"/><circle cx="63" cy="32" r="4"/><circle cx="40" cy="138" r="4"/><circle cx="298" cy="53" r="4"/><circle cx="328" cy="119" r="4"/><circle cx="294" cy="152" r="4"/></g>
-          </g>
-          <g transform="rotate(-11 170 95)">
-            <rect x="117" y="47" width="119" height="119" rx="14" fill="#29463e" opacity=".14"/>
-            <g id="pins" stroke-width="7" stroke="#283c35">
-              <path d="M130 45V26m16 19V26m16 19V26m16 19V26m16 19V26m16 19V26"/>
-              <path d="M130 45V26m16 19V26m16 19V26m16 19V26m16 19V26m16 19V26" stroke-width="3" stroke="#f1be72"/>
-            </g>
-            <use href="#pins" transform="rotate(90 170 95)"/><use href="#pins" transform="rotate(180 170 95)"/><use href="#pins" transform="rotate(270 170 95)"/>
-            <g stroke="#283c35" stroke-width="2.7">
-              <rect x="113" y="41" width="114" height="114" rx="11" fill="#3e7968"/>
-              <rect x="113" y="36" width="114" height="114" rx="11" fill="#83bcaa"/>
-              <rect x="131" y="54" width="78" height="78" rx="6" fill="#f9fcf3"/>
-              <circle cx="123" cy="46" r="3" fill="#283c35" stroke="none"/>
-              <path d="M144 115h53m-51-52v52" stroke-width="2"/>
-              <path d="M146 115q14-41 32-41l18-1m-50 42q14-26 28-26l22-1m-50 27q12-12 22-12h28" stroke="#267361"/>
-            </g>
-          </g>
-        </svg>
-      </div>
-      <div class="copy"><h2>微电子器件物理</h2><p>26 章练习、跨章测验与课堂测验</p>
-        <div class="enter"><span>含 MOS 专练 · 201 题</span><b>进入课程<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></b></div>
-      </div>
+  <div class="intro">
+    <h1>选择课程，<span>开始练习。</span></h1>
+    <div class="term"><i data-icon="calendar"></i>2026 秋季学期</div>
+  </div>
+  <section class="courses" aria-label="课程列表">
+    <a href="./微电子器件物理/" class="cover devices">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgMjg2IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzaWxpY29uIiB4Mj0iLjciIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZiZmRmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2RjZWVmZiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxwYXRoIGlkPSJwbGF0ZSIgZD0iTS0xMjIgLTMtNyAtNjFRMCAtNjQuNSA3IC02MUwxMjIgLTNRMTI4IDAgMTIyIDNMNyA2MVEwIDY0LjUtNyA2MUwtMTIyIDNRLTEyOCAwLTEyMi0zWiIvPgogICAgPGcgaWQ9InRyYWNlIj4KICAgICAgPHBhdGggZD0iTS0zIDY5IDY4IDEwNWg0Nmw5NCA0N00tNCAxMDhsOTggNDltLTk3LTI5IDM4IDE5djI0bDYxIDMxaDQ4bDU5LTMwTS04IDIwMmg0OGwzMiAxNmg4MGw2Mi0zMU00MyAyODhsMTcwLTg2bS05NyA4NiAxMjctNjRNMTcxIDI4Nmw1Mi0yNmgzMWwzNS0xOE0xNjAgMTIzbC0zMi0xNlY3OUw5NiA2MyIvPgogICAgICA8ZyBmaWxsPSIjZTJmMWZmIj4KICAgICAgICA8ZWxsaXBzZSBjeD0iOTYiIGN5PSI2MyIgcng9IjUiIHJ5PSIzIi8+PGVsbGlwc2UgY3g9Ijk1IiBjeT0iMTU3IiByeD0iNSIgcnk9IjMiLz4KICAgICAgICA8ZWxsaXBzZSBjeD0iMTI0IiBjeT0iMjQ1IiByeD0iNSIgcnk9IjMiLz48ZWxsaXBzZSBjeD0iNzMiIGN5PSIyMTgiIHJ4PSI1IiByeT0iMyIvPgogICAgICA8L2c+CiAgICA8L2c+CiAgICA8cGF0aCBpZD0iY29udGFjdCIgZD0iTTAgMHY4bC04IDR2NmwtNiAzdi04bDgtNFYzWiIgZmlsbD0iI2Y3ZmRmZiIvPgogICAgPGcgaWQ9InJvdyI+CiAgICAgIDx1c2UgaHJlZj0iI2NvbnRhY3QiLz48dXNlIGhyZWY9IiNjb250YWN0IiB4PSIxMiIgeT0iNiIvPjx1c2UgaHJlZj0iI2NvbnRhY3QiIHg9IjI0IiB5PSIxMiIvPgogICAgICA8dXNlIGhyZWY9IiNjb250YWN0IiB4PSIzNiIgeT0iMTgiLz48dXNlIGhyZWY9IiNjb250YWN0IiB4PSI0OCIgeT0iMjQiLz48dXNlIGhyZWY9IiNjb250YWN0IiB4PSI2MCIgeT0iMzAiLz4KICAgICAgPHVzZSBocmVmPSIjY29udGFjdCIgeD0iNzIiIHk9IjM2Ii8+PHVzZSBocmVmPSIjY29udGFjdCIgeD0iODQiIHk9IjQyIi8+PHVzZSBocmVmPSIjY29udGFjdCIgeD0iOTYiIHk9IjQ4Ii8+CiAgICA8L2c+CiAgPC9kZWZzPgogIDxnIHN0cm9rZT0iIzc2YWRlYiIgc3Ryb2tlLXdpZHRoPSIxLjM1IiBvcGFjaXR5PSIuNjkiPgogICAgPHVzZSBocmVmPSIjdHJhY2UiLz48dXNlIGhyZWY9IiN0cmFjZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYwIDApIHNjYWxlKC0xIDEpIi8+CiAgICA8cGF0aCBkPSJtLTUgMjQ0IDM3LTE5IDMwIDE1bTUwNC0xLTM3LTE5LTQxIDIxTTIxMSAyODZsNjktMzUgNjkgMzUiLz4KICAgIDxwYXRoIHN0cm9rZS1kYXNoYXJyYXk9IjMgNiIgZD0iTTE2NSA1NmwzMDYgMTU0TTQ2MyAyMiA5MCAyMTBNMjgwIDE2djIzOCIvPgogIDwvZz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyODAgMTE5KSIgc3Ryb2tlPSIjMjY3NWQ5IiBzdHJva2Utd2lkdGg9IjIuMiI+CiAgICA8dXNlIGhyZWY9IiNwbGF0ZSIgeT0iNjMiIGZpbGw9IiM5ZWNmZmYiIG9wYWNpdHk9Ii4zOCIgc3Ryb2tlPSJub25lIi8+CiAgICA8dXNlIGhyZWY9IiNwbGF0ZSIgeT0iNTAiIGZpbGw9IiM5ZWNjZmYiLz4KICAgIDxwYXRoIGQ9Ik0tMTI1IDM5djExbTI1MC0xMXYxMU0wIDEwMnYxMCIvPgogICAgPHVzZSBocmVmPSIjcGxhdGUiIHk9IjM5IiBmaWxsPSJ1cmwoI3NpbGljb24pIi8+CiAgICA8ZyBzdHJva2Utd2lkdGg9IjEuNTUiPgogICAgICA8dXNlIGhyZWY9IiNyb3ciIHg9Ii0xMTIiIHk9IjQ1IiB0cmFuc2Zvcm09InNjYWxlKC0xIDEpIi8+CiAgICAgIDx1c2UgaHJlZj0iI3JvdyIgeD0iLTExMiIgeT0iNDUiLz4KICAgIDwvZz4KICAgIDxwYXRoIGQ9Ik0tMTI1IDh2MjhtMjUwLTI4djI4TTAgNzR2MjUiIHN0cm9rZS1kYXNoYXJyYXk9IjMgNSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICAgIDx1c2UgaHJlZj0iI3BsYXRlIiB5PSIxNCIgZmlsbD0iI2E3ZDBmZiIvPgogICAgPHBhdGggZD0iTS0xMjUgMHYxNG0yNTAtMTR2MTRNMCA2MnYxNSIvPgogICAgPHVzZSBocmVmPSIjcGxhdGUiIGZpbGw9InVybCgjc2lsaWNvbikiLz4KICAgIDxnIHN0cm9rZS13aWR0aD0iMS42Ij4KICAgICAgPHBhdGggZD0ibS0xMDMgMCA4NyA0NG0tNzItNTEgODggNDRNMTAzIDAgMTYgNDRNODgtNyAwIDM3TS0xMDQtM2w4My00Mm0xMjUgNDJMMjEtNDUiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNSIvPgogICAgICA8dXNlIGhyZWY9IiNwbGF0ZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAtMikgc2NhbGUoLjY2KSIgZmlsbD0iI2I2ZGFmZiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICAgIDwvZz4KICAgIDxwYXRoIGQ9Ik0tODIuNS0xM3YxMW0xNjUtMTF2MTFNMCAyOXYxMCIvPgogICAgPHVzZSBocmVmPSIjcGxhdGUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgLTEzKSBzY2FsZSguNjYpIiBmaWxsPSIjZjhmY2ZmIiBzdHJva2Utd2lkdGg9IjMuMyIvPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMSAuNSAtMSAuNSAwIC00NCkiIHN0cm9rZS13aWR0aD0iMS40NSI+CiAgICAgIDxyZWN0IHdpZHRoPSI2MiIgaGVpZ2h0PSI2MiIgcng9IjIuNyIvPgogICAgICA8cGF0aCBkPSJNMjQgMHYxOGgxN3YyMmgyMU0wIDI1aDEzdjIxaDIydjE2bS0yMi0zMWgyOG02IDl2MjJNMzYgMHY5aDE2djE3aDEwTTAgNTNoMjF2OU0xMyA0NnY3TTcgMHYxM2gxN00yNiAzMXYxNSIvPgogICAgPC9nPgogIDwvZz4KICA8ZyBzdHJva2U9IiM0NDhlZTkiIHN0cm9rZS13aWR0aD0iMS42NSI+CiAgICA8cGF0aCBkPSJNMTM2IDY5djEybS02LTZoMTJtMjUzIDI1aDEwbS01LTV2MTBNMTEyIDE4NWg5bS00LjUtNC41djltMzE5IDM2aDE1bS03LjUtNy41djE1Ii8+CiAgICA8Y2lyY2xlIGN4PSIzNjMiIGN5PSIzMiIgcj0iMy4zIi8+PGNpcmNsZSBjeD0iNzgiIGN5PSIxMzAiIHI9IjMiLz4KICA8L2c+Cjwvc3ZnPgo=" alt="">
+      <h2>微电子器件物理</h2>
+      <p>26 章练习 · 含 MOS 专练 · 201 道题</p>
+      <span class="enter">进入课程<i data-icon="right"></i></span>
     </a>
-    <a href="./论文写作与学术规范/" class="writing">
-      <div class="cover">
-        <svg viewBox="0 0 340 190" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-          <g stroke="#362f27" stroke-width="2.7">
-            <path d="M110 67l125-25 25 106-130 27Z" fill="#332a23" stroke="none" opacity=".12"/>
-            <path d="M88 51l129-26 25 114-130 26Z" fill="#e7b684"/>
-            <g transform="rotate(6 165 94)">
-              <rect x="102" y="32" width="127" height="125" rx="5" fill="#fffdf6"/>
-              <path d="M123 56h50m-50 14h82m-82 13h66m-66 13h73m-73 13h39"/>
-              <path d="M125 132q8-15 12-5t14-4q3 10 12 7l11-2" stroke="#b65030"/>
-              <path d="M191 54l6 5 11-14" stroke="#b65030" stroke-width="4"/>
-            </g>
-            <path d="M173 136l12-30 65-82q12-2 20 14l-65 82Z" fill="#df7956"/>
-            <path d="M173 136l12-30 11 4 9 10Z" fill="#ffedcf"/>
-            <path d="M173 136l5-13 7 7Z" fill="#332a23"/>
-            <path d="M196 110l56-70m-12-5q10 0 20 14"/>
-          </g>
-          <path d="M70 70l-12-8m19-5-6-14m-9 40-16 1m211 23 16-5m-16 19 15 6" stroke="#c36543" stroke-width="3"/>
-        </svg>
-      </div>
-      <div class="copy"><h2>论文写作与学术规范</h2><p>科研论文写作、科研伦理与学术规范</p>
-        <div class="enter"><span>12 份作业 · 2 套期末原卷</span><b>进入课程<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></b></div>
-      </div>
+    <a href="./论文写作与学术规范/" class="cover writing">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgMjg2IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwYXBlciIgeDE9Ii4xNCIgeTE9IjAiIHgyPSIuNyIgeTI9IjEiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjJlY2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYW5kbGUiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiNlZmVhZmYiLz48c3RvcCBvZmZzZXQ9Ii4zIiBzdG9wLWNvbG9yPSIjZmZmIi8+PHN0b3Agb2Zmc2V0PSIuNzUiIHN0b3AtY29sb3I9IiNlNmRjZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjM2FkZmIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cGF0aCBpZD0ic2hlZXQiIGQ9Im0xMTkgODUgMTkwLTQ0cTQtMSA4IDNsMTA1IDEyNXEzLjUgNC0yIDUuNWwtMTkwIDQ0cS01IDEtOC41LTNMMTE2IDkxcS00LTQgMy02WiIvPgogIDwvZGVmcz4KICA8ZyBzdHJva2U9IiNhMTg5ZTgiIHN0cm9rZS13aWR0aD0iMS40IiBvcGFjaXR5PSIuNjUiPgogICAgPHBhdGggZD0iTS0xMCAyMDRDODMgMjM0IDE4NCA2NSAxMTEgMTA5Yy04NiA1MiA5MyAxNjAgMjgyIDEwMnMxMDUtMTMwIDg0LTgyYy0xNyAzOSA0NyA3MSAxMDAgMzMiLz4KICAgIDxwYXRoIHN0cm9rZS1kYXNoYXJyYXk9IjMgNiIgZD0ibTM1IDgzIDQ5NCAxMzlNMjUgMjY1IDQ4OSA0NSIvPgogICAgPHBhdGggZD0iTS0xMCAxNTdRNzggMTEyIDY3IDE4NVQyMDcgMjg3bTI3NC01cS02NS02OCA4OC02OSIgc3Ryb2tlLWRhc2hhcnJheT0iMiA2Ii8+CiAgPC9nPgogIDxnIHN0cm9rZT0iIzgwNTdkNSIgc3Ryb2tlLXdpZHRoPSIyLjIiPgogICAgPHVzZSBocmVmPSIjc2hlZXQiIHk9IjM5IiBmaWxsPSIjY2JiOWZiIiBzdHJva2U9Im5vbmUiIG9wYWNpdHk9Ii40NSIvPgogICAgPHVzZSBocmVmPSIjc2hlZXQiIHk9IjI5IiBmaWxsPSIjZWRlNmZmIi8+CiAgICA8dXNlIGhyZWY9IiNzaGVldCIgeT0iMTgiIGZpbGw9IiNmYWY4ZmYiLz4KICAgIDx1c2UgaHJlZj0iI3NoZWV0IiB5PSIxMCIgZmlsbD0iI2UyZDdmZiIvPgogICAgPHVzZSBocmVmPSIjc2hlZXQiIGZpbGw9InVybCgjcGFwZXIpIi8+CiAgICA8ZyB0cmFuc2Zvcm09Im1hdHJpeCgxIC0uMjMyIC43IC44MyAxMTUgODcpIj4KICAgICAgPHBhdGggZD0iTTIxIDIxaDY0IiBzdHJva2Utd2lkdGg9IjQuNSIvPgogICAgICA8cGF0aCBkPSJNMjEgMzNoNDBNMjEgNTRoNzVNMjEgNjVoNjZNMjEgNzZoNzNNMjEgODdoNTFtLTUxIDIxaDcyTTIxIDExOWg0OSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICAgIDxnIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNCAtNSkgc2NhbGUoLjkwKSI+CiAgICAgICAgPHBhdGggZD0iTTExNSA0M3Y0M2g2MU0xMjUgODZWNjhoMTB2MThtOSAwVjU4aDEwdjI4bTkgMFY0NWgxMHY0MSIgZmlsbD0iI2UxZDZmZiIvPgogICAgICAgIDxwYXRoIGQ9Im0xMjggNTYgMTgtMjAgMTEgNCAxOC0xOW0tMTEgMSAxMS0xIDEgMTAiLz4KICAgICAgPC9nPgogICAgPC9nPgogICAgPHBhdGggZD0iTTMwNCAxNzZjLTI1IDE2LTM5IDExLTQzLTEtNC0xMSAyMS0xNyAxNy00LTYgMTctMzkgMjktODIgMzAtNTQgMS04OS03LTk1IDE3LTggMzEgNjAgOSAyOS01QzkwIDE5NSA0NCAyNTMtNSAyMzciIHN0cm9rZT0iIzkxNjhlNyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMDUgMTc1KSByb3RhdGUoLTQxKSI+CiAgICAgIDxwYXRoIGQ9Ik0wIDBRMjEtNCAzNC0xM2wxMCAxdjI0bC0xMCAxUTIxIDQgMCAwWiIgZmlsbD0iI2ZhZjlmZiIvPgogICAgICA8cGF0aCBkPSJNMCAwaDIxIi8+PGNpcmNsZSBjeD0iMjMiIGN5PSIwIiByPSIyLjYiIGZpbGw9IiM4OTVmZWMiLz4KICAgICAgPHBhdGggZD0iTTM5LTEzIDc5LTE2djMybC00MC0zcS01LTEzIDAtMjZaIiBmaWxsPSIjYzZiMWZmIi8+CiAgICAgIDxwYXRoIGQ9Ik00My04IDc0LTEwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgICA8cGF0aCBkPSJNNzMtMTZRMTMwLTIxIDE4NC0xNmMyMCAyIDM0IDkgMzQgMTZzLTE0IDE0LTM0IDE2cS01NCA1LTExMSAwLTYtMTYgMC0zMloiIGZpbGw9InVybCgjaGFuZGxlKSIvPgogICAgICA8cGF0aCBkPSJNODItMTZxLTYgMTYgMCAzMm05Ni0zMnEtNiAxNyAwIDMybTYtMzJxLTYgMTcgMCAzMiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAgICAgPHBhdGggZD0iTTE5NC04Yy00LTEtNDktNS02Ny0yLTEwIDEtMTEgOC0xIDhsNjggMXE2LTMgMC03WiIgZmlsbD0iI2ZmZiIvPgogICAgPC9nPgogICAgPHBhdGggZD0iTTIwMCAzMXYxNm0tOC04aDE2TTg0IDg0aDEybS02LTZ2MTJtMzYxIDEwMHYxOG0tOS05aDE4TTM2NSAyNDRoMTFtLTUuNS01LjV2MTEiIHN0cm9rZS13aWR0aD0iMS43Ii8+CiAgICA8Y2lyY2xlIGN4PSIzOTQiIGN5PSI0MiIgcj0iMy40IiBzdHJva2Utd2lkdGg9IjEuNiIvPjxjaXJjbGUgY3g9IjQ4OSIgY3k9IjE1OSIgcj0iMy4zIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDwvZz4KPC9zdmc+Cg==" alt="">
+      <h2>论文写作与学术规范</h2>
+      <p>12 份作业 · 2 套期末原卷 · 243 道题</p>
+      <span class="enter">进入课程<i data-icon="right"></i></span>
     </a>
-  </nav>
-  <footer>进入课程后，可登录同一账号在手机和电脑上同步。</footer>
+  </section>
+  <h2 class="quick">快捷入口</h2>
+  <section class="shortcuts" aria-label="快捷入口">
+    <button class="shortcut" data-open="top">
+      <span class="tile"><i data-icon="book"></i></span>
+      <span><b>章节练习</b><small>按章节巩固知识点</small></span><i data-icon="right"></i>
+    </button>
+    <button class="shortcut" data-open="exam">
+      <span class="tile"><i data-icon="clock"></i></span>
+      <span><b>模拟考试</b><small>随机组卷，检验水平</small></span><i data-icon="right"></i>
+    </button>
+    <button class="shortcut" data-open="review">
+      <span class="tile"><i data-icon="edit"></i></span>
+      <span><b>错题集</b><small>回顾并订正错题</small></span><i data-icon="right"></i>
+    </button>
+  </section>
+  <footer><i data-icon="cloud"></i><span id="sync-note">登录后，可在多台设备间同步学习进度。</span></footer>
 </main>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div id="companion" role="group" aria-label="学习伙伴奶龙">
+  <button id="pet" aria-label="奶龙，点按互动，拖动或用方向键移动" aria-expanded="false" aria-controls="pet-menu" title="奶龙 · 点按互动，拖动换位置">
+    <svg aria-hidden="true">
+      <use class="sleeping" href="#mascot"/>
+      <use class="sitting" href="#nailong"/>
+    </svg>
+    <svg class="paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <ellipse cx="4" cy="10" rx="2.4" ry="3.3" transform="rotate(-24 4 10)"/>
+      <ellipse cx="9" cy="5.5" rx="2.4" ry="3.3"/><ellipse cx="15" cy="5.5" rx="2.4" ry="3.3"/>
+      <ellipse cx="20" cy="10" rx="2.4" ry="3.3" transform="rotate(24 20 10)"/>
+      <path d="M12 10c-4 0-11 9-6 11 2 1 4-1 6-1s4 2 6 1c5-2-2-11-6-11Z"/>
+    </svg>
+  </button>
+  <svg id="pet-treat" viewBox="0 0 32 32" aria-hidden="true">
+    <g class="biscuit">
+      <circle cx="16" cy="16" r="14" fill="#f9bb60" stroke="#b36b25" stroke-width="1.5"/>
+      <g fill="#935322">
+        <circle cx="12" cy="9" r="2.6"/><circle cx="17" cy="20" r="3"/>
+        <circle cx="8" cy="18" r="1.6"/><circle cx="23" cy="12" r="2"/>
+        <circle cx="23" cy="24" r="1.5"/>
+      </g>
+    </g>
+    <path class="heart" fill="#ff547c" d="M16 29C3 21 1 16 1 11 1 2 12 0 16 8 21 0 31 2 31 11 31 16 29 21 16 29"/>
+  </svg>
+  <div id="pet-pop" hidden>
+    <div id="pet-line" role="status"></div>
+    <div id="pet-menu" hidden>
+      <button data-pet="pat">摸摸头</button>
+      <button data-pet="feed">喂饼干</button>
+      <button data-pet="quiet"></button>
+      <button data-pet="hide">收起奶龙</button>
+      <button data-pet="reset">回到角落</button>
+    </div>
+  </div>
+</div>
+
 <script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const paths={
+  search:'M19 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16.5 16 22 21.5',
+  user:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM15.5 9a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM5.5 19.4C7 13 17 13 18.5 19.4',
+  calendar:'M3 7c0-2 1-3 3-3h12q3 0 3 3v12q0 2-2 2H5q-2 0-2-2V7ZM7 2v4m10-4v4M3 10h18M7 14h.1m5 0h.1m5 0h.1M7 17h.1m5 0h.1',
+  history:'M2.5 4v5h5M3 9a9.3 9.3 0 1 1 0 6m9-8v5l3 2',
+  clock:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM10 1h4m-2 0v3m0 9 4-4m2-3 2-2',
+  edit:'M17 14v5q0 2-2 2H5q-2 0-2-2V7q0-2 2-2h6m-3 8 10-10q1-1 2 0l1 1q1 1 0 2L11 16l-4 1 1-4Zm8-8 3 3',
+  shuffle:'M3 6h2c6 0 7 12 13 12h3m-4-4 4 4-4 4M3 18h2c2 0 3-1 4.5-3m5-7C16 6 17 6 19 6h2m-4-4 4 4-4 4',
+  cloud:'M7 19H6a5 5 0 0 1-1-10 7 7 0 0 1 13.5-1A5.6 5.6 0 0 1 19 19h-2M9 15l2 2 4-5',
+  disk:'M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6',
+  book:'M3 4q6-1 9 2 3-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15',
+  paper:'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M8 8h8M8 12h8M8 16h4',
+  flag:'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
+  archive:'M5 7v13h14V7M3 3h18v4H3zM9 11h6',
+  arrow:'M5 12h14m-6-6 6 6-6 6',prev:'M19 12H5m6-6-6 6 6 6',right:'m9 6 6 6-6 6',
+  down:'m6 9 6 6 6-6',ok:'m4 12 5 5L20 6',x:'M6 6l12 12M6 18 18 6',enter:'M20 5v10H4m5-5-5 5 5 5',
+  import:'M4 16v4h16v-4M12 16V3M7 8l5-5 5 5',export:'M4 16v4h16v-4M12 3v13m-5-5 5 5 5-5',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
+};
+const icon=k=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+const btn=(action,text,cls='btn',attr='')=>`<button class="${cls}" data-action="${action}" ${attr}>${text}</button>`;
+function popup(title,html,buttons=''){
+  const d=$('dialog');
+  d.innerHTML=`<div class="between"><h2 id="dialog-title">${title}</h2>${btn('close',icon('x'),'quiet','aria-label="关闭"')}</div>${html}${buttons?`<div class="tools">${buttons}</div>`:''}`;
+  if(!d.open)d.showModal();
+}
+
+// 只记住设备上的显示偏好。伙伴只接收答题结果，不读取题目、作答或账号信息。
+const companion=(()=>{
+  const box=$('companion'),pet=$('pet'),pop=$('pet-pop'),menu=$('pet-menu');
+  const key='final-exam.companion.v1';
+  const control=name=>menu.querySelector('[data-pet="'+name+'"]');
+  let pos=null,mini=false,quiet=false;
+  try{
+    const prefs=JSON.parse(localStorage.getItem(key));
+    if(prefs){
+      mini=prefs.mini===true;
+      quiet=prefs.quiet===true;
+      if(Number.isFinite(prefs.x)&&Number.isFinite(prefs.y))pos={x:prefs.x,y:prefs.y};
+    }
+  }catch{}
+  function savePrefs(){
+    try{localStorage.setItem(key,JSON.stringify({mini,quiet,...pos}))}catch{}
+  }
+  const clamp=(n,max)=>Math.max(5,Math.min(n,max-5));
+  const width=()=>document.documentElement.clientWidth;
+  let slot=null;
+  function layout(){
+    slot=[...document.querySelectorAll('.pet-slot')].find(el=>el.offsetWidth);
+    place();
+  }
+  function place(){
+    const dock=slot&&!pos?slot.getBoundingClientRect():null;
+    box.classList.toggle('docked',!!dock);
+    // 位置按可用空间的比例保存，横竖屏切换时仍能拿到奶龙。
+    const dx=width()-pet.offsetWidth,dy=innerHeight-pet.offsetHeight;
+    box.style.left=dock?dock.left+'px':pos?clamp(pos.x*dx,dx)+'px':'';
+    box.style.top=dock?dock.top+'px':pos?clamp(pos.y*dy,dy)+'px':'';
+    box.style.right=box.style.bottom=pos||dock?'auto':'';
+    if(pop.hidden)return;
+    const r=pet.getBoundingClientRect(),h=pop.offsetHeight,w=pop.offsetWidth;
+    pop.style.left=clamp(r.left+r.width/2-w/2,width()-w)+'px';
+    pop.style.top=clamp(r.top>h+15?r.top-h-8:r.bottom+8,innerHeight-h)+'px';
+  }
+  function move(x,y){
+    const w=width()-pet.offsetWidth,h=innerHeight-pet.offsetHeight;
+    pos={x:clamp(x,w)/Math.max(1,w),y:clamp(y,h)/Math.max(1,h)};
+    place();
+  }
+  function display(){
+    box.classList.toggle('mini',mini);
+    box.classList.toggle('quiet',quiet);
+    pet.setAttribute('aria-label',mini?'唤醒奶龙':'奶龙，点按互动，拖动或用方向键移动');
+    control('quiet').textContent=quiet?'恢复鼓励':'安静陪伴';
+    control('reset').hidden=!pos;
+    place();
+  }
+  let timer,drag=null,cookies=1,streak=0;
+  function close(){
+    clearTimeout(timer);
+    pop.hidden=menu.hidden=true;
+    pet.setAttribute('aria-expanded','false');
+    box.classList.remove('awake');
+  }
+  function say(text,interactive=false){
+    if((mini||quiet||drag||!menu.hidden)&&!interactive)return;
+    clearTimeout(timer);
+    $('pet-line').textContent=text;
+    pop.hidden=false;
+    menu.hidden=!interactive;
+    pet.setAttribute('aria-expanded',String(interactive));
+    box.classList.add('awake');
+    control('feed').textContent='喂饼干 · '+cookies;
+    display();
+    if(!interactive)timer=setTimeout(close,2900);
+  }
+  const pick=lines=>lines[Math.floor(Math.random()*lines.length)];
+  $('pet-treat').addEventListener('animationend',e=>e.target.removeAttribute('class'));
+  function treat(action){
+    const effect=$('pet-treat');
+    effect.setAttribute('class',action);
+    for(const animation of effect.getAnimations())animation.currentTime=0;
+  }
+  pet.addEventListener('click',e=>{
+    if(e.detail&&dragged)return;
+    if(!menu.hidden)return close();
+    if(mini){mini=false;savePrefs()}
+    say('我是奶龙，陪你一起刷题！',true);
+  });
+  menu.addEventListener('click',e=>{
+    const action=e.target.closest('button')?.dataset.pet;
+    if(!action)return;
+    if(action==='pat'){
+      treat(action);
+      say(pick(['好舒服，再摸一下吧！','蹭蹭你，今天也辛苦啦。','呼噜呼噜……差点又睡着了。']),true);
+    }
+    if(action==='feed'){
+      if(!cookies)return say('饼干吃完啦，提交一题就有新饼干。',true);
+      cookies--;
+      treat(action);
+      say(pick(['咔嚓！这块好香。','吃饱了，换我给你加油！']),true);
+    }
+    if(action==='quiet'){
+      quiet=!quiet;
+      say(quiet?'我会静静陪着你。':'答题时我会给你加油！',true);
+    }
+    if(action==='hide'||action==='reset'){
+      if(action==='hide')mini=true;
+      else pos=null;
+      close();display();pet.focus({preventScroll:true});
+    }
+    savePrefs();
+  });
+  let dragged=false;
+  pet.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    const r=box.getBoundingClientRect();
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top};
+    dragged=false;
+    pet.setPointerCapture(e.pointerId);
+  });
+  pet.addEventListener('pointermove',e=>{
+    if(e.pointerId!==drag?.id)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!dragged&&Math.hypot(dx,dy)<5)return;
+    if(!dragged){close();pet.classList.add('dragging');dragged=true}
+    move(drag.left+dx,drag.top+dy);
+  });
+  function drop(e){
+    if(e.pointerId!==drag?.id)return;
+    drag=null;
+    pet.classList.remove('dragging');
+    if(dragged)savePrefs();
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])pet.addEventListener(type,drop);
+  pet.addEventListener('keydown',e=>{
+    const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!step)return;
+    e.preventDefault();
+    const r=box.getBoundingClientRect();
+    move(r.left+step[0]*20,r.top+step[1]*20);display();savePrefs();
+  });
+  document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))close()});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!menu.hidden){close();pet.focus({preventScroll:true})}
+  });
+  box.addEventListener('focusout',e=>{if(e.relatedTarget&&!box.contains(e.relatedTarget))close()});
+  window.addEventListener('resize',layout);
+  document.addEventListener('scroll',()=>{if(slot&&!pos)place()},true);
+  display();
+  return {
+    layout,
+    answer(correct){
+      cookies++;
+      streak=correct?streak+1:0;
+      if(!correct)say(pick(['咱们看看解析再试试。','这题先收好，晚点再练！']));
+      else if(streak>=3)say('连续答对 '+streak+' 题啦！');
+      else say(pick(['答对啦！给你一块饼干。','答对了，继续加油！','这道题拿下啦！']));
+    },
+    finish(){streak=0;say('完成啦，伸个懒腰吧！')}
+  };
+})();
+
+const courses=[...document.querySelectorAll('.cover')];
+if(location.protocol==='file:')for(const link of courses)link.href+='index.html';
 // 旧版根地址的题号、练习链接和账号回调仍交给原课程处理。
-if(location.protocol==='file:')for(const link of document.querySelectorAll('nav a'))link.href+='index.html';
 if(location.hash||new URLSearchParams(location.search).has('code')){
   location.replace(document.querySelector('.writing').href+location.search+location.hash);
+}
+for(const el of document.querySelectorAll('[data-icon]'))el.outerHTML=icon(el.dataset.icon);
+const modes={
+  top:['章节练习','book',['26 章','12 份课后作业']],
+  finals:['试卷','paper',['综合测验','期末原卷']],
+  exam:['模拟考试','clock',['30 题 · 40 分','35 题 · 60 分']],
+  review:['错题集','edit'],
+  history:['学习记录','history']
+};
+function destination(link,key){
+  const [name,mark,detail]=modes[key]||['进入课程','book'];
+  const title=link.querySelector('h2').textContent;
+  const info=detail?.[courses.indexOf(link)];
+  return `<a href="${esc(link.href)}${key?'#'+key:''}">${icon(mark)}<span>${title}<small>${name}${info?' · '+info:''}</small></span>${icon('right')}</a>`;
+}
+for(const button of document.querySelectorAll('[data-open]'))button.onclick=()=>{
+  const key=button.dataset.open;
+  popup(modes[key][0],'<p>请选择课程</p><div class="destinations">'+courses.map(c=>destination(c,key)).join('')+'</div>');
+};
+$('dialog').addEventListener('click',event=>{
+  if(event.target.closest('[data-action=close]'))$('dialog').close();
+});
+$('search').innerHTML=icon('search');
+$('search').onclick=()=>{
+  popup('搜索','<input id="lookup" type="search" placeholder="搜索课程或练习方式" aria-label="搜索课程或练习方式" autofocus><div class="destinations" id="matches"></div>');
+  const input=$('lookup');
+  input.oninput=()=>{
+    const query=input.value.trim().toLowerCase();
+    const results=courses.flatMap((link,i)=>{
+      if(link.querySelector('h2').textContent.includes(query))return destination(link);
+      return Object.keys(modes).filter(key=>{
+        const [name,,detail]=modes[key];
+        return (name+' '+(detail?.[i]||'')).includes(query);
+      }).map(key=>destination(link,key));
+    });
+    $('matches').innerHTML=results.join('')||'<p>没有匹配的课程或练习。</p>';
+  };
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('matches').querySelector('a')?.click()};
+  input.oninput();
+};
+$('help').onclick=()=>popup('使用帮助',`
+  <details open><summary>怎样开始或继续练习？</summary><p>选一门课，打开章节或试卷。再次进入同一课程时会自动恢复上次的进度。也可以从「学习记录」选择已做过的练习。</p></details>
+  <details><summary>如何查看错题？</summary><p>提交后答错的题会自动收录到该课程的错题集。重新答对后会标为已订正。</p></details>
+  <details><summary>如何跨设备同步和备份？</summary><p>在两台设备上登录同一账号，进入课程，看到「已同步」后再换设备。游客进度只存在本机。可在课程右上角的保存菜单导入或导出备份。</p></details>
+  <details><summary>怎么和奶龙互动？</summary><p>点一下奶龙就能摸摸它、喂饼干或让它休息。用手指或鼠标拖动它，键盘聚焦后也可以用方向键移动。互动都在本机完成，无需联网。</p></details>`);
+$('account').innerHTML=icon('user')+'登录同步';
+$('account').onclick=()=>popup('登录同步','<p>请在联网时通过 HTTPS 打开网站并登录。当前仍可在本机练习和保存进度。</p>');
+if(location.protocol!=='file:'&&window.isSecureContext){
+  import('./account.js').then(({createAccount})=>{
+    const onSession=user=>{
+      $('sync-note').textContent=user?'进入课程后，学习进度会自动同步。':'登录后，可在多台设备间同步学习进度。';
+    };
+    createAccount({popup,btn,icon,esc,onSession}).start();
+  }).catch(()=>{});
 }
 </script>
 </body>

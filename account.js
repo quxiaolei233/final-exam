@@ -26,7 +26,7 @@ export function createAccount(app) {
   function status(label,state='') {
     button.hidden=false;
     button.dataset.state=state;
-    button.innerHTML=icon('cloud')+label;
+    button.innerHTML=icon(course?'cloud':'user')+label;
   }
   function notify(message) {
     popup('账号同步',`<p>${esc(message)}</p>`,btn('close','知道了','fill'));
@@ -88,6 +88,9 @@ export function createAccount(app) {
       '<button id="sync" class="primary">立即同步</button>');
     if(guest)document.getElementById('merge').onclick=()=>offerMerge(guest,true);
     document.getElementById('sync').onclick=()=>{dialog.close();sync(s,true)};
+    bindLogout();
+  }
+  function bindLogout(){
     document.getElementById('logout').onclick=async event=>{
       event.target.disabled=true;
       try {
@@ -250,6 +253,25 @@ export function createAccount(app) {
         }}
       });
       status('登录同步');
+      // 首页只管理身份。进度校验、合并与同步由课程页负责。
+      if(!course){
+        let user=null;
+        button.onclick=()=>{
+          if(!user)return login();
+          popup('我的账号','<p>'+esc(user.email||'已登录')+'</p><p>进入课程后可同步该课程的学习进度。</p>',
+            '<button id="logout" class="btn">退出登录</button>');
+          bindLogout();
+        };
+        client.auth.onAuthStateChange((event,session)=>{
+          const next=session?.user||null;
+          if(next?.id===user?.id)return;
+          user=next;
+          dialog.close();
+          status(user?'我的账号':'登录同步');
+          app.onSession(user);
+        });
+        return;
+      }
       button.onclick=panel;
       client.auth.onAuthStateChange((event,session)=>{
         // 留到回调结束后再发起请求，避免与 SDK 的会话锁互相等待。
