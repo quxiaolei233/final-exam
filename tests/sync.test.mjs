@@ -9,6 +9,21 @@ test('自托管的客户端与锁定的官方发行包一致',async()=>{
     await readFile('node_modules/@supabase/supabase-js/dist/umd/supabase.js'));
 });
 
+test('答疑排版脚本和数学字体与锁定的依赖一致',async()=>{
+  for(const [name,file] of [['markdown-it','browser/markdown-it.esm.min.mjs'],['katex','katex.min.js']]){
+    const {version}=JSON.parse(await readFile('node_modules/'+name+'/package.json'));
+    assert.deepEqual(await readFile('vendor/'+name+'-'+version+'.js'),
+      await readFile('node_modules/'+name+'/dist/'+file));
+  }
+  const {version}=JSON.parse(await readFile('node_modules/katex/package.json'));
+  const css=await readFile('vendor/katex-'+version+'.css','utf8');
+  const files=[...css.matchAll(/url\((fonts\/KaTeX_[\w-]+\.woff2)\)/g)];
+  assert.equal(files.length,20);
+  for(const [,file] of files){
+    assert.deepEqual(await readFile('vendor/'+file),await readFile('node_modules/katex/dist/'+file));
+  }
+});
+
 const wrong={count:1,wrongAt:100,fixedAt:0,chosen:'A'};
 const state=()=>({mistakes:{a:wrong},runs:{exam:{mode:'exam',attempt:'1',ids:['a','b'],
   index:0,picks:{},submitted:[],flags:[],finished:false}},last:'exam'});

@@ -13,7 +13,8 @@
 #companion.mini #pet{width:40px;height:40px;min-height:40px;background:#fff;border-radius:50%;box-shadow:0 2px 14px #1214281c}
 #companion.mini .paw{display:block;width:21px;height:21px;margin:auto;color:#477cb5;pointer-events:none}
 #pet-pop{position:fixed;width:max-content;max-width:min(235px,94vw);max-height:calc(100dvh - 12px);overflow:auto;border-radius:19px;background:#fff;box-shadow:0 5px 28px #1618371c;border:1px solid #0000000a;padding:12px 14px;font-size:14px;color:var(--ink);line-height:1.55}
-#pet-pop:has(#pet-menu[hidden]){pointer-events:none}
+#companion:not(.answering) #pet-pop:has(#pet-menu[hidden]){pointer-events:none}
+#companion.answering #pet-pop{padding:0;overflow:hidden;max-width:calc(100vw - 16px);box-shadow:0 8px 35px #16183721,0 1px 5px #1618370a;user-select:text;-webkit-user-select:text}
 #pet-menu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px}
 #pet-menu button{background:var(--soft);font-size:13px;min-height:36px;padding:6px 9px}
 #pet-menu button:hover{background:var(--tint);color:var(--blue)}
@@ -40,8 +41,8 @@
 
 /* 打开互动菜单时临时放大，答题栏始终保留原来的宽度。 */
 @media(min-height:500px){
-  #companion.docked #pet[aria-expanded=true]{width:102px}
+  #companion.docked:not(.answering) #pet[aria-expanded=true]{width:102px}
 }
 @media(max-width:430px) and (min-height:500px){
-  body:has(#companion.docked #pet[aria-expanded=true]) .mobileBar .muted{display:none}
+  body:has(#companion.docked:not(.answering) #pet[aria-expanded=true]) .mobileBar .muted{display:none}
 }

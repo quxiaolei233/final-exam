@@ -20,6 +20,8 @@
 
 ## 可选的 AI 答疑
 
+发布时一并保留根目录的 [answer.js](../answer.js)、`vendor/` 下的 markdown-it、KaTeX 脚本、样式及 `fonts/` 中的 WOFF2 字体。浏览器在提问时按需从本站加载这些文件，回答由本地解析，禁用原始 HTML、链接和远程图片。离线练习无需这些依赖。
+
 1. 在同一个 Supabase 项目启用 Vault，运行 [tutor.sql](../supabase/tutor.sql)。已有站点也要在部署新版函数前重跑脚本，以补齐服务商和读图选项。升级保留已有密钥和原读图设置。不要将 `study_private` 或 `vault` 加入 Data API 的公开 schema。私有表启用了 RLS，刻意不设置面向客户端的访问策略。
 2. 把 [study-tutor](../supabase/functions/study-tutor) 文件夹下的两个文件一起部署为同名 Edge Function，入口为 `index.ts`，开启 JWT 验证。函数使用运行环境中的 `SUPABASE_URL`、`SUPABASE_ANON_KEY` 和 `SUPABASE_SERVICE_ROLE_KEY`。将函数环境变量 `STUDY_ORIGIN` 设为你的 HTTPS 站点来源，只含协议、主机和可选端口，末尾不带斜线或仓库路径。默认值是本仓库的 Pages 域名。
 3. 登录后从伙伴的「AI 答疑」进入，检查首次绑定、换设备读取绑定状态和删除。保存时仅检查格式，首次提问才访问供应商并可能计费。用另一个账号验证看不到前一个账号的配置。自托管请单独使用可信域名，同域下的其他站点会共享浏览器存储和来源权限。

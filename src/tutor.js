@@ -6,7 +6,7 @@ function tutorContext(){
     return r.bottom>70&&r.top<innerHeight;
   });
   const stem=question||entry?.querySelector('.question');
-  const title=document.querySelector('h1')?.textContent||'期末自测';
+  const title=document.querySelector('main h1')?.textContent||'期末自测';
   const source=document.title+' · '+title;
   if(!stem){
     const names=[...document.querySelectorAll('.cover h2,.original h2,.course h2,.chapter')];
@@ -40,6 +40,7 @@ function tutorContext(){
   const prompt=[source,extract(stem),...Array.from(choices,(el,i)=>
     (question?String.fromCharCode(65+i)+'. ':'')+extract(el).trim())].join('\n').trim();
   return {
+    id:stem.closest('[data-question-id]')?.dataset.questionId,
     text:prompt.slice(0,6000),pictures,hasQuestion:true,
     caption:(question?'本题':'错题')+(choices.length?' · '+choices.length+' 个选项':'')+
       (pictures.length?' · '+pictures.length+' 张图':'')+(prompt.length>6000?' · 已截短':'')
@@ -66,7 +67,10 @@ async function tutorImage(src){
 }
 
 const tutor=(()=>{
-  const dialog=$('tutor'),secret=$('ai-key'),input=$('ai-input'),picker=$('ai-model');
+  const panel=$('tutor'),body=panel.querySelector('.tutor-body');
+  const secret=$('ai-key'),input=$('ai-input'),picker=$('ai-model');
+  $('ai-back').innerHTML=icon('prev');
+  $('ai-close').innerHTML=icon('x');
   const errors={
     auth:'请重新登录后再试。',key:'服务商拒绝了密钥，请在模型设置里更换。',
     model:'请核对模型 ID、接口兼容性和读图能力，或关闭附图后重试。',
@@ -82,7 +86,10 @@ const tutor=(()=>{
     $('ai-thread').replaceChildren();
     $('ai-clear').hidden=true;
   }
-  const state=text=>$('ai-state').textContent=text;
+  function state(text){
+    $('ai-state').textContent=text;
+    if(text&&!panel.hidden)body.scrollTop=$('ai-state').offsetTop-8;
+  }
   function reset(){
     pending?.abort();
     pending=null;
@@ -92,9 +99,16 @@ const tutor=(()=>{
     $('ai-context').textContent='';
     context=config=null;
   }
+  function fold(back=false){
+    secret.value='';
+    companion.hideTutor(back);
+    const target=back?document.querySelector('[data-pet=ask]'):$('pet');
+    target.focus({preventScroll:true});
+  }
   function close(){
-    dialog.close();
+    if(!panel.hidden)fold();
     reset();
+    document.querySelector('[data-pet=ask]').textContent='AI 答疑';
   }
   function show(view){
     for(const id of ['settings','chat','login','retry','stop'])$('ai-'+id).hidden=id!==view;
@@ -155,8 +169,8 @@ const tutor=(()=>{
     const count=context.pictures.length;
     $('ai-image-choice').hidden=!count||!active||!config.vision;
     if(!turns.length)$('ai-images').checked=!!(count&&active&&config.vision);
-    if(active)$('ai-info').textContent='使用 '+$('ai-label').textContent+' · '+(count&&config.vision?'最多附上 3 张压缩题图。':count?'只发送文字，题图不会上传。':'只发送文字。');
-    $('ai-send').textContent=context.hasQuestion?'讲解本题':'讲解当前页';
+    if(active)$('ai-info').textContent=$('ai-label').textContent+' · 提问计费'+(count&&!config.vision?' · 只发文字':'');
+    $('ai-send').textContent=input.value.trim()?'发送':context.hasQuestion?'讲解本题':'讲解当前页';
     $('ai-hint').hidden=!context.hasQuestion;
     $('ai-clear').hidden=!turns.length;
     show(active?'chat':'settings');
@@ -164,9 +178,12 @@ const tutor=(()=>{
   async function run(action,payload={},quick=false){
     if(pending||!request)return;
     const ctrl=pending=new AbortController();
-    const submit=request;
-    state(action==='ask'?'正在思考…':'正在连接…');
+    const submit=request,requestedContext=context;
+    // 与模型请求并行加载。即使静态资源暂时不可用，也保留可读的回答。
+    const renderer=action==='ask'?import(document.body.classList.contains('catalog')?
+      './answer.js':'../answer.js').catch(()=>null):null;
     show(action==='ask'?'stop':'loading');
+    state(action==='ask'?'正在思考…':'正在连接…');
     try{
       if(action==='ask'&&$('ai-images').checked){
         payload.images=await Promise.all(context.pictures.slice(0,3).map(s=>tutorImage(s).catch(()=>{throw Error('picture')})));
@@ -177,17 +194,21 @@ const tutor=(()=>{
       state('');
       if(action==='ask'){
         const q=payload.question,a=result.answer;
+        const format=await renderer;
+        if(ctrl!==pending)return;
         turns.push({q:q.slice(0,500),a:a.slice(0,1200)});
         turns=turns.slice(-2);
         for(const [msg,who] of [[q,'mine'],[a,'answer']]){
           const el=document.createElement('div');
           el.className='ai-msg '+who;
-          el.textContent=msg;
+          if(who==='answer'&&format){
+            try{format.renderAnswer(el,msg)}catch{el.textContent=msg}
+          }else el.textContent=msg;
           $('ai-thread').append(el);
         }
-        input.value='';
+        if(input.value.trim()===q)input.value='';
         display();
-        $('ai-thread').lastElementChild.scrollIntoView({block:'nearest'});
+        body.scrollTop=$('ai-thread').lastElementChild.offsetTop-10;
       }else{
         if(result.revision!==config?.revision)clearHistory();
         config={...result,vision:result.model?result.vision:undefined};
@@ -204,28 +225,54 @@ const tutor=(()=>{
     }finally{
       if(ctrl===pending)pending=null;
     }
-    if(quick&&config?.model&&!ctrl.signal.aborted)ask();
+    if(quick&&config?.model&&context===requestedContext&&!ctrl.signal.aborted)ask(false,true);
   }
-  function ask(hint=false){
-    const question=hint?'只给一个解题提示，先不要说答案。':input.value.trim()||
+  function ask(hint=false,quick=false){
+    const question=hint?'只给一个解题提示，先不要说答案。':(!quick&&input.value.trim())||
       (context.hasQuestion?'请讲解这道题的思路和步骤。':'请简要说明这个页面的学习内容和复习建议。');
     run('ask',{question,context:context.text,turns,provider:config.provider,model:config.model});
   }
-  function open(quick=false){
-    if(dialog.open)return;
-    reset();
-    context=tutorContext();
+  function preview(next){
+    context=next;
+    body.scrollTop=0;
     $('ai-caption').textContent='预览'+context.caption;
     $('ai-context').textContent=context.text;
     $('ai-preview').open=false;
-    $('ai-info').textContent='';
+    $('ai-pics').replaceChildren();
     for(const src of context.pictures.slice(0,3)){
       const img=new Image();img.src=src;img.alt='候选题图';
       $('ai-pics').append(img);
     }
-    state('');
-    show('loading');
-    dialog.showModal();
+  }
+  // 选答案、标记或提交不会打断追问。换题时隔离旧题历史，绝不自动提问。
+  function refreshContext(){
+    if(!context)return;
+    const next=tutorContext();
+    if(next.id===context.id&&next.text===context.text)return;
+    if(!$('ai-stop').hidden){pending?.abort();pending=null}
+    input.value='';
+    clearHistory();
+    preview(next);
+    if(config?.model&&$('ai-settings').hidden&&!pending){
+      state('');
+      display();
+    }
+  }
+  function open(quick=false){
+    const resume=!!context;
+    if(resume)refreshContext();
+    else{
+      preview(tutorContext());
+      $('ai-info').textContent='';
+      state('');
+      show('loading');
+    }
+    companion.showTutor();
+    $('tutor-title').focus({preventScroll:true});
+    if(resume){
+      if(quick&&!$('ai-chat').hidden)ask(false,true);
+      return;
+    }
     if(request)run('status',{},quick);
     else if($('account').hidden||location.protocol==='file:')state('请在联网版登录后使用答疑。');
     else{
@@ -237,6 +284,7 @@ const tutor=(()=>{
   $('ai-config').onclick=()=>{
     state('');
     if($('ai-settings').hidden)show('settings');else display();
+    body.scrollTop=0;
   };
   $('ai-save').onclick=()=>{
     const key=secret.value.trim(),model=picker.value.trim();
@@ -267,8 +315,9 @@ const tutor=(()=>{
     catch{state('请在上方选中文字后手动复制。')}
   };
   $('ai-close').onclick=close;
-  dialog.addEventListener('cancel',reset);
+  $('ai-minimize').onclick=()=>fold();
+  $('ai-back').onclick=()=>fold(true);
   document.addEventListener('click',e=>{if(e.target.closest('#ai-quick'))open(true)});
   window.addEventListener('pagehide',close);
-  return {open,bind(fn){close();request=fn}};
+  return {open,fold,refreshContext,get active(){return !!context},bind(fn){close();request=fn}};
 })();

@@ -58,6 +58,7 @@ test('固定模型、地址和上限，拒绝使用被替换的凭据，屏蔽�
   assert.equal(provider.redirect,'error');
   assert.equal(provider.headers.authorization,'Bearer '+secret);
   assert.equal(provider.body.max_completion_tokens,900);
+  assert.match(provider.body.messages[0].content,/Markdown.*LaTeX/);
   assert.equal(provider.body.messages.at(-1).role,'user');
   assert.equal(provider.body.messages.at(-1).content[1].image_url.detail,'low');
   assert.ok(!JSON.stringify(provider.body).includes(secret));

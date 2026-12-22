@@ -1,43 +1,95 @@
-#tutor{width:min(94vw,550px);max-height:min(90dvh,850px);padding:0}
-.tutor-top{display:flex;align-items:center;gap:10px;padding:20px 24px 14px;position:sticky;top:0;background:#fff;z-index:1}
-.tutor-top h2{margin-right:auto}
-#ai-buddy{width:43px;flex:none}
-#ai-close{background:var(--soft);height:32px;min-height:32px;width:32px;font-size:21px;font-weight:400}
-#ai-config,#ai-copy{color:var(--blue)}
-.tutor-body{padding:0 24px 18px}
-#tutor p{line-height:1.65;margin:10px 0 14px}
-#ai-preview{border:0;background:var(--soft);padding:11px 15px;border-radius:15px;font-size:14px}
+/* 与互动菜单共用同一个可拖动的气泡，只有对话记录和设置区滚动。 */
+#tutor{display:flex;flex-direction:column;max-height:var(--tutor-max);background:var(--panel);color:var(--ink)}
+#tutor.short{display:block;overflow:auto;overscroll-behavior:contain}
+#tutor.short .tutor-top{position:sticky;top:0;z-index:1;background:var(--panel)}
+#tutor.short .tutor-body{overflow:visible}
+.tutor-top{display:flex;align-items:center;gap:4px;padding:9px 11px 9px 8px;border-bottom:1px solid #0000000d;flex:none}
+.tutor-top h2{margin-right:auto;font-size:16px;white-space:nowrap;outline:none}
+#ai-buddy{width:30px;flex:none;display:none}
+.tutor-top .quiet{min-height:30px;height:30px;padding:0;width:30px;flex:none}
+.tutor-top .icon{width:17px;height:17px}
+#ai-close,#ai-minimize{background:var(--soft);font-size:20px}
+#ai-close:hover,#ai-minimize:hover{background:#e8e8ed}
+#ai-config,#ai-copy{color:var(--blue);font-size:13px}
+#ai-config{width:auto;padding:0 7px}
+.tutor-body{position:relative;padding:12px 14px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0}
+#tutor .row{gap:6px}
+#tutor .row button,#ai-stop,#ai-login,#ai-retry{padding:6px 12px;font-size:13px;min-height:34px}
+#tutor .row .quiet{padding-inline:6px}
+#tutor p.small{line-height:1.55;margin:9px 0 12px;font-size:12px;color:var(--muted)}
+#tutor #ai-info{margin-bottom:0}
+#tutor #ai-info:empty{display:none}
+#ai-preview{border:0;background:var(--soft);padding:9px 12px;border-radius:12px;font-size:13px}
 #ai-preview summary{font-weight:550}
-#ai-context,.ai-msg{white-space:pre-wrap;word-break:break-word}
-#ai-context{max-height:26dvh;overflow:auto;color:var(--dim);margin-top:8px;user-select:text}
-#ai-pics img{max-width:100%;display:block;max-height:180px;object-fit:contain;margin-top:7px}
-#ai-settings label{display:block;font-size:14px;font-weight:500;margin-bottom:10px}
+#ai-context,.ai-msg{overflow-wrap:anywhere}
+#ai-context{white-space:pre-wrap;max-height:22dvh;overflow:auto;color:var(--dim);margin-top:8px}
+#ai-pics img{max-width:100%;display:block;max-height:146px;object-fit:contain;margin-top:7px}
+#ai-settings label{display:block;font-size:13px;font-weight:500;margin-bottom:10px}
 #ai-settings label:has(input:focus-visible){outline:none}
-#ai-settings input:not([type=checkbox]),#ai-provider,#ai-input{display:block;width:100%;min-width:0;padding:12px;border:1px solid #d2d2d7;border-radius:13px;background:#fff;color:var(--ink);font:16px/1.5 var(--sans);margin:5px 0 12px}
-#ai-custom{padding:12px 14px;border-radius:16px;background:var(--soft);border:0;margin:12px 0 16px}
-#ai-custom summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;font-size:15px}
+#ai-settings input:not([type=checkbox]),#ai-provider,#ai-input{display:block;width:100%;min-width:0;padding:8px 10px;border:1px solid #d2d2d7;border-radius:11px;background:#fff;color:var(--ink);font:16px/1.45 var(--sans);margin:5px 0 9px}
+#ai-custom{padding:10px 12px;border-radius:13px;background:var(--soft);border:0;margin:10px 0}
+#ai-custom summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;font-size:14px}
 #ai-custom summary::-webkit-details-marker{display:none}
 #ai-custom summary span:last-child,#ai-default{color:var(--blue);font-size:13px;white-space:nowrap}
 #ai-custom summary small{display:block;font-size:12px;margin-top:2px;font-weight:400}
-#ai-custom[open] summary{margin-bottom:12px}
+#ai-custom[open] summary{margin-bottom:10px}
 #ai-custom .row{justify-content:space-between}
 #ai-settings .ai-check{display:flex;gap:5px;align-items:center;margin:0}
-#ai-vision{accent-color:var(--blue);width:17px;height:17px}
-#ai-input{resize:vertical;max-height:28dvh}
+#ai-vision,#ai-images{accent-color:var(--blue);width:16px;height:16px;margin:0}
 #ai-remove{color:var(--red)}
-#ai-state:not(:empty){font-size:14px;padding:10px 12px;margin:12px 0;border-radius:12px;background:var(--tint)}
-#ai-image-choice{display:block;font-size:14px;margin:10px 0}
-#ai-images{accent-color:var(--blue)}
-.ai-msg{margin-bottom:14px;line-height:1.75}
-.ai-msg.mine{padding:9px 14px;border-radius:16px 16px 4px 16px;background:var(--tint);width:fit-content;max-width:90%;margin-left:auto}
+#ai-state:not(:empty){font-size:13px;padding:9px 12px;margin:10px 0;border-radius:12px;background:var(--tint)}
+#ai-state:last-child{margin-bottom:0}
+#ai-chat{padding:10px 14px 13px;border-top:1px solid #0000000d;flex:none}
+#ai-input{resize:none;field-sizing:content;max-height:min(74px,10dvh);margin:0 0 9px;background:var(--soft);border-color:transparent}
+#ai-input:focus{outline:none;box-shadow:0 0 0 2px #0071e332;background:white;border-color:#69aeee}
+#ai-image-choice{display:flex;gap:6px;align-items:center;font-size:13px;margin:0 0 7px}
+#ai-clear{color:var(--muted);margin-left:auto}
+.ai-msg{margin-top:13px;line-height:1.75}
+.ai-msg.mine{padding:7px 12px;white-space:pre-wrap;border-radius:16px 16px 4px 16px;background:var(--tint);width:fit-content;max-width:92%;margin-left:auto}
+.ai-msg.answer{font-size:14px;line-height:1.8}
+.answer :is(h1,h2,h3,h4,h5,h6){font-size:15px;line-height:1.5;letter-spacing:normal;margin:14px 0 6px}
+.answer :is(p,ul,ol,blockquote,pre,table){margin:0 0 10px}
+.answer>:first-child{margin-top:0}
+.answer>:last-child{margin-bottom:0}
+.answer ul,.answer ol{padding-left:1.45em}
+.answer li{margin-bottom:5px}
+.answer li::marker{color:var(--blue);font-weight:600}
+.answer blockquote{color:var(--dim);border-left:3px solid #b6d7ff;padding-left:10px}
+.answer code{background:var(--soft);padding:2px 4px;border-radius:5px;font-size:.93em}
+.answer pre{padding:9px;border-radius:10px;background:var(--soft);overflow:auto}
+.answer table{display:block;overflow:auto;border-collapse:collapse}
+.answer :is(td,th){padding:4px 8px;border:1px solid var(--line)}
+.answer hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.ai-math{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:2px 0;scrollbar-width:thin}
+.ai-math .katex{font-size:1.08em;overflow-wrap:normal}
+.ai-math.display{display:block;margin:7px 0}
+.ai-math .katex-display{margin:0;min-width:max-content}
 #ai-quick,#pet-menu [data-pet=ask]{color:var(--blue);background:var(--tint)}
 #pet-menu [data-pet=ask]{grid-column:span 2;font-weight:600}
 #ai-quick{font-size:13px;min-height:32px;padding:6px 12px}
 #ai-quick .icon{width:16px;height:16px}
-@media(max-width:540px){
-  .tutor-top{padding:16px 16px 10px}.tutor-body{padding:0 16px 12px}
-  #tutor .row{gap:7px}#tutor .row button{font-size:14px;padding:9px 12px}
+@media(min-width:801px){
+  /* 保留答题卡的定位槽，使用题目上方的快捷入口继续跳题或交卷。 */
+  body:has(#companion.reading) #sheet{visibility:hidden}
+  body:has(#companion.reading) :is(.mobileBar,.heading){width:calc(100% - 337px)}
+  body:has(#companion.reading) .mobileBar{display:flex;align-items:center;gap:12px;margin:-10px 0 14px}
+  body:has(#companion.reading) .mobileBar button{min-height:34px;padding:7px 13px;font-size:13px}
+  body:has(#companion.reading) .mobileBar .muted{margin-right:auto;font-size:13px}
+  body:has(#companion.reading) .mobileBar .pet-slot{display:none}
 }
-@media(max-width:350px){
-  .tutor-top{gap:4px}.tutor-top h2{font-size:17px}#ai-buddy{width:32px}
+@media(min-width:801px) and (max-width:1000px){
+  body:has(#companion.reading) :is(.mobileBar,.heading){width:calc(100% - 286px)}
+}
+@media(max-width:800px){
+  #companion.mini.answering #ai-buddy{display:block}
+  body:has(#companion.docked.answering){padding-bottom:clamp(290px,48dvh,575px)}
+  html:has(#companion.docked.answering){scroll-padding-bottom:clamp(290px,48dvh,575px)}
+  .tutor-top{padding-block:6px}
+  #ai-chat{padding:8px 12px 10px}
+  .tutor-body{padding:10px 12px}
+}
+@media(max-width:360px),(max-height:540px){
+  #companion.docked.answering #ai-buddy{display:none}
+  #tutor .row button{padding-inline:8px}
+  #ai-input{max-height:42px}
 }

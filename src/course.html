@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f5f7">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' https://benvhmxlsaxguwfacjyu.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' https://benvhmxlsaxguwfacjyu.supabase.co; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="{{favicon}}">
 <title>期末自测 · {{title}}</title>
 <!--
@@ -610,7 +610,7 @@ function question(run){
   const source=sourceFor(q);
   const checking=pick?.mark==='check';
   const submitButton=written(q)?checking?'':btn('check','核对答案','primary'):btn('submit','提交答案'+icon('enter'),'primary',pick?'':'disabled');
-  return `<article class="paper panel">
+  return `<article class="paper panel" data-question-id="${q.id}">
     <div class="kicker"><div class="meta"><span class="pill">${q.kind}题</span><span>${points(run,q)} 分</span><span class="rule"></span><span>第 ${i+1} / ${run.ids.length} 题</span>${q.pending?'<span class="accent">待核</span>':''}</div>
       ${btn('flag',icon('flag')+(flag?'已标记':'标记'),'quiet'+(flag?' flagged':''),`aria-pressed="${flag}"`)}</div>
     <div id="stem" class="stem"><div class="${q.stem.length>100?'long':''}">${stemFor(q)}</div></div>
@@ -659,7 +659,7 @@ function errorIds(){
 }
 function entry(id){
   const q=byId.get(id),r=mistakes[id],fixed=corrected(r);
-  return `<article class="panel entry">
+  return `<article class="panel entry" data-question-id="${q.id}">
     <div class="meta"><b class="${fixed?'win':'loss'}">${fixed?'已订正':'待订正'}</b><span>${q.id} · ${q.kind}题</span>
     <span>错 ${r.count} 次 · ${new Date(r.wrongAt).toLocaleDateString('zh-CN')}</span>${btn('remove','移出','quiet',`data-id="${id}" aria-label="移出 ${id}"`)}</div>
     <div class="question">${stemFor(q)}</div>
@@ -706,6 +706,7 @@ function render(top=false){
     $('main').focus({preventScroll:true});
   }
   companion.layout();
+  tutor.refreshContext();
 }
 function show(next,view){
   $('toast').textContent='';

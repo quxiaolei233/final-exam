@@ -1,9 +1,11 @@
-<dialog id="tutor" aria-labelledby="tutor-title">
+<section id="tutor" aria-labelledby="tutor-title" hidden>
   <div class="tutor-top">
+    <button class="quiet" id="ai-back" aria-label="返回互动菜单" title="返回互动菜单"></button>
     <canvas class="firefly" id="ai-buddy" aria-hidden="true"></canvas>
-    <h2 id="tutor-title">AI 答疑</h2>
-    <button class="quiet" id="ai-config">模型设置</button>
-    <button class="quiet" id="ai-close" aria-label="关闭答疑">×</button>
+    <h2 id="tutor-title" tabindex="-1">AI 答疑</h2>
+    <button class="quiet" id="ai-config" hidden>模型设置</button>
+    <button class="quiet" id="ai-minimize" aria-label="收起答疑，保留对话" title="收起并保留对话">−</button>
+    <button class="quiet" id="ai-close" aria-label="关闭答疑" title="关闭并清空对话"></button>
   </div>
   <div class="tutor-body">
     <details id="ai-preview">
@@ -39,16 +41,15 @@
         <div class="row"><button class="btn" id="ai-cancel">取消</button><button class="fill" id="ai-delete">确认删除</button></div>
       </div>
     </div>
-    <div id="ai-chat" hidden>
-      <label id="ai-image-choice" hidden><input type="checkbox" id="ai-images"> 附上压缩题图</label>
-      <textarea id="ai-input" rows="2" maxlength="1000" placeholder="哪里没看懂？也可以直接点下方按钮" aria-label="向模型提问"></textarea>
-      <div class="row">
-        <button class="primary" id="ai-send">讲解本题</button>
-        <button class="btn" id="ai-hint">只给提示</button>
-        <button class="quiet" id="ai-clear">清空对话</button>
-      </div>
-      <p class="small muted">仅在发送时计费。追问最多附带最近两轮对话，关闭即清空。回答请结合课程资料核对。</p>
-    </div>
     <button id="ai-stop" class="btn" hidden>停止等待</button>
   </div>
-</dialog>
+  <div id="ai-chat" hidden>
+    <label id="ai-image-choice" hidden><input type="checkbox" id="ai-images"> 附上压缩题图</label>
+    <textarea id="ai-input" rows="1" maxlength="1000" placeholder="哪里没看懂？" aria-label="向模型提问"></textarea>
+    <div class="row">
+      <button class="primary" id="ai-send">讲解本题</button>
+      <button class="btn" id="ai-hint">只给提示</button>
+      <button class="quiet" id="ai-clear">清空对话</button>
+    </div>
+  </div>
+</section>

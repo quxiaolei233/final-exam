@@ -25,7 +25,8 @@ async function device(t,browser,rows,width) {
       if(!file||file==='index.html')return route.fulfill({path:'index.html'});
       if(file==='微电子器件物理/')return route.fulfill({path:'微电子器件物理/index.html'});
       if(file==='论文写作与学术规范/')return route.fulfill({path:course});
-      if(['config.js','account.js','sync.js','vendor/supabase-2.120.0.js'].includes(file))return route.fulfill({path:file});
+      if(['config.js','account.js','sync.js','answer.js','vendor/supabase-2.120.0.js'].includes(file)||
+        /^vendor\/(?:fonts\/KaTeX_[\w-]+\.woff2|(?:katex|markdown-it)-[\d.]+\.(js|css))$/.test(file))return route.fulfill({path:file});
       return route.fulfill({status:404});
     }
     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'* , authorization, apikey, content-type, x-client-info, x-supabase-api-version, prefer, accept-profile, content-profile',
@@ -437,4 +438,125 @@ test('墨镜在首页与课程之间、不同设备和离线重连后同步，�
   await logout(first);
   await login(first);
   await wait(first,false);
+});
+
+test('悬停同层答疑，公式与 Markdown 本地排版，读题、选项和换题互不干扰',async t=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const p=await device(t,browser,new Map(),1440);
+  const calls=[],network=[];
+  const model='deepseek-flash',provider='deepseek',vision=true;
+  const answer=String.raw`**关键概念**
+
+- 电子在原子中的运动可以用圆周运动模型近似。
+- 向心力由库仑引力提供：\( F = k \frac{Zq^2}{r^2} \)，等于 \( \frac{mv^2}{r} \)。
+- 电子的总能量为 $E = \frac{1}{2}mv^2 + V$，其中势能为 $V = -k\frac{Zq^2}{r}$。
+
+### 思路和步骤
+
+1. 先确认电子所在的轨道半径 \(r\) 是否变化。
+2. 结合动能和势能比较总能量。
+
+\[
+E = -\frac{kZq^2}{2r}
+\]
+
+$$q_1^2 + q_2^2$$
+
+**提醒**：区分原子核的电荷和电子数。
+
+<img src=x onerror="throw 1"> ![图](https://invalid.example/)
+\(\includegraphics{https://invalid.example/}\) [链接](javascript:alert(1))`;
+  p.on('request',req=>network.push(req.url()));
+  await p.route(projectUrl+'/functions/v1/study-tutor',async route=>{
+    const request=route.request();
+    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'apikey, authorization, content-type'};
+    if(request.method()==='OPTIONS')return route.fulfill({headers,status:204});
+    const body=request.postDataJSON();
+    calls.push(body);
+    const json=body.action==='ask'?{answer}:{provider,model,vision,revision:'rev1',
+      services:[{id:provider,name:'DeepSeek 官方',host:'api.deepseek.com'}],
+      choices:[{model,provider,vision,label:'DeepSeek V4.1 Flash 1214'}]};
+    return route.fulfill({headers,json});
+  });
+  await login(p);
+  await p.goto(site+'微电子器件物理/#M77-1');
+  await synced(p);
+  const pet=p.locator('#pet'),menu=p.locator('#pet-menu'),bubble=p.locator('#pet-pop');
+  await pet.hover();
+  await menu.waitFor();
+  await p.mouse.move(5,5);
+  await menu.waitFor({state:'hidden'});
+  await pet.hover();
+  await p.locator('[data-pet=ask]').hover();
+  await p.waitForTimeout(420);
+  assert.ok(await menu.isVisible());
+  assert.equal(calls.length,0);
+  await p.click('[data-pet=ask]');
+  await p.locator('#ai-input').waitFor();
+  assert.ok(await menu.isHidden());
+  assert.ok(await bubble.locator('#tutor').isVisible());
+  assert.equal(await p.locator('dialog[open],:modal').count(),0);
+  assert.deepEqual(calls.map(c=>c.action),['status']);
+  const before=await p.evaluate(()=>scrollY);
+  await p.click('#ai-send');
+  const result=p.locator('.ai-msg.answer');
+  await result.waitFor();
+  assert.equal(await result.locator('strong').first().innerText(),'关键概念');
+  assert.equal(await result.locator('ul>li').count(),3);
+  assert.equal(await result.locator('ol>li').count(),2);
+  assert.equal(await result.locator('h3').innerText(),'思路和步骤');
+  assert.equal(await result.locator('.katex-display').count(),2);
+  assert.ok(await result.locator('.katex .mfrac').count()>=5);
+  assert.equal(await result.locator('img,a,script').count(),0);
+  assert.ok(!network.some(u=>u.includes('invalid.example')));
+  assert.equal(await p.evaluate(()=>scrollY),before);
+  const panel=await bubble.boundingBox(),paper=await p.locator('.paper').boundingBox();
+  assert.ok(panel.x>=paper.x+paper.width&&panel.width<=360&&panel.height<600);
+  assert.ok(await p.locator('.mobileBar [data-action=sheet]').isVisible());
+  await p.evaluate(()=>document.fonts.ready);
+  if(process.env.TUTOR_SHOTS)await p.screenshot({path:'../scratch/float-desktop.png'});
+  await action(p,'sheet');
+  await p.locator('dialog[open] .cell').first().waitFor();
+  await p.keyboard.press('Escape');
+  assert.ok(await result.isVisible());
+  await p.locator('.option').first().click();
+  assert.ok(await p.locator('.option input').first().isChecked());
+  await action(p,'submit');
+  assert.ok(await result.isVisible());
+  await p.fill('#ai-input','我想再问一下');
+  await p.click('#ai-minimize');
+  assert.ok(await bubble.isHidden());
+  await pet.hover();
+  await p.getByText('继续答疑',{exact:true}).click();
+  assert.equal(await p.inputValue('#ai-input'),'我想再问一下');
+  await p.click('#ai-back');
+  await p.click('[data-pet=ask]');
+  assert.equal(calls.length,2);
+  for(const width of [1024,820,390,320]){
+    await p.setViewportSize({width,height:width===320?568:844});
+    await p.waitForFunction(w=>innerWidth===w,width);
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const r=await bubble.boundingBox();
+    assert.ok(r.x>=0&&r.x+r.width<=width&&r.y>=0&&r.y+r.height<=p.viewportSize().height);
+    if(width>800){
+      const paper=await p.locator('.paper').boundingBox();
+      assert.ok(r.x>=paper.x+paper.width);
+    }
+    assert.ok(await p.locator('.tutor-body').evaluate(e=>e.scrollHeight>e.clientHeight&&e.clientWidth===e.scrollWidth));
+    assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+    if(process.env.TUTOR_SHOTS)await p.screenshot({path:'../scratch/float-'+width+'.png'});
+  }
+  await p.setViewportSize({width:1366,height:860});
+  await action(p,'next');
+  assert.equal(await result.count(),0);
+  assert.equal(await p.inputValue('#ai-input'),'');
+  assert.equal(calls.length,2);
+  await p.click('#ai-quick');
+  await result.waitFor();
+  assert.equal(calls.length,3);
+  assert.notEqual(calls.at(-1).context,calls[1].context);
+  assert.deepEqual(calls.at(-1).turns,[]);
+  await p.keyboard.press('Escape');
+  assert.ok(await bubble.isHidden());
 });

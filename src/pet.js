@@ -1,6 +1,6 @@
 // 墨镜随登录账号同步，其他偏好保留在本设备。互动不读取用户作答。
 const companion=(()=>{
-  const box=$('companion'),pet=$('pet'),pop=$('pet-pop'),menu=$('pet-menu');
+  const box=$('companion'),pet=$('pet'),pop=$('pet-pop'),menu=$('pet-menu'),panel=$('tutor');
   const key='final-exam.companion.v1';
   const control=name=>menu.querySelector('[data-pet="'+name+'"]');
   let pos=null,mini=false,quiet=false;
@@ -41,6 +41,8 @@ const companion=(()=>{
     place();
   }
   function place(){
+    // 默认位置答疑时复用答题卡一栏，手动拖动后以用户选择的位置为准。
+    box.classList.toggle('reading',!panel.hidden&&!pos&&width()>800&&!!$('sheet'));
     const dock=slot&&!pos?slot.getBoundingClientRect():null;
     box.classList.toggle('docked',!!dock);
     // 位置按可用空间的比例保存，横竖屏切换时仍能拿到流萤。
@@ -50,11 +52,44 @@ const companion=(()=>{
     box.style.right=box.style.bottom=pos||dock?'auto':'';
     if(pop.hidden)return;
     const r=pet.getBoundingClientRect();
+    if(!panel.hidden)return placeTutor(r);
     const space=Math.max(r.top,innerHeight-r.bottom);
     pop.style.maxHeight=Math.max(132,space-14)+'px';
     const h=pop.offsetHeight,w=pop.offsetWidth;
     pop.style.left=clamp(r.left+r.width/2-w/2,width()-w)+'px';
     pop.style.top=clamp(r.top>=h+13?r.top-h-8:r.bottom+8,innerHeight-h)+'px';
+  }
+  function placeTutor(r){
+    // 桌面沿用伙伴气泡的锚点。窄屏答题时靠下放置，给题干留出独立的滚动空间。
+    const view=window.visualViewport,top=view?.offsetTop??0,height=view?.height??innerHeight;
+    const bottom=top+height,edge=width(),small=edge<=800;
+    const paper=document.querySelector('main .grid > article');
+    const keyboard=height<innerHeight*.78;
+    const lower=small&&((slot&&!pos)||keyboard);
+    const room=paper&&!pos&&!small?edge-paper.getBoundingClientRect().right-20:360;
+    const w=Math.min(360,edge-20,Math.max(286,room));
+    const above=r.top-top-10,below=bottom-r.bottom-10;
+    const side=!lower&&!box.classList.contains('reading')&&Math.max(above,below)<300&&Math.max(r.left,edge-r.right)>w+20;
+    const available=lower||side?height:Math.max(above,below);
+    const limit=Math.min(548,height*(keyboard ? .88 : small ? .455 : .68));
+    pop.style.width=w+'px';
+    pop.style.maxHeight='none';
+    const maxHeight=Math.max(110,Math.min(available-10,Math.max(270,limit)));
+    panel.classList.toggle('short',maxHeight<255);
+    pop.style.setProperty('--tutor-max',maxHeight+'px');
+    const h=pop.offsetHeight;
+    let x=lower?edge-w-10:r.left+r.width/2-w/2;
+    let y=lower?bottom-h-10:above>=below?r.top-h-8:r.bottom+8;
+    if(side){
+      x=r.left>w+20?r.left-w-10:r.right+10;
+      y=r.top+(r.height-h)/2;
+    }
+    if(box.classList.contains('reading')&&paper){
+      const left=paper.getBoundingClientRect().right+12;
+      x=Math.max(left,Math.min(x,edge-w-16));
+    }
+    pop.style.left=clamp(x,edge-w)+'px';
+    pop.style.top=top+clamp(y-top,height-h)+'px';
   }
   function move(x,y){
     const w=width()-pet.offsetWidth,h=innerHeight-pet.offsetHeight;
@@ -69,36 +104,83 @@ const companion=(()=>{
     control('reset').hidden=!pos;
     place();
   }
-  let timer,drag=null,burgers=1,streak=0;
+  let timer,drag=null,burgers=1,streak=0,hovered=false,leaveTimer;
   function close(){
+    clearTimeout(leaveTimer);
     clearTimeout(timer);
+    hovered=false;
+    panel.hidden=true;
+    box.classList.remove('answering','reading');
+    pop.style.width='';
+    $('pet-line').hidden=false;
     pop.hidden=menu.hidden=true;
     pet.setAttribute('aria-expanded','false');
     if(slot&&!pos)place();
   }
   function say(text,interactive=false){
-    if((mini||quiet||drag||!menu.hidden)&&!interactive)return;
+    if(!panel.hidden||((mini||quiet||drag||!menu.hidden)&&!interactive))return;
     clearTimeout(timer);
     $('pet-line').textContent=text;
     pop.hidden=false;
     menu.hidden=!interactive;
     pet.setAttribute('aria-expanded',String(interactive));
+    control('ask').textContent=tutor.active?'继续答疑':'AI 答疑';
     control('feed').textContent='喂汉堡 · '+burgers;
     display();
     if(!interactive)timer=setTimeout(close,2900);
   }
   const pick=lines=>lines[Math.floor(Math.random()*lines.length)];
-  pet.addEventListener('click',e=>{
-    if(e.detail&&dragged)return;
-    if(!menu.hidden){avatar.idle();return close()}
-    if(mini){mini=false;savePrefs()}
+  function greet(){
     avatar.act('greet');
     say('我是流萤，陪你一起刷题！',true);
+  }
+  function showTutor(){
+    clearTimeout(timer);
+    clearTimeout(leaveTimer);
+    hovered=false;
+    menu.hidden=$('pet-line').hidden=true;
+    pop.hidden=panel.hidden=false;
+    box.classList.add('answering');
+    pet.setAttribute('aria-expanded','true');
+    avatar.idle();
+    place();
+    if(slot&&!pos&&width()<=800){
+      const paper=document.querySelector('main .paper');
+      const keep=slot.closest('.mobileBar')?.offsetHeight||80;
+      if(paper&&paper.getBoundingClientRect().top>keep+24){
+        window.scrollBy(0,paper.getBoundingClientRect().top-keep-12);
+        place();
+      }
+    }
+  }
+  function hideTutor(back=false){
+    close();
+    if(back&&!mini)greet();
+  }
+  // 菜单和人物之间有一小段空隙。等光标移入气泡后再决定是否收起。
+  pet.addEventListener('pointerenter',e=>{
+    clearTimeout(leaveTimer);
+    if(e.pointerType!=='mouse'||e.buttons||mini||drag||!menu.hidden||!panel.hidden||$('dialog').open)return;
+    hovered=true;
+    greet();
+  });
+  pop.addEventListener('pointerenter',()=>clearTimeout(leaveTimer));
+  box.addEventListener('pointerleave',()=>{
+    if(hovered)leaveTimer=setTimeout(()=>{if(hovered)close()},350);
+  });
+  pet.addEventListener('click',e=>{
+    if(e.detail&&dragged)return;
+    if(!panel.hidden)return tutor.fold(true);
+    if(hovered){hovered=false;return}
+    if(!menu.hidden){avatar.idle();return close()}
+    if(mini){mini=false;savePrefs()}
+    greet();
   });
   menu.addEventListener('click',e=>{
     const action=e.target.closest('button')?.dataset.pet;
     if(!action)return;
-    if(action==='ask'){close();avatar.idle();tutor.open();return}
+    if(action==='ask'){tutor.open();return}
+    hovered=false;
     if(action==='pat'){
       avatar.act(action);
       say(pick(['好舒服，再摸一下吧！','蹭蹭你，今天也辛苦啦。','呼噜呼噜……差点又睡着了。']),true);
@@ -144,7 +226,7 @@ const companion=(()=>{
     if(e.pointerId!==drag?.id)return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(!dragged&&Math.hypot(dx,dy)<5)return;
-    if(!dragged){close();pet.classList.add('dragging');dragged=true}
+    if(!dragged){if(panel.hidden)close();pet.classList.add('dragging');dragged=true}
     avatar.drag(Math.abs(dx)<10?0:Math.sign(dx));
     move(drag.left+dx,drag.top+dy);
   });
@@ -163,11 +245,11 @@ const companion=(()=>{
     move(r.left+step[0]*20,r.top+step[1]*20);display();savePrefs();
   });
   document.addEventListener('pointermove',e=>{
-    if(e.pointerType==='mouse'&&!drag&&menu.hidden&&!$('dialog').open&&!$('tutor').open)avatar.look(e.clientX);
+    if(e.pointerType==='mouse'&&!drag&&menu.hidden&&!$('dialog').open&&panel.hidden)avatar.look(e.clientX);
   });
   document.addEventListener('pointerdown',e=>{
     if(box.contains(e.target))return;
-    close();
+    if(panel.hidden)close();
     if(!quiet&&!mini&&!drag&&e.target.closest('main button,main .option'))avatar.act('click');
   });
   // 仅在页面本身获得焦点时显示模型自带的按键气泡，输入框中始终只做匿名敲键动作。
@@ -183,14 +265,20 @@ const companion=(()=>{
     avatar.type();
   });
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&!menu.hidden){close();pet.focus({preventScroll:true})}
+    if(e.key!=='Escape'||$('dialog').open)return;
+    if(!panel.hidden)tutor.fold();
+    else if(!menu.hidden){close();pet.focus({preventScroll:true})}
   });
-  box.addEventListener('focusout',e=>{if(e.relatedTarget&&!box.contains(e.relatedTarget))close()});
+  box.addEventListener('focusout',e=>{if(panel.hidden&&e.relatedTarget&&!box.contains(e.relatedTarget))close()});
   window.addEventListener('resize',layout);
-  document.addEventListener('scroll',()=>{if(slot&&!pos)place()},true);
+  const adjust=()=>{if(!panel.hidden)place()};
+  new ResizeObserver(adjust).observe(panel);
+  window.visualViewport?.addEventListener('resize',adjust);
+  window.visualViewport?.addEventListener('scroll',adjust);
+  document.addEventListener('scroll',()=>{if(slot&&!pos)place()});
   display();
   return {
-    layout,showInSearch:avatar.showInSearch,bindGlasses,wear,
+    layout,showTutor,hideTutor,showInSearch:avatar.showInSearch,bindGlasses,wear,
     answer(correct){
       burgers++;
       if(!mini&&!quiet&&!drag)avatar.act(correct?'correct':'wrong');
