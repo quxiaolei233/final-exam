@@ -1,12 +1,7 @@
 #tutor{width:min(94vw,550px);max-height:min(90dvh,850px);padding:0}
 .tutor-top{display:flex;align-items:center;gap:10px;padding:20px 24px 14px;position:sticky;top:0;background:#fff;z-index:1}
 .tutor-top h2{margin-right:auto}
-#ai-buddy{width:41px;height:34px;flex:none}
-#ai-buddy use:last-child,#tutor.typing #ai-buddy use:first-child{display:none}
-#tutor.typing #ai-buddy use:last-child{display:inline}
-@media(prefers-reduced-motion:no-preference){
-  #tutor.typing #ai-buddy{animation:typing .32s ease-in-out infinite alternate}
-}
+#ai-buddy{width:43px;flex:none}
 #ai-close{background:var(--soft);height:32px;min-height:32px;width:32px;font-size:21px;font-weight:400}
 #ai-config,#ai-copy{color:var(--blue)}
 .tutor-body{padding:0 24px 18px}

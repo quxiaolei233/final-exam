@@ -1,9 +1,7 @@
-<div id="companion" role="group" aria-label="学习伙伴奶龙">
-  <button id="pet" aria-label="奶龙，点按互动，拖动或用方向键移动" aria-expanded="false" aria-controls="pet-menu" title="奶龙 · 点按互动，拖动换位置">
-    <svg aria-hidden="true">
-      <use class="sleeping" href="#mascot"/>
-      <use class="sitting" href="#nailong"/>
-    </svg>
+<img hidden alt="" id="firefly-atlas" src="{{atlas}}">
+<div id="companion" role="group" aria-label="学习伙伴流萤">
+  <button id="pet" aria-label="流萤，点按互动，拖动或用方向键移动" aria-expanded="false" aria-controls="pet-menu" title="流萤 · 点按互动，拖动换位置">
+    <canvas class="firefly" aria-hidden="true"></canvas>
     <svg class="paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <ellipse cx="4" cy="10" rx="2.4" ry="3.3" transform="rotate(-24 4 10)"/>
       <ellipse cx="9" cy="5.5" rx="2.4" ry="3.3"/><ellipse cx="15" cy="5.5" rx="2.4" ry="3.3"/>
@@ -11,25 +9,16 @@
       <path d="M12 10c-4 0-11 9-6 11 2 1 4-1 6-1s4 2 6 1c5-2-2-11-6-11Z"/>
     </svg>
   </button>
-  <svg id="pet-treat" viewBox="0 0 32 32" aria-hidden="true">
-    <g class="biscuit">
-      <circle cx="16" cy="16" r="14" fill="#f9bb60" stroke="#b36b25" stroke-width="1.5"/>
-      <g fill="#935322">
-        <circle cx="12" cy="9" r="2.6"/><circle cx="17" cy="20" r="3"/>
-        <circle cx="8" cy="18" r="1.6"/><circle cx="23" cy="12" r="2"/>
-        <circle cx="23" cy="24" r="1.5"/>
-      </g>
-    </g>
-    <path class="heart" fill="#ff547c" d="M16 29C3 21 1 16 1 11 1 2 12 0 16 8 21 0 31 2 31 11 31 16 29 21 16 29"/>
-  </svg>
   <div id="pet-pop" hidden>
     <div id="pet-line" role="status"></div>
     <div id="pet-menu" hidden>
       <button data-pet="ask">AI 答疑</button>
       <button data-pet="pat">摸摸头</button>
-      <button data-pet="feed">喂饼干</button>
+      <button data-pet="feed">喂汉堡</button>
+      <button data-pet="fire">喷个火</button>
+      <button data-pet="cool">戴墨镜</button>
       <button data-pet="quiet"></button>
-      <button data-pet="hide">收起奶龙</button>
+      <button data-pet="hide">收起流萤</button>
       <button data-pet="reset">回到角落</button>
     </div>
   </div>

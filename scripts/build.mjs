@@ -7,12 +7,14 @@ const logo=read('assets/logo.svg').trim();
 const symbol=(id,svg)=>svg.replace('<svg ',`<symbol id="${id}" `).replace('</svg>','</symbol>');
 const shared={
   favicon:'data:image/svg+xml;base64,'+Buffer.from(logo).toString('base64'),
-  symbol:symbol('mascot',logo)+symbol('nailong',read('assets/nailong.svg')),
+  symbol:symbol('mascot',logo),
   base:read('src/base.css'),
   ui:read('src/ui.js'),
-  pet:read('src/pet.html')+read('src/tutor.html'),
+  pet:read('src/pet.html').replace('{{atlas}}','data:image/webp;base64,'+
+    readFileSync(file('assets/firefly.webp')).toString('base64'))+read('src/tutor.html'),
   petStyle:read('src/pet.css')+read('src/tutor.css'),
-  petScript:read('src/tutor.js')+read('src/pet.js')
+  petScript:read('src/tutor.js')+read('src/firefly.js').replace('{{frames}}',
+    JSON.stringify(JSON.parse(read('assets/firefly.json'))))+read('src/pet.js')
 };
 function build(template,path,values){
   const fields={...shared,...values};

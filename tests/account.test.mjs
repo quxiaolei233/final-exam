@@ -281,12 +281,12 @@ test('手机答疑只在主动提交时请求模型，题面不夹带账号、�
   assert.equal(calls.length,0);
   await p.click('[data-pet=ask]');
   await p.fill('#ai-key',credential);
-  assert.equal(await p.locator('#tutor.typing').count(),0);
+  assert.equal(await p.locator('#ai-buddy[data-motion=type]').count(),0);
   assert.deepEqual(calls.map(c=>c.action),['status']);
   if(process.env.TUTOR_SHOTS)await p.screenshot({path:'../scratch/ai-setup.png'});
   await p.click('#ai-save');
   await p.fill('#ai-input','为什么？');
-  assert.equal(await p.locator('#tutor.typing').count(),1);
+  assert.equal(await p.locator('#ai-buddy[data-motion=type]').count(),1);
   assert.equal(await p.inputValue('#ai-key'),'');
   assert.equal(calls.length,2);
   await p.click('#ai-hint');
@@ -316,7 +316,7 @@ test('手机答疑只在主动提交时请求模型，题面不夹带账号、�
   await synced(p);
   await p.goto(site+'微电子器件物理/#M27-2');
   await p.fill('#response','模拟草稿，不允许外发');
-  assert.equal(await p.locator('#companion.typing').count(),1);
+  assert.equal(await p.locator('#pet [data-motion=type]').count(),1);
   await p.click('#ai-quick');
   await p.locator('.ai-msg.answer').waitFor();
   assert.doesNotMatch(JSON.stringify(calls.at(-1)),/模拟草稿/);
